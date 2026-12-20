@@ -53,6 +53,12 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #dex .sample svg{width:68px;flex-shrink:0}#dex strong{font:14px monospace;color:#e4ffff;margin-right:6px}
 #dex .gas{display:flex;align-items:center;gap:9px;margin:12px 0;font:13px monospace}
 #dex .gas em{height:5px;background:#ffffff20;flex:1}#dex .gas i{display:block;height:100%}
+#dex .survey{border-top:1px solid #ffffff20;margin-top:8px}#dex .survey>h3{margin-top:18px}
+#dex .surveyTop{display:flex;align-items:center;gap:36px;margin-top:10px}#dex .surveyMap{width:190px;flex-shrink:0}
+#dex .facts{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;flex:1}#dex .facts>.fact{display:block;text-align:left;background:none;border:0;border-left:1px solid #87d6d52e;border-radius:0;padding:0 0 0 14px;margin:0;color:inherit;cursor:pointer}
+#dex .facts>.fact:hover b,#dex .facts>.fact[aria-pressed=true] b{color:#9de4d9}#dex .facts>.fact[aria-pressed=true]{border-left-color:#9de4d9}
+#dex .factNote{margin-top:14px;padding:12px 16px;border-left:2px solid #9de4d9;background:#ffffff08;border-radius:6px}#dex .factNote p{margin:0;color:#d4e4e6}
+#dex .facts b{font-size:15px;margin-top:4px}
 #plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:15px;margin-bottom:30px}
 #plates canvas{width:100%;cursor:default;border:1px solid #9ed9de20;background:radial-gradient(ellipse,#345466,#102430);border-radius:8px;margin-bottom:6px}
 #dex #plates button{display:block;text-align:left;font-size:12px;padding:6px 9px;margin-top:8px}#dex #plates small{letter-spacing:.5px;line-height:1.5;display:block;margin-top:3px}
@@ -76,10 +82,17 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #dex #society p{color:#d5e0e5;margin:12px 0}
 #society .custom{display:grid;grid-template-columns:27fr 73fr;gap:20px;align-items:center;margin:20px 0}
 #society h4{margin:2px 0 6px;font-weight:500;font-size:18px;color:#ffe4b2}
-#journal{padding-top:8px}#journal .field{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 0;border-top:1px solid #d5f7ff26}
-#journal .field p{font-size:14px;margin:6px 0 0}
-#journal .field button{flex-shrink:0}#journal .field strong{font:500 16px system-ui}
-#dex #peopleLink,#dex #animalsLink,#dex #journalLink{padding:5px 13px;font-size:13px}
+#dex .siteGroup{margin-top:22px}#dex .siteGroup>small{font-size:10px;letter-spacing:1.4px;opacity:.7;margin-bottom:2px}
+#dex .siteGroup.sub{margin-top:16px;padding-left:16px;border-left:1px solid #87d6d52e}
+#dex .siteGroup.sub .field{padding:9px 0}#dex .siteGroup.sub .field:first-of-type{border-top:0}
+#dex .siteGroup.sub .field strong{font-size:14px;font-weight:400}#dex .siteGroup.sub .field p{font-size:13px;margin:4px 0 0}
+#dex .siteGroup.sub .field button{padding:5px 12px;font-size:13px}
+#dex .bio{align-items:flex-start;gap:28px;margin:22px 0}#dex .bio>div{flex:1}
+#dex .bio svg{width:76px;flex-shrink:0;order:2;margin-top:6px;opacity:.85}
+#dex .field{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 0;border-top:1px solid #d5f7ff26}
+#dex .field p{font-size:14px;margin:6px 0 0}
+#dex .field button{flex-shrink:0}#dex .field strong{font:500 16px system-ui}
+#dex #peopleLink,#dex #animalsLink{padding:5px 13px;font-size:13px}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.links button{margin:0}
 </style>
 <style>
@@ -718,7 +731,6 @@ else specimen+=path('M0 -6Q16 -33 36 -25Q34 4 6 6Q34 -2 23 23Q6 26 0 6',ground,a
 specimen+='</g>'}
 specimen+=path('M55 81Q40 48 55 31Q70 48 55 81',accent)+circle(55,31,6,accent)}
 let pop=int(4,830),kind=w.culture?['is tonal','pairs whistles','uses separate'].findIndex(t=>w.tradition[2].startsWith(t)):w.tradition[0].startsWith('The ancestors')?0:w.tradition[0].startsWith('Each')?1:2
-let pages=journalHTML(w)
 let cityPlate,objectPlate,relic
 function citizens(){
 let seed=0,r=()=>hash2(w.id,++seed,66812),level=w.civ
@@ -961,21 +973,40 @@ a+=sample('citizen',110,825,177)+inset(260,768,.465,cityPlate.replaceAll('twilig
 a+=label(110,908,w.folk[0],white,14)+label(400,908,w.culture?.settlement||w.stage)+label(690,908,relic,amber,14)
 a+=label(110,931,w.folk[1].replace('chords played on shell ridges','Shell chords'),dim,13)+label(400,931,w.culture?.authority||'Local government',dim,13)+label(690,931,w.culture?.craft[1]||['Ancestor worship','Mountain animism','Ancestral rites'][kind],dim,13)+'</g>'}
 return svg(800,h,a)}
+function surveySection(w,orb){
+const c=112,R=46,orbitR=i=>R+12+i*7,hex=v=>'#'+v.getHexString()
+let map=''
+orb.moons.forEach((m,i)=>{map+=`<circle cx="${c}" cy="${c}" r="${orbitR(i)}" fill="none" stroke="#ffffff26" stroke-dasharray="2 3"/>`})
+map+=`<circle cx="${c}" cy="${c}" r="${R}" fill="${hex(orb.ocean)}" stroke="#ffffff30"/>`
+for(let i=0;i<orb.tect.x;i++){let p=orb.plates[i];map+=`<circle cx="${(c+p.x*R*.9).toFixed(1)}" cy="${(c-p.y*R*.9).toFixed(1)}" r="2.6" fill="#87fbe6"/>`}
+let fx=(c+orb.feature.x*R*.9).toFixed(1),fy=(c+orb.feature.z*R*.9).toFixed(1)
+map+=`<circle cx="${fx}" cy="${fy}" r="7" fill="none" stroke="#ffb562" stroke-width="1.5"/><circle cx="${fx}" cy="${fy}" r="2.5" fill="#ffb562"/>`
+orb.moons.forEach((m,i)=>{let q=moonPosition(m,0,new T.Vector4()),a=Math.atan2(q.z,q.x),r=orbitR(i);map+=`<circle cx="${(c+Math.cos(a)*r).toFixed(1)}" cy="${(c+Math.sin(a)*r).toFixed(1)}" r="${(2+m.radius*8).toFixed(1)}" fill="${hex(m.color)}" stroke="#0a1620"/>`})
+const layoutNotes={'Continental shelves':'Broad, shallow seas lie along the edges of several large landmasses, with steep drop-offs where the shelves end.','Supercontinent':'Nearly all the land is joined into one vast continent. Its interior is dry and far from any coast.','Broken plates':'The crust is cut into many fragments of different sizes, each drifting on its own. The seams between them flood into narrow straits.','Island arcs':'Chains of islands curve along the plate boundaries, built by volcanoes where one plate dives beneath another.','Ocean world':'Water covers most of the surface. Only small, scattered islands rise above the sea.','Inland seas':'Large landlocked seas sit within the continents, linked to the open ocean by few narrow channels.','High deserts':'Plateaus stand high above the sea. They are dry, wind-scoured and only sparsely cut by valleys.','Scattered basins':'Separate low basins fill with water or sediment, isolated from one another by raised ground.'}
+const featureNotes={'Concentric impact basin':'A ring of ancient impact scars surrounds a low, flat floor. The rim is worn but still traceable.','Volcanic rift':'The crust has pulled apart along a long fracture. Lava wells up along the floor and cools into dark ridges.','Fold belt':'Layers of rock have been pressed into long parallel folds, forming ridges and valleys that run in one direction.','Island caldera':'A volcano has collapsed into its own magma chamber, leaving a ring of islands around a deep central basin.','Equatorial trough':'A deep trench runs along the equator, where the crust is pulled apart and sinks below the surrounding surface.','Shield volcano':'A broad, gently sloping mountain built from many thin lava flows, with stepped layers rising to a central summit.'}
+let n=orb.tect.x,moonCount=orb.moons.length
+let notes={
+layout:layoutNotes[orb.layout],
+feature:featureNotes[orb.featureName],
+plates:n<=8?'Few plates. Their large slabs move slowly and create broad, continent-sized zones of compression.':n>=16?'Many plates. The crust is broken into small pieces, so faults and volcanism are spread across the surface.':'A moderate number of plates. Their boundaries mark where mountains rise and where the seafloor spreads.',
+moons:moonCount===0?'No moons. Nothing orbits the planet, so the night sky is unbroken.':moonCount===1?'One moon, close enough to dominate the night sky.':moonCount<=3?'A few moons share the sky, each on its own orbit around the planet.':'Many moons crowd the sky, some near enough to show surface detail at dusk.'}
+let fact=(k,label,value)=>`<button class="fact" data-fact="${k}" aria-pressed="false"><small>${label}</small><b>${value}</b></button>`
+let facts=fact('layout','Layout',orb.layout)+fact('plates','Tectonic plates',n)+fact('feature','Surface feature',orb.featureName)+fact('moons','Moons',moonCount||'None')
+let factNotes=['layout','plates','feature','moons'].map(k=>`<div class="factNote" data-note="${k}" hidden><p>${notes[k]}</p></div>`).join('')
+return `<div class="survey"><h3>Planet survey</h3><div class="surveyTop">${svg(224,224,map,'surveyMap')}<div class="facts">${facts}</div></div>${factNotes}${siteGroup(w,'Landmarks',s=>['rock','ridge','cave','stream','creek','spire','sky'].includes(s.id)||s.id==='bed'&&!w.life)}</div>`}
 let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
 <div class="title"><h1>${w.name}</h1>${system}</div>
 ${w.p[0]}　 ·　${w.stage}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p></div></div>
-<div id="atlas" hidden></div><div id="info"><div class="links">${w.life===4?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}<button id="journalLink">Field journal　↓</button>${catalog(w).length?'<button id="animalsLink">All animals　↓</button>':''}</div>
+<div id="atlas" hidden></div><div id="info"><div class="links">${w.life===4?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}${catalog(w).length?'<button id="animalsLink">All animals　↓</button>':''}</div>
 <div class="stats">${stat('Geological age',w.age+' billion yr')+stat('Gravity',w.g+' g')+stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominant)}</div>
 <div class="stats">${stat('Local day',w.day+' h')+stat('Surface temperature',w.thermal+' °C')+stat('Weather',w.climate)+stat('Rings',w.rings?orb.ringName:'None')}</div>
 <h3>Habitats　 /　${w.p[0]}</h3>${svg(700,128,frame,'terrain')}<div class="labels">${w.p.slice(6).map(b=>'<span>'+b+'</span>').join('')}</div>
 <div class="columns"><div><h3>Surface sample</h3><div class="sample">${svg(74,105,core)}<div>${pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+w.p[k+1][0].toUpperCase()+w.p[k+1].slice(1)+'</p>').join('')}</div></div></div>
 <div><h3>Atmosphere</h3>${gas}</div></div>
-<h3>Orbital survey</h3>${orb.layout}　 ·　${orb.tect.x} plates　 ·　${orb.featureName}
-${moons?'<p>Moons　 /　'+orb.moons.map(m=>m.name).join(' · ')+'</p>':''}
-<h3>Geological history</h3>${w.p[5]}
-<div class="bio">${svg(110,110,specimen)}<div><h3>Biosphere　 /　${w.stage}</h3>${w.ecology}<p>${w.life===0?'Mineral grains · No biological structures observed':w.life===1?'Microscopic survey · '+dominant:'Representative species · '+dominant}</p></div></div>
+${surveySection(w,orb)}
+<div class="bio">${svg(110,110,specimen)}<div><h3>Biosphere　 /　${w.stage}</h3>${w.ecology}<p>${w.life===0?'Mineral grains · No biological structures observed':w.life===1?'Microscopic survey · '+dominant:'Representative species · '+dominant}</p>${siteGroup(w,'Living sites',s=>['grove','pool','den','sun','veil'].includes(s.id)||s.id==='bed'&&w.life>0)}</div></div>
 <h3>Selection pressure　 /　${w.niche[0]}</h3>${w.history}
-${catalog(w).length?'<h3 id="faunaTitle">Animals　 /　'+catalog(w).filter(s=>s.type!=='people').length+' species　 ·　'+Object.keys(records(w).seen||{}).length+' sighted</h3><div id="plates"></div>':''}${culture}${pages}</div><p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
+${catalog(w).length?'<h3 id="faunaTitle">Animals　 /　'+catalog(w).filter(s=>s.type!=='people').length+' species　 ·　'+Object.keys(records(w).seen||{}).length+' sighted</h3><div id="plates"></div>':''}${culture}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}</div><p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
 return {infoHTML,atlas}}
 
 // Planetdex filters and sorts, always shown. Filter groups: chips within a group are OR-ed, groups are AND-ed. Sorts: one at a time, click to ascend, again to descend, again to clear.
@@ -1038,8 +1069,14 @@ $('#entry').scrollTop=0}
 $('#infoView').onclick=()=>switchView(false)
 $('#atlasView').onclick=()=>switchView(true)
 if($('#animalsLink'))$('#animalsLink').onclick=()=>$('#faunaTitle').scrollIntoView({block:'start'})
-$('#journalLink').onclick=()=>$('#journal').scrollIntoView({block:'start'})
-$('#journal').onclick=e=>{
+$('#info').onclick=e=>{
+let factButton=e.target.closest('[data-fact]')
+if(factButton){
+let wasOpen=factButton.getAttribute('aria-pressed')==='true'
+document.querySelectorAll('#info [data-fact]').forEach(b=>b.setAttribute('aria-pressed','false'))
+document.querySelectorAll('#info [data-note]').forEach(n=>n.hidden=true)
+if(!wasOpen){factButton.setAttribute('aria-pressed','true');document.querySelector('#info [data-note="'+factButton.dataset.fact+'"]').hidden=false}
+return}
 let {warp,pin}=e.target.dataset
 let site=siteList(w).find(s=>s.id===(warp||pin))
 if(!site)return
@@ -2218,7 +2255,7 @@ let item=document.createElement('div')
 item.innerHTML='<canvas width="460" height="304"></canvas><b>'+s.name+'</b><small>'+s.habit+'</small>'
 let habitatSite=habitat(w,s.type),seen=records(w).seen?.[s.type]
 let label=document.createElement(w.id===world.id&&nearGround()?'button':'small')
-label.textContent=(seen?'✓ Seen · ':'')+(label.tagName==='BUTTON'?'Track ':'')+habitatSite.title
+label.textContent=label.tagName==='BUTTON'?(seen?'✓ Seen · ':'')+'Track':(seen?'✓ Seen · ':'')+habitatSite.title
 if(label.tagName==='BUTTON')label.onclick=()=>{closeDex();pinSite(habitatSite);help=true}
 item.appendChild(label);let note=document.createElement('button');note.className='notes';note.textContent='Field notes';note.onclick=()=>toggleLife(s,habitatSite,!!seen);item.appendChild(note);grid.appendChild(item);cv=item.firstChild}
 let c=cv.getContext('2d'),root=new T.Group(),model=specimenModel(w,s,root)
@@ -2384,12 +2421,14 @@ let p=m.sort((a,b)=>b.y-a.y)[0]
 if(!p||p.y<1.12||sky.uniforms.binary.value){yaw=.55;pitch=.39}
 else{yaw=Math.atan2(-p.x,-p.z);pitch=Math.atan2(p.y-1,hypot(p.x,p.z))}}}
 notify(site.note,9)}
-function journalHTML(w){
-let list=siteList(w),notes=records(w),count=list.filter(s=>notes[s.id]).length
-return '<div id="journal"><h3>Field journal　 /　'+w.name+'　 ·　'+count+' of '+list.length+'</h3>'+list.map(s=>{
-let done=notes[s.id],button=done?'<button data-warp="'+s.id+'">Teleport</button>':world.id===w.id&&nearGround()?'<button data-pin="'+s.id+'">Track</button>':''
+// A site entry with its Track / Teleport action. Used by the planet survey, biosphere and settlement sections.
+function siteEntry(w,s){
+let notes=records(w),done=notes[s.id],button=done?'<button data-warp="'+s.id+'">Teleport</button>':world.id===w.id&&nearGround()?'<button data-pin="'+s.id+'">Track</button>':''
 let from=state==='walk'?[px,pz]:[sx,sz],range=w.id===world.id&&nearGround()?'　'+metres(hypot(s.x-from[0],s.z-from[1])):''
-return '<div class="field"><div><strong>'+(done?'◆ ':'◇ ')+s.title+'</strong><small>'+range+'</small><p>'+(done?s.note:s.clue)+'</p></div>'+button+'</div>'}).join('')+'</div>'}
+return '<div class="field"><div><strong>'+(done?'◆ ':'◇ ')+s.title+'</strong><small>'+range+'</small><p>'+(done?s.note:s.clue)+'</p></div>'+button+'</div>'}
+function siteGroup(w,title,test){
+let list=siteList(w).filter(test)
+return list.length?'<div class="siteGroup sub"><small>'+title+'</small>'+list.map(s=>siteEntry(w,s)).join('')+'</div>':''}
 function teleport(w,site){
 let point=records(w)[site.id]?site:null
 if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.z))return
@@ -2990,7 +3029,7 @@ let a=relative.clone().normalize(),dot=a.dot(vector())
 
 put('#hint',auto?'AUTOMATIC DESCENT':dot<.96?'[R] CENTER PLANET':'HOLD W TO DESCEND')
 action=tag('E','Rendezvous with Meridian')+(canLand()?tag('L',auto?'Manual control':'Auto land'):'')
-}else if(warp){action='';put('#hint','TRANSIT　 /　'+Math.round(100*warp)+'%');put('#meter','')}
+}else if(warp){action='';put('#hint','');put('#meter','')}
 if(expiry>clock)put('#hint',notice)
 else if(inbound&&state==='flight')put('#hint',auto?'[P] MANUAL CONTROL':'W FORWARD　 /　Q DESCEND　 /　L AUTO LAND')
 else if(state==='flight'&&flight>=55)put('#hint','W + O　 /　'+(selected?describe(selected).name:'Quantum Overdrive')+(station&&range()>=820?'<br><br>'+nav:''))
