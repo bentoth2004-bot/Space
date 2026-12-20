@@ -1,11 +1,18 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Stillwater · A flight above Nacre</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#030911;color:white;font:12px Arial,sans-serif;user-select:none}canvas{display:block;cursor:grab}#hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#00182a55,transparent 19%,transparent 77%,#00101a77);text-shadow:0 2px 6px #00182199;letter-spacing:1px}
-header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px}small,#meter{font:11px monospace;letter-spacing:2px;text-transform:uppercase}#place{font-size:23px;margin-top:5px;font-weight:400;letter-spacing:.5px}#meter{position:absolute;right:3%;top:5%;text-align:right;line-height:2}footer,#act,#hint{position:absolute;bottom:4%;width:100%;text-align:center}kbd{font:11px monospace;padding:4px 7px;border:1px solid #fff9;border-radius:4px;background:#06202e40;margin:0 6px 0 17px}#act{bottom:12%;font-size:16px;letter-spacing:.5px}#act span{display:inline-block;background:#071e2acc;padding:14px 22px 14px 4px;border-radius:30px}#hint{top:5%;bottom:auto;font:11px monospace;letter-spacing:2px}#veil{position:absolute;inset:0;pointer-events:none}#dot{position:absolute;top:50%;left:50%;width:4px;height:4px;border-radius:100%;background:#fffd;box-shadow:0 0 3px #0007}
+header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px}small,#meter{font:11px monospace;letter-spacing:2px;text-transform:uppercase}#place{font-size:23px;margin-top:5px;font-weight:400;letter-spacing:.5px}#meter{position:absolute;right:3%;top:5%;text-align:right;line-height:2}footer,#act,#hint{position:absolute;bottom:4%;width:100%;text-align:center}footer{bottom:9%}kbd{font:11px monospace;padding:4px 7px;border:1px solid #fff9;border-radius:4px;background:#06202e40;margin:0 6px 0 17px}#act{bottom:12%;font-size:16px;letter-spacing:.5px}#act span{display:inline-block;background:#071e2acc;padding:14px 22px 14px 4px;border-radius:30px}#hint{top:5%;bottom:auto;font:11px monospace;letter-spacing:2px}#veil{position:absolute;inset:0;pointer-events:none}#dot{position:absolute;top:50%;left:50%;width:4px;height:4px;border-radius:100%;background:#fffd;box-shadow:0 0 3px #0007}
 #beacon{cursor:pointer;pointer-events:auto;font:inherit;letter-spacing:inherit;background:transparent;color:inherit;text-shadow:inherit;border:none;padding:6px 0}
 #marker{position:absolute;transform:translate(-50%,-115%);padding:6px 10px;background:#031823d9;color:#c5fffa;white-space:nowrap;border:1px solid #9af4e58c;border-radius:6px;font:12px monospace}
 #marker b{font-size:17px}#marker:after{content:'';position:absolute;left:50%;bottom:-10px;border:4px solid #aafff4;transform:translateX(-50%) rotate(45deg)}
-#hint{left:25%;width:50%;line-height:1.55}#place{text-transform:capitalize}</style>
+#hint{left:25%;width:50%;line-height:1.55}#place{text-transform:capitalize}#dex .viewSwitch{display:flex;width:max-content;background:#06141e;border:1px solid #87d6d544;border-radius:10px;padding:3px;margin-bottom:10px}
+#dex .viewSwitch button{display:flex;align-items:center;gap:8px;font-size:13px;border:0;background:transparent;color:#9eb9c4;padding:6px 16px;border-radius:7px}
+#dex .viewSwitch button:hover{color:white}
+#dex .viewSwitch button[aria-pressed=true]{color:#08222b;background:#9de4d9;font-weight:600}
+#dex .viewSwitch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round}
+#atlas>svg{display:block;width:100%;margin-top:16px;background:radial-gradient(ellipse at 50% 25%,#203f49,#081822 76%);border-radius:15px;border:1px solid #8ad1da30}
+#entry.mapping #peopleLink{display:none}
+</style>
 <div id="hud"><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
 #dex{position:fixed;inset:0;z-index:5;background:#010912ae;backdrop-filter:blur(12px);padding:5vh 8vw;font:15px/1.53 system-ui;color:#d4e4e6}
@@ -15,6 +22,10 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #dex nav button{margin-left:auto}#entries,#entry{overflow:auto;padding:20px 8%}#entries{scrollbar-color:#426069 #0d1d28;border-right:1px solid #ffffff18;padding:16px}
 #entries button{display:block;width:100%;text-align:left;background:none;border:none;color:white;margin-bottom:4px}#entries button.active,#dex button:hover{background:#94dbfa22}
 #entries i{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:12px;box-shadow:inset -4px -3px 6px #0008}
+#dex nav #filterToggle{margin-left:auto}#dex nav button+button{margin-left:0}#dex nav #filterToggle.on{background:#94dbfa33;border-color:#aaffffaa}
+#filterPanel{padding:0 0 14px;border-bottom:1px solid #ffffff18;margin-bottom:10px}#filterPanel h3{margin:12px 0 6px}#entries .chips{display:flex;flex-wrap:wrap;gap:6px}
+#entries .chip{display:inline-block;width:auto;margin:0;padding:5px 10px;font:12px system-ui;border-radius:999px}#entries .chip.on{background:#94dbfa44;border-color:#aaffffaa;color:white}
+#filterPanel p{margin:12px 0 0;display:flex;align-items:center;gap:12px}#entries .empty{color:#9eb9c4;font-size:13px}
 #dex small,#dex h3{color:#86d3cb;font:11px monospace;letter-spacing:1.6px;text-transform:uppercase}
 #dex h3{margin:24px 0 7px}#dex h1{font-size:clamp(23px,3vw,40px);font-weight:400;margin:4px 0;color:white}
 #dex p{margin:8px 0;color:#9eb9c4}#dex .summary,#dex .stats{display:flex;align-items:center;gap:7%}
@@ -38,6 +49,16 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:15px;margin-bottom:30px}
 #plates canvas{width:100%;cursor:default;border:1px solid #9ed9de20;background:radial-gradient(ellipse,#345466,#102430);border-radius:8px;margin-bottom:6px}
 #dex #plates button{display:block;text-align:left;font-size:12px;padding:6px 9px;margin-top:8px}#dex #plates small{letter-spacing:.5px;line-height:1.5;display:block;margin-top:3px}
+#lifeCard[hidden]{display:none}
+#lifeCard{position:fixed;inset:0;z-index:7;background:#01091199;display:grid;place-items:center;font:15px/1.5 system-ui;color:#d4e4e6}
+#lifeCard .lc-win{width:min(520px,92vw);background:linear-gradient(140deg,#142933,#07121c 68%);border:1px solid #94d9ff30;border-radius:16px;padding:18px 22px 22px;box-shadow:0 20px 60px #000a}
+#lifeCard header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff24;padding-bottom:12px;font-size:20px;color:white}
+#lifeCard header b{font-weight:450;flex:1}#lifeCard #lcClose{cursor:pointer;background:#8ce8e817;color:#a6f1ec;border:1px solid #aaffff42;border-radius:8px;padding:6px 11px;font:14px system-ui}
+#lifeCard .lc-row{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+#lifeCard .lc-ic{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;background:#8ce8e812;border-radius:10px}#lifeCard .lc-ic svg{width:22px;height:22px;stroke:#a6f1ec;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#lifeCard small{font:11px monospace;letter-spacing:1.6px;text-transform:uppercase;color:#86d3cb}
+#lifeCard p{margin:3px 0 0;color:#d5e0e5}
+#plates button.notes{cursor:pointer;background:#8ce8e817;color:#a6f1ec;font:12px system-ui;padding:6px 9px;margin-top:8px;border:1px solid #aaffff42;border-radius:8px}
 #society{border-top:1px solid #8fc1ca45;padding:23px 0 0}
 #society h2{margin:4px 0 17px;font-size:30px;font-weight:450}
 #society .residents{display:grid;grid-template-columns:33fr 67fr;gap:14px}
@@ -51,7 +72,8 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #journal{padding-top:8px}#journal .field{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 0;border-top:1px solid #d5f7ff26}
 #journal .field p{font-size:14px;margin:6px 0 0}
 #journal .field button{flex-shrink:0}#journal .field strong{font:500 16px system-ui}
-#dex #peopleLink,#dex #animalsLink,#dex #journalLink{padding:5px 13px;margin-top:8px;font-size:13px}
+#dex #peopleLink,#dex #animalsLink,#dex #journalLink{padding:5px 13px;font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.links button{margin:0}
 </style>
 <style>
 #rename{color:#eaf9fa;border:1px solid #59909077;border-radius:16px;background:#102633;padding:26px;width:min(410px,90vw);font:16px system-ui}
@@ -62,7 +84,8 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #rename div{text-align:right}
 </style>
 <dialog id="rename"><form><label for="shipName">Name your spaceship</label><input id="shipName" maxlength="24" autocomplete="off" required><div><button type="button">Cancel</button><button type="submit">Save name</button></div></form></dialog>
-<div id="dex" hidden><section><nav>Planetdex <small id="count"></small><button onclick="closeDex()">Close　 J</button></nav><aside id="entries"></aside><article id="entry"></article></section></div>
+<div id="lifeCard" hidden><div class="lc-win"><header><b id="lcName"></b><button id="lcClose">✕</button></header><div id="lcBody"></div></div></div>
+<div id="dex" hidden><section><nav>Planetdex <small id="count"></small><button id="filterToggle" class="on" aria-pressed="true" onclick="toggleFilters()">Filters: on</button><button onclick="closeDex()">Close　 J</button></nav><aside id="entries"></aside><article id="entry"></article></section></div>
 
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -93,7 +116,11 @@ function hoop(p,c,x,y,z,r,w,n=64){return mesh(p,new T.TorusGeometry(r,w,8,n),c,x
 const hemi=new T.HemisphereLight(0xfffaff,0x9393a4,1.62),sun=new T.DirectionalLight(0xffe6bc,2.24)
 sun.position.set(-.65,.78,-.56);scene.add(hemi,sun)
 scene.fog=new T.FogExp2(0xfff1cc,.006)
-const sky=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{cities:{value:-1},incl:{value:0},belts:{value:0},sats:{value:0},binary:{value:0},dusk:{value:0},warp:{value:0},variant:{value:0},radius:{value:6371000},ocean:{value:C('#2384ba')},soilTint:{value:C('#79a94e')},skyTint:{value:C('#86ceff')},alt:{value:0},tm:{value:0},travel:{value:new T.Vector2()}},vertexShader:`
+const sky=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{
+...Object.fromEntries(['pole','feature','deep','highland','rimTint','ringA','ringB','beltPlane','offset'].map(k=>[k,{value:V()}])),
+...Object.fromEntries(['tect','basin','climate','halo'].map(k=>[k,{value:new T.Vector4()}])),
+...Object.fromEntries(['plates','satellites','mineral'].map(k=>[k,{value:Array.from({length:k==='plates'?22:8},()=>new T.Vector4())}])),
+thumbnail:{value:0},cities:{value:-1},incl:{value:0},belts:{value:0},sats:{value:0},binary:{value:0},dusk:{value:0},warp:{value:0},variant:{value:0},radius:{value:6371000},ocean:{value:C('#2384ba')},soilTint:{value:C('#79a94e')},skyTint:{value:C('#86ceff')},alt:{value:0},tm:{value:0},travel:{value:new T.Vector2()}},vertexShader:`
 varying vec3 ray;
 void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
 varying vec3 ray;uniform float alt,tm,warp,variant,radius,cities,incl,belts,sats,binary,dusk;uniform vec3 ocean,soilTint,skyTint;uniform vec2 travel;
@@ -101,9 +128,120 @@ float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)
 float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=vec2(0,1);
 return mix(mix(mix(hash(i),hash(i+a.yxx),f.x),mix(hash(i+a.xyx),hash(i+a.yyx),f.x),f.y),
 mix(mix(hash(i+a.xxy),hash(i+a.yxy),f.x),mix(hash(i+a.xyy),hash(i+1.),f.x),f.y),f.z);}
-float fb(vec3 p){float f=0.,w=.51;for(int i=0;i<7;i++){f+=w*noise(p);p=p*2.07+3.1;w*=.5;}return f;}
+float fb(vec3 p){float f=0.,w=.51;for(int i=0;i<6;i++){f+=w*noise(p);p=p*2.07+3.1;w*=.5;}return f;}
+// Orthogonal axes, terrain controls and palettes are generated once per seed.
+uniform vec4 plates[22],tect,basin,climate,halo;
+uniform vec3 pole,feature,deep,highland,rimTint,ringA,ringB,beltPlane,offset;
+uniform vec4 satellites[8],mineral[8];
+uniform float thumbnail;
+float ridge(float x){return 1.-abs(2.*x-1.);}
+float filament(float x,float w){return 1.-smoothstep(0.,w,abs(x));}
+float ringOpacity(float u){
+if(u<=0.||u>=1.)return 0.;
+float f=u*halo.z+variant;
+float grain=.53+.18*cos(f)+.14*sin(f*3.1)+.09*cos(f*7.9);
+float edge=smoothstep(.0,.045,u)*smoothstep(.0,.055,1.-u);
+float cut=smoothstep(.006,.021,abs(u-.36-.12*sin(variant)));
+if(halo.w<.5)return edge*cut*(.55+.45*grain);
+if(halo.w<1.5)return edge*grain*(1.-smoothstep(.05,.12,abs(u-.47))*.9);
+if(halo.w<2.5)return edge*cut*grain*smoothstep(-.4,.15,cos(19.*u+variant));
+if(halo.w<3.5)return edge*cut*(.14+.26*grain);
+return cut*edge*(.23+.72*grain)*(1.-.84*filament(u-.77,.09));
+}
+vec3 geology(vec3 n,vec3 d,vec3 l,float k){
+vec3 x=normalize(n+vec3(travel.x,0.,travel.y)*.125);
+vec3 p=x*tect.y+offset;
+float lat=dot(x,pole);
+vec3 bend=vec3(noise(p*2.7),noise(p*2.7+13.),noise(p*2.7+23.))-.5;
+vec3 b=normalize(x+bend*tect.z);
+float best=-2.,second=-2.,block=0.,nextBlock=0.;
+for(int i=0;i<22;i++){
+if(float(i)>=tect.x)break;
+vec4 plate=plates[i];
+float score=dot(b,plate.xyz);
+if(score>best){second=best;nextBlock=block;best=score;block=plate.w;}
+else if(score>second){second=score;nextBlock=plate.w;}}
+float gap=(best-second)*sqrt(tect.x);
+float fault=exp(-gap*9.);
+float mass=mix((block+nextBlock)*.5,block,smoothstep(.0,.33,gap));
+float grain=fb(p*7.);
+float small=mix(.5,fb(p*29.),1.-.78*smoothstep(.03,.78,alt/radius));
+float base=fb(p+bend*.74+grain*.21);
+float height=(base-.5)*1.22+(mass-.5)*.55+(grain-.5)*.164+(small-.5)*.082+tect.w;
+// Link the major plates into a single continental mass on Pangaea worlds.
+if(tect.x==6.)height+=.31*dot(x,feature)-.075;
+float mode=basin.x;
+float radial=length(x-feature)+.072*(grain-.5);
+float r=radial/basin.y;
+float strata=pow(ridge(fb(p*4.+bend*.74)),2.);
+float mountains=fault*(.32+.68*strata)+.18*strata;
+float lava=0.;
+if(mode<.5){
+ // Impact basin with an uplifted rim and an outer ejecta ring.
+ height+=.24*filament(r-1.,.21)+.085*filament(r-1.39,.14)-.42*(1.-smoothstep(.72,.93,r));
+ mountains+=.86*filament(r-1.,.12);
+}else if(mode<1.5){
+ float trench=dot(x,normalize(cross(pole,feature)))+.12*(base-.5)+.055*sin(13.*lat);
+ height+=.17*filament(trench,.28)-.48*filament(trench,.065);
+ mountains+=.71*filament(abs(trench)-.083,.062);
+ lava=filament(trench,.012)*smoothstep(-.3,.12,height);
+}else if(mode<2.5){
+ float fold=abs(dot(b,normalize(cross(pole,feature)))+.15*sin(lat*6.+variant));
+ mountains+=.91*filament(fold,.17)*strata;
+ height+=.21*filament(fold,.24);
+}else if(mode<3.5){
+ height+=.14*(ridge(noise(p*4.))-.4)-.21*filament(r-.9,.41);
+ height+=.28*filament(r-1.,.18);
+ mountains+=.64*filament(r-1.,.094);
+}else if(mode<4.5){
+ height+=.35*(.55-abs(lat))-.12*filament(lat,.12);
+ mountains+=.6*filament(abs(lat)-.22,.08);
+}else{
+ float plateau=1.-smoothstep(.64,1.14,r);
+ height+=plateau*.29-.29*filament(r-.29,.22);
+ mountains+=.65*filament(r-.55,.16);
+ lava=.95*filament(r-.23,.16);
+}
+height+=.07*mountains;
+float dry=smoothstep(-.008,.006,height);
+float shore=filament(height,.046);
+vec3 water=mix(deep,ocean,smoothstep(-.34,.0,height))*(.8+.38*grain);
+water+=vec3(.18,.37,.31)*shore*.65;
+water+=vec3(1.,.82,.64)*pow(max(0.,dot(reflect(d,n),l)),87.)*.49;
+float biome=smoothstep(.02,.39,height+.32*(grain-.5)+.22*(small-.5));
+vec3 landColor=mix(soilTint,highland,biome);
+landColor=mix(landColor,rimTint,.61*smoothstep(.25,1.,mountains));
+landColor=mix(landColor,vec3(.84,.72,.44),.45*shore);
+float relief=height*.36+mountains*.11+small*.039;
+vec2 sl=vec2(dFdx(relief),dFdy(relief))/max(.002,length(fwidth(x)));
+landColor*=clamp(.97+dot(sl,vec2(.086,-.071)),.68,1.22)*(.52+.85*grain);
+vec3 surface=mix(water,landColor,dry);
+float ice=smoothstep(climate.x-.055,climate.x+.055,abs(lat)+.24*(grain-.5)+.22*(small-.5)+.19*mountains);
+surface=mix(surface,vec3(.72,.87,.96)*(.6+.75*small),ice);
+vec3 wind=x+pole*(.18*sin(lat*11.+tm*.001))+.0015*tm*cross(pole,x);
+float cloud=fb(wind*climate.y+offset+bend*.76+grain*.25);
+float vapor=smoothstep(climate.z,climate.z+.14,cloud+.092*(small-.5));
+surface=mix(surface,vec3(.92,.948,.98),vapor*.86);
+float lighting=smoothstep(-.19,.76,dot(n,l));
+float light=.026+1.24*lighting;
+if(belts>0.){
+float q=-dot(n,beltPlane)/dot(l,beltPlane);
+if(q>0.)light*=1.-.52*ringOpacity((length(n+l*q)-halo.x)/halo.y);}
+surface*=light;
+if(cities>0.&&alt>20000.){
+float town=pow(noise(p*49.),7.)*smoothstep(.41,.67,noise(p*4.))*(1.-smoothstep(-.18,.23,dot(n,l)))*dry*(.16+shore);
+surface+=vec3(1.,.56,.19)*town*cities*1.24*smoothstep(20000.,120000.,alt);}
+surface+=vec3(1.,.16,.018)*lava*(1.-vapor);
+return mix(surface,skyTint,(.035+.56*pow(1.-sqrt(k),3.))*(.45+.55*lighting));
+}
+
 void main(){
 vec3 d=normalize(ray),l=normalize(vec3(-.54,.41,-.86));
+if(variant>0.){
+float rot=basin.z;
+vec3 sideLight=normalize(vec3(cos(rot),basin.w,sin(rot)));
+l=normalize(mix(l,sideLight,smoothstep(.002,.09,alt/radius)));
+}
 float h=alt/radius,air=exp(-alt/24500.),s=max(dot(d,l),0.);
 vec3 c=mix(vec3(.94,.94,.81),vec3(.055,.435,.74),smoothstep(-.05,.46,d.y));
 c=mix(c,vec3(.016,.14,.42),smoothstep(.42,1.,d.y));
@@ -117,62 +255,56 @@ if(alt>20.){
 float haze=exp(-abs(k)*95.)*(1.-smoothstep(-.012,.012,d.y));
 if(k>0. && d.y<0.){
 vec3 n=vec3(0,R,0)+d*(-d.y*R-sqrt(k));
-vec3 p=n*8.+vec3(4.,3.,1.)+vec3(tm*.00032,0.,0.);
-p.xz+=travel+vec2(variant*.531,variant*.321);float a=fb(p+fb(p*2.)*.65)+.135*(fb(p*22.)-.5),f=fb(p*17.),b=fb(p*4.+vec3(6.,0.,tm*.001)+vec3(f,.1,f)*1.3);
-vec3 sea=mix(vec3(.004,.045,.18),vec3(.018,.28,.39),smoothstep(.42,.51,a));
-vec3 soil=mix(vec3(.04,.152,.091),vec3(.51,.369,.19),smoothstep(.37,.73,f+.11*sin(n.z*29.)));
-if(variant>0.){
-sea=ocean*(.45+smoothstep(.35,.52,a));soil=soilTint*(.35+f*1.35);
-a+=.085*sin(variant);
-}
-vec3 earth=mix(sea,soil,smoothstep(.503,.507,a));
-earth+=vec3(1.,.86,.65)*pow(max(0.,dot(reflect(d,n),l)),42.)*.52*(1.-smoothstep(.5,.51,a));
-earth=mix(earth,vec3(.99,.99,1.),smoothstep(.49,.65,b+.19*(f-.5)));
-earth*=.024+1.23*smoothstep(-.18,.72,dot(n,l));
-if(cities>0.&&a>.505&&alt>20000.){
-float town=pow(noise(p*54.),5.)*(1.-smoothstep(-.12,.26,dot(n,l)));
-earth+=vec3(1.,.52,.17)*town*(cities*.58)*smoothstep(20000.,120000.,alt);}
-earth=mix(earth,variant>0.?skyTint:vec3(.14,.46,.99),.105+.68*pow(1.-sqrt(k),3.));
+vec3 earth=geology(n,d,l,k);
 float detail=fb(n*1700.+vec3(travel.x,0.,travel.y)*210.);
 earth*=mix(.48+detail,1.,smoothstep(600.,26000.,alt));
 c=mix(earth,vec3(.87,.92,.95),air*(.19+.81*exp(d.y*4.)));
 }
-c+=haze*vec3(.14,.54,1.2)*(1.-air)+exp(-abs(k)*390.)*(1.-smoothstep(-.012,.012,d.y))*vec3(.6,.95,1.)*(1.-air);
+c+=haze*(skyTint*.86+vec3(.04,.08,.2))*(1.-air)+exp(-abs(k)*390.)*(1.-smoothstep(-.012,.012,d.y))*vec3(.6,.95,1.)*(1.-air);
 }
-if(variant>0. && warp==0.){
+if(warp==0.){
 float hit=(k>0. && d.y<0.)?(-R*d.y-sqrt(k)):10000.;
 if(alt<20.)hit=d.y<0.?0.:10000.;
-if(hit>90.){
-for(int j=0;j<4;j++){
-float i=float(j);
-if(i>=sats)break;
-float a=variant*6.28+i*1.95+tm*.001;
-vec3 m=normalize(vec3(sin(a),.28+.31*sin(i*2.+variant),cos(a)));
-float rad=.038+.053*fract(variant*.642+i*.72);
-vec3 delta=(d-m)/rad;
-float q=dot(delta,delta);
-if(q<1.){
-float v=sqrt(1.-q);
-float light=.16+.96*max(0.,dot(delta-m*v,l));
-c=mix(c,vec3(.86,.85,.77)*light*(.74+.4*noise(delta*6.)),(.88-.38*air)*smoothstep(0.,.09,1.-q));}
-}
-if(binary>.5)c+=vec3(.76,.55,.37)*(.38*pow(max(0.,dot(d,normalize(l+vec3(.13,.035,0.)))),400.)+2.*smoothstep(.99973,.99984,dot(d,normalize(l+vec3(.13,.035,0.)))));
-}
+if(binary>.5&&hit>90.)c+=vec3(.76,.55,.37)*(.38*pow(max(0.,dot(d,normalize(l+vec3(.13,.035,0.)))),400.)+2.*smoothstep(.99973,.99984,dot(d,normalize(l+vec3(.13,.035,0.)))));
+if(thumbnail<.5){
+for(int j=0;j<8;j++){
+if(float(j)>=sats)break;
+vec3 delta=satellites[j].xyz-vec3(0.,R,0.);
+float a=dot(d,delta),rad=satellites[j].w;
+vec3 closest=d*a-delta;
+float q=rad*rad-dot(closest,closest);
+if(q>0.&&a>0.&&a-sqrt(q)<hit){
+hit=a-sqrt(q);
+vec3 m=(closest-d*sqrt(q))/rad;
+vec4 mat=mineral[j];
+vec3 uv=m*4.+offset+float(j)*8.;
+float bump=fb(uv),dust=fb(uv*8.);
+vec3 rock=mat.rgb*(.28+1.24*bump);
+float glow=0.;
+if(mat.w<.5){
+float crater=length(m-vec3(.38,.84,.38))+.09*(dust-.5);
+rock*=.73+.67*dust+.68*filament(crater-.46,.08)-.42*(1.-smoothstep(.34,.45,crater));
+}else if(mat.w<1.5)rock=mix(rock,vec3(.21,.56,.81),filament(bump-.51,.039));
+else if(mat.w<2.5)glow=filament(bump-.49,.04)*dust;
+else if(mat.w<3.5)rock*=.7+.44*cos(26.*m.z+8.*bump);
+else rock=mix(rock,vec3(.13,.32,.24),smoothstep(.49,.54,bump));
+float umbra=smoothstep(.94,1.08,length(satellites[j].xyz-l*min(0.,dot(satellites[j].xyz,l))));
+rock*=.034+1.18*max(0.,dot(l,m))*umbra;
+rock+=vec3(1.,.18,.015)*glow;
+c=mix(c,rock,1.-air*.44);
+}}}
 if(belts>0.){
-vec3 norm=normalize(vec3(.43*sin(variant),incl,1.));
-float t=-norm.y*R/dot(norm,d);
+float t=-beltPlane.y*R/dot(beltPlane,d);
 if(t>0.&&t<hit){
 vec3 pos=vec3(0.,R,0.)+d*t;
-float range=length(pos);
-float u=(range-1.19)/(.6*belts);
+float u=(length(pos)-halo.x)/halo.y;
 if(u>0.&&u<1.){
-float bands=.49+.21*sin(u*46.)+.13*cos(u*151.)+.14*sin(u*288.);
-float gap=smoothstep(.011,.026,abs(u-.72))*smoothstep(.002,.008,abs(u-.26));
-float shadow=smoothstep(.98,1.12,length(pos-l*min(0.,dot(pos,l))));
-vec3 dust=mix(vec3(.89,.73,.58),skyTint,.38+.32*cos(u*9.));
-c=mix(c,dust*(.24+shadow*.95),bands*gap*smoothstep(0.,.08,u)*smoothstep(0.,.06,1.-u)*(.95-.26*air));
+float shadow=smoothstep(.94,1.08,length(pos-l*min(0.,dot(pos,l))));
+float alpha=ringOpacity(u);
+vec3 dust=mix(ringA,ringB,.5+.28*cos(u*12.+variant)+.2*sin(80.*u));
+if(halo.w>3.5)alpha*=.56+.61*noise(pos*360.);
+c=mix(c,dust*(.13+shadow*1.14),min(.96,alpha)*(1.-air*.32));
 }}}}
-
 if(warp>0.){
 vec2 v=d.xy/max(.02,-d.z);
 float t=warp;
@@ -201,6 +333,11 @@ c=mix(c,glow,smoothstep(.001,.14,t));
 }
 
 gl_FragColor=vec4(c,1.);
+if(thumbnail>.5&&!(k>0.&&d.y<0.)){
+float t=-beltPlane.y*R/dot(beltPlane,d);
+float u=(length(vec3(0.,R,0.)+t*d)-halo.x)/halo.y;
+gl_FragColor.a=belts>0.&&t>0.?smoothstep(.0,.17,ringOpacity(u)):0.;
+}
 #include <colorspace_fragment>
 }`})
 const globe=mesh(scene,new T.SphereGeometry(3400,48,32),sky,0,0,0);globe.renderOrder=-10
@@ -233,8 +370,8 @@ const provinces=[
 ['Cloud mesas','sandstone','shale','opal','nitrogen and water vapor','A plateau rose in pulses. Each long pause left a ledge where the old rivers meandered.','Seep pools','Pillar maze','Cloud tables'],
 ['Impact steppe','breccia','nickel iron','feldspar','nitrogen and carbon dioxide','A train of fragments struck at a shallow angle. Wind has scoured the rims down to rings of impact glass.','Crater lakes','Ejecta plains','Shatter rims'],
 ['Flood forest','clay','lignite','silica','nitrogen and oxygen','Seasonal floods buried layers of organic debris. Dark seams trace vanished wetlands through the riverbanks.','Flood channels','Peat islands','Levee ridges']]
-const inherited=new Set()
-try{for(let a of JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]'))if(!a.gen)inherited.add(a.id)}catch{}
+const inherited=new Set(),legacyTerrain=new Set([origin])
+try{for(let a of JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]')){if(!a.gen)inherited.add(a.id);if((a.gen||1)<3)legacyTerrain.add(a.id)}}catch{}
 const niches=[
 ['Heat pulses','Insulating air pockets keep tissues cool during short bursts of heat.','cinder vents','A skin of black glass seals a much older red flow. Gas still escapes through its cooling cracks.'],
 ['Salinity','Salt is stored in disposable outer layers that peel away after each dry season.','salt crowns','Hollow terraces mark the levels of successive pools. The latest crystals are still translucent.'],
@@ -248,7 +385,92 @@ const niches=[
 ['Thin air','Broad exchange surfaces capture traces of moisture from passing cloud.','sky windows','Every opening lies on the same ancient channel bed, now high above the pools.'],
 ['Radiation','Dark pigments protect dividing cells from ultraviolet light on the exposed plain.','impact shards','A buried impact melted the rock here. Radial fractures point back to the center of the basin.'],
 ['Flood cycles','Internal air channels carry oxygen through weeks of submersion.','sediment pillars','The alternating bands record hundreds of seasons of flooding and retreat.']]
+// Separate seed stream keeps the base geology and sky independent of field discoveries.
 function diversify(w){
+w=foundation(w)
+if(legacyTerrain.has(w.id))return w
+let n=0,r=()=>hash2(w.id,++n,915219),pick=a=>a[Math.floor(r()*a.length)]
+let terrain=pick([[0,1,6],[2,4,7],[1,3,5],[3,4,6],[2,5,7],[1,5,7],[0,2,4],[0,3,6],[3,4,7],[1,5,0],[6,1,3],[2,4,5]][w.form])
+let [region,feature,tint,past]=[
+['Colonnades','Organ pipes','#596491','Cooling fractures divided the oldest beds into close ranks of columns.'],
+['Caprock','Hoodoo gardens','#de8451','Resistant caps sheltered isolated columns while abrasive winds cut away the surrounding slopes.'],
+['Stair lakes','Rimstone pools','#8af1cd','Minerals precipitate at the spilling edges of pools, building shallow steps into the shore.'],
+['Knife ridges','Blade fields','#a7dcfa','Pressure tilted thin layers nearly upright. Softer layers have eroded out between the blades.'],
+['Polygons','Rosette flats','#e9c9f3','Cycles of expansion force loose fragments toward the edges of polygonal cells.'],
+['Backbones','Rib arches','#f5cd89','Wind undercut the folded beds, opening windows through hard bands of rock.'],
+['Collapse bowls','Broken chimneys','#fd7458','Gas once escaped along deep faults. The roofs of the largest vents fell inward.'],
+['Wave plains','Wind tails','#f4e3b2','Persistent winds have combed the surface into parallel trains of narrow ridges.']
+][terrain]
+let p=w.p=w.p.slice()
+p[5]+=' '+past
+p[terrain===2?6:terrain===4||terrain===7?7:8]=feature
+w.strata={terrain,tint,feature,past,frequency:.035+r()*.075,water:r()*.17-.074}
+if(w.life>=2){
+w.under=pick(w.thermal<0?[1,3,4]:w.g>1.3?[0,1,2]:[0,2,3,4,5])
+w.partner=['parasol groves','cushion heaths','coral thickets','pendant orchards','fluted lilies','ladder vines'][w.under]
+w.petals=pick([tint,w.palette[3],w.palette[4],'#ffe5bc'])
+w.ecology+=' In the wettest stands, '+w.partner+' '+['shade pools beneath broad flat crowns.','store moisture in overlapping lobes.','trap drifting spores between their forks.','drop seed pods as the stems dry.','collect dew in the folds of their petals.','lift new leaves above the lower canopy.'][w.under]
+p.push(w.partner[0].toUpperCase()+w.partner.slice(1))}
+if(w.life===1){
+let strain=pick([['Amber microcolonies','store sulfur in droplets that scatter the light.','#ffc658'],['Chain cells','stay attached after division, forming braided filaments.','#96debd'],['Dark radiation shields','absorb ultraviolet light around the colony margin.','#844c82'],['Copper biofilms','oxidize dissolved metals, leaving thin bands in the sediment.','#3fddcf']])
+w.micro=strain[0].toLowerCase();w.cellTint=strain[2];w.ecology=(w.stage==='First cells'?'Scattered cells':strain[0])+' '+strain[1]+' '+w.trait}
+if(w.life<3)return w
+// Climate biases which lineages occupy a world. Each occupies its own range.
+let pool=[0,1,2,3,4,5,6,7],count=2+Math.floor(r()*4)
+w.endemic=[]
+while(w.endemic.length<count){
+let preferred=pool.filter(i=>[w.thermal<8,w.g<1.1,w.thermal>21,w.g>1,w.climate==='Rain',w.g<1.3,w.thermal<24,w.thermal>10][i])
+let id=pick(preferred.length&&r()<.72?preferred:pool)
+pool.splice(pool.indexOf(id),1)
+let [noun,habit,behavior,goal]=[
+['mantle ox','Insulated browser','Long belly fleece shelters the calves during cold snaps.','The herd scrapes mineral salts from the ground.'],
+['sky nautilus','Buoyant scavenger','Gas chambers expand at dusk and lift the shell clear of the canopy.','Trailing arms gather windblown seeds.'],
+['shield crab','Armored detritivore','Raised claws shade the eyes from low sunlight.','It breaks fallen stems to reach the softer tissue inside.'],
+['millipede','Segmented recycler','A traveling wave of footfalls keeps the belly off the soil.','Loose litter feeds a fermenting gut that runs almost its full length.'],
+['reed strider','Stilt-legged hunter','Folded legs lift the mouth above dense cover.','It listens for small animals moving below.'],
+['ribbon kite','Aerial spore feeder','Paired fins ripple in sequence to hold height in weak currents.','It filters airborne spores through a fringe under its chin.'],
+['lantern snail','Luminous grazer','A pulse of light passes between the two feelers when another snail approaches.','A rasping tongue strips films from shaded rock.'],
+['crown hopper','Seed disperser','The crown unfolds during short bounding displays.','Seeds snag in the crown and fall free at the next landing.']
+][id]
+let form=r(),color=pick([w.petals,w.palette[3],tint,'#f3bb76','#8bdee1','#e78aa8'])
+w.endemic.push({type:'local'+id,id,name:pick(['Opal','Dusk','Pearl','Saffron','Ember','Mirror','Ash','Frost','Cloud','Copper'])+pick(['back','crest','stripe','spot','tail','veil'])+' '+noun,habit,behavior,goal,color,form,size:(id===0?2.1:id===6?.69:1)*(.78+r()*.63)/Math.sqrt(w.g)})}
+if(w.civ<0)return w
+w.people=pick(['Esh','Tau','Or','Nim','Aro','Uul','Shi','Loi','Var','Yen','Khe','Isa'])+pick(['ai','eth','uri','ali','qo','enn','ith','au','os','eya'])
+let tier=w.civ*3+Math.floor(r()*3)
+let [stage,settlement,authority,work]=[
+['Seasonal camps','Folded shelters','Route keepers','Each camp leaves its frames for the next band to arrive.'],
+['Garden villages','Seed houses','Garden circles','Families inherit the duty to keep a particular seed line alive.'],
+['Kiln towns','Terraced kilns','Firing guilds','The first firing of the year is reserved for public water vessels.'],
+['Canal states','Lock houses','Water courts','Votes are allocated by the length of canal a neighborhood maintains.'],
+['Clockwork leagues','Gear halls','Craft assemblies','Linked town clocks divide workshop time between the guilds.'],
+['Aerostat ports','Mooring towers','Pilot unions','Passenger balloons carry a second crew of apprentice navigators.'],
+['Electric federation','Grid towers','Grid delegates','The grid stores a day of power for every household before industry can draw from it.'],
+['Living cities','Grafted arcologies','Nursery trusts','Each district grows from a cutting of the oldest inhabited trunk.'],
+['Climate stewards','Weather arrays','Watershed juries','A change to the rain schedule requires consent from every basin downwind.'],
+['Orbital republic','Launch terraces','Orbital senate','Surface and orbital delegates meet at the equinox to exchange seats.'],
+['Habitat swarm','Elevator ports','Habitat compact','Young citizens spend a season in a rotating habitat learning to tend its air.'],
+['Stellar engineers','Collector spires','Mirror cooperatives','Orbital mirrors redirect winter sunlight. Every city has a legal right to darkness.']
+][tier]
+w.stage=stage
+let designs=[
+['Horizon lens','Light keeping','Lens grinding','A day survives as long as someone keeps its last ray.','focus sunset onto a tablet engraved with a name.'],
+['Votive fan','Wind kinship','Pleating','The wind carries news from lives yet to begin.','open a pleat for each birth in the household.'],
+['Memory chimes','Resonance rites','Bell tuning','A voice can return through a sympathetic vibration.','tune hanging bells to the voices of absent friends.'],
+['Kinship wheel','Cyclic descent','Inlay','The dead return in a different branch of the family.','fit a new spoke when two families join.'],
+['Waystone stair','Pilgrim vows','Stone setting','A promise has weight until the journey is complete.','move one block up the stair after a safe return.'],
+['Twin gate','Paired souls','Arch building','A traveler leaves a second self at every threshold.','pass through one arch on departure and the other on return.']
+] 
+let motif=Math.floor(r()*designs.length),craft=designs[motif]
+let style=[0,1,2,2,0,1,2,1,3,2,3,3][tier],material=pick([w.p[1],w.p[2],w.p[3]])
+if(r()<.48)w.folk=pick([
+['prism sail colonies','pulses of polarized light','Visitors wear a frosted lens so they can see a greeting without mistaking it for a warning.','May your colors reach the far shore.'],
+['long-necked reed walkers','two resonant throat sacs','One voice names a place while the other recalls who once lived there. A map is a duet.','Tell us the names of your rivers.'],
+['spiral shell keepers','clicks amplified by hollow chambers','They grow a new chamber each winter. Elders can sound notes the young have never heard.','There is room in our song for you.'],
+['four-eyed delvers','footfalls and low humming','They listen through the soles of their feet. Homes have a quiet floor where children can rest.','Step softly. The young are dreaming.']])
+w.culture={motif,tier,settlement,authority,work,craft,style,material,mark:5+Math.floor(r()*6)}
+w.tradition=[craft[3],'Families '+craft[4]+' Artisans trace the design in powdered '+material+'.',w.tradition[2]]
+return w}
+function foundation(w){
 let i=0,r=()=>hash2(w.id,++i,536767),pick=a=>a[Math.floor(r()*a.length)],old=inherited.has(w.id)||w.id===origin
 let f=w.form,life=w.life
 if(!old){
@@ -304,23 +526,104 @@ let people=pick(['Iru','Nai','Oru','Vesh','Tela','Uma','Seli']),tradition=pick([
 ['Each mountain is a sleeping witness. Vows are spoken toward its summit.','Stonecutters tune hollow towers to the prevailing wind.','pairs whistles with hand signs so neighbors can speak across a gorge.'],
 ['Dusk marks a daily return of the departed. The last light is observed in silence.','Households exchange woven maps at the end of each season.','uses separate verb endings for events seen, heard or inferred.']])
 return diversify({id,name,form,p,life,g,age,palette,micro,animal,people,tradition,food,ecology:home?'Whisperpines shade the creek. Moss cushions store rainfall, feeding the grove long after the banks dry.':ecology[0].toUpperCase()+ecology.slice(1),stage:['No life detected','Microbial mats','Complex flora','Animal communities','Settled civilization'][life],air:life>=3?'nitrogen, oxygen and water vapor':p[4],composition:[first,second,100-first-second].map((v,i)=>v+'% '+p[i+1]).join(' · '),radius:home?6371:Math.round(3300+g*3100+f()*1000)})}
+const orbitCache=new WeakMap()
+function orbitalTraits(w){
+if(orbitCache.has(w))return orbitCache.get(w)
+let seed=0,r=()=>hash2(w.id,++seed,781042),choose=list=>list[Math.floor(r()*list.length)],angle=()=>r()*pi*2
+let home=w.id===origin,f=w.form,ice=f===3||f===8,dry=[0,5,7,10].includes(f),wet=[4,6,11].includes(f)
+let style=home?0:choose(wet?[2,3,4,5]:dry?[0,1,6,7]:[0,1,2,3,4,5,6,7])
+let layouts=['Continental shelves','Supercontinent','Broken plates','Island arcs','Ocean world','Inland seas','High deserts','Scattered basins']
+let count=[13,6,21,19,12,16,9,15][style]
+let size=[2.6,1.3,3.8,5.6,2.1,3.6,1.8,3.2][style]*(.81+.42*r())
+let seaLevel=[-.066,.028,-.02,-.165,-.235,-.083,.177,.104][style]+.08*(r()-.5)
+let plates=[]
+for(let i=0;i<22;i++){
+let a=2.399963*i+(.5-r())*.95,h=1-2*(i+.22+.55*r())/count,s=Math.sqrt(max(0,1-h*h))
+plates.push(new T.Vector4(s*cos(a),s*sin(a),h,.045+.91*r()))}
+let mode=home?2:choose([[5,1],[0,4],[2,4],[2,0],[4,3],[0,2],[3,3],[1,5],[0,2],[5,2],[0,0],[4,3]][f])
+let featureName=['Concentric impact basin','Volcanic rift','Fold belt','Island caldera','Equatorial trough','Shield volcano'][mode]
+let a=angle(),dist=.18+r()*.46,pole=V(.65*(r()-.5),r()*.62-.31,1).normalize()
+let feature=V(dist*cos(a),1,dist*sin(a)).normalize()
+let swatches=ice?['#406a98','#142e58','#3186a1']:dry?['#1b475d','#07595f','#632d32','#344f8a']:['#164478','#056769','#403775','#09558e','#095772','#1a5443']
+let ocean=C(home?'#1568ae':choose(swatches)).lerp(C(w.palette[0]),home?.08:.25)
+let soil=C(home?'#397543':w.palette[1]),hill=C(home?'#bfa067':choose(['#bb8249','#5c463e','#608046','#cca871','#91596e','#788a94',w.palette[3]])).lerp(C(w.palette[2]),.3)
+let hue=choose(['#ffcc7b','#7ee2ff','#eea786','#ba98ff','#a2e3b2','#ff8045'])
+let ringStyle=Math.floor(r()*5),inner=1.13+.33*r(),width=[.78,.44,1.22,1.05,.67][ringStyle]*(.75+r()*.35)
+let ringName=['Dense ice bands','Thread rings','Divided arcs','Dust veil','Rocky debris'][ringStyle]
+let slope=(r()-.5)*1.69,plane=V(slope,.11+.65*r(),1).normalize()
+let mcount=home?1:choose([0,0,1,1,1,2,2,3,3,4,5,6,7,8])
+let moons=[],phase=angle()
+for(let i=0;i<mcount;i++){
+let type=Math.floor(5*r()),radius=(i===0?.12+.17*r():.052+.11*r()),distance=2.92+i*.63+.26*r()
+moons.push({type,radius,distance,phase:phase+i*2.39996,tilt:.24+.75*r(),node:angle(),speed:.0034*pow(3/distance,1.5),
+color:C(['#9d968b','#d7ecff','#674139','#d89e62','#2260a0'][type]),name:['Cratered','Ice','Volcanic','Banded','Oceanic'][type]})}
+let traits={layout:layouts[style],featureName,ringName,moons,soil,highland:hill,ocean,deep:ocean.clone().multiplyScalar(.17),rimTint:C(ice?'#c5efff':dry?'#d8a574':'#cabba7'),ringA:C(hue),ringB:C(choose(['#735b53','#fffadd','#6589ae','#d48352'])),beltPlane:plane,plates,pole,feature,offset:V(r()*35,r()*35,r()*35),tect:new T.Vector4(count,size,.13+.33*r(),seaLevel),basin:new T.Vector4(mode,.19+.23*r(),-2.95+1.91*r(),-.24+1.37*r()),climate:new T.Vector4(ice?.51+r()*.23:dry?1.27:.88+r()*.15,4+10*r(),home?.535:dry?.62+r()*.09:.49+.125*r(),0),halo:new T.Vector4(inner,width,22+r()*66,ringStyle)}
+orbitCache.set(w,traits);return traits}
+function moonPosition(m,t,p){
+let a=m.phase+t*m.speed,x=cos(a),z=sin(a)*cos(m.tilt)
+return p.set(m.distance*(x*cos(m.node)-z*sin(m.node)),m.distance*sin(a)*sin(m.tilt),m.distance*(x*sin(m.node)+z*cos(m.node)),m.radius)}
+function skySetup(w,u){
+let o=orbitalTraits(w),home=w.id===origin
+for(let k of ['plates','pole','feature','deep','highland','ocean','rimTint','ringA','ringB','beltPlane','offset','tect','basin','climate','halo'])u[k].value=o[k]
+u.soilTint.value=o.soil;u.skyTint.value.set(home?'#65b4ff':w.palette[4])
+u.cities.value=w.civ;u.belts.value=w.rings;u.sats.value=o.moons.length
+u.binary.value=!home&&hash2(w.id,1,1751)<.22?1:0;u.dusk.value=!home&&w.sunset?1:0
+u.variant.value=home?0:1+w.id%971;u.radius.value=w.radius*1000
+o.moons.forEach((m,i)=>{let c=m.color;u.mineral.value[i].set(c.r,c.g,c.b,m.type);moonPosition(m,0,u.satellites.value[i])})}
+
 let world=describe(origin),book=[],saved=true,selected=null,reading=false,notice='',expiry=0
 try{book=JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]').filter(a=>Number.isSafeInteger(a.id)&&a.id>0)}catch{book=[]}
+skySetup(world,sky.uniforms)
 function logWorld(){
 if(book.some(a=>a.id===world.id))return
-book.push({id:world.id,gen:2,date:new Date().toLocaleDateString()})
+book.push({id:world.id,gen:3,date:new Date().toLocaleDateString()})
 try{localStorage.setItem('stillwater.planetdex.1',JSON.stringify(book))}catch{saved=false}
 if(world.id!==origin)notify('New Planetdex entry · '+world.name+'   [J]',7)}
 function notify(s,t=3){notice=s;expiry=clock+t}
+// Render the catalog portrait with the same planet shader and the same plate seeds.
+const previewScene=new T.Scene(),previewCam=new T.PerspectiveCamera(36,1,.1,4500),previewSky=sky.clone()
+const previewTarget=new T.WebGLRenderTarget(440,440,{depthBuffer:false})
+previewTarget.texture.colorSpace=T.SRGBColorSpace
+mesh(previewScene,globe.geometry,previewSky,0,0,0)
+previewCam.rotation.x=-pi/2
 function portrait(w){
-let cv=$('#portrait'),ct=cv.getContext('2d'),img=ct.createImageData(220,220)
-for(let i=0;i<220;i++)for(let j=0;j<220;j++){
-let x=(i-110)/108,y=(j-110)/108,z=1-x*x-y*y;if(z<0)continue
-let a=field(i,j+x*30,43,w.id)*.7+field(i,j,10,w.id)*.3
-let c=C(w.palette[a<.49?0:a<.62?1:2]).lerp(C('#ffffff'),S(.58,.8,field(i,j*2.7+sin(i*.042)*13,31,w.id+4))*.76)
-z=Math.sqrt(z);c.multiplyScalar(.06+max(0,.8*z-.64*x-.55*y)).lerp(C(w.palette[4]),(1-z)**3).convertLinearToSRGB()
-img.data.set([c.r*255,c.g*255,c.b*255,255],(j*220+i)*4)}
-ct.putImageData(img,0,0)}
+let cv=$('#portrait'),ct=cv.getContext('2d'),img=ct.createImageData(440,440)
+let u=previewSky.uniforms,o=orbitalTraits(w)
+skySetup(w,u);u.thumbnail.value=1;u.alt.value=u.radius.value*(w.rings?max(3.9,(o.halo.x+o.halo.y)*3.3-1):2.43)
+let old=ren.getRenderTarget()
+ren.setRenderTarget(previewTarget);ren.render(previewScene,previewCam)
+let pixels=new Uint8Array(440*440*4)
+ren.readRenderTargetPixels(previewTarget,0,0,440,440,pixels)
+ren.setRenderTarget(old)
+for(let j=0;j<440;j++)img.data.set(pixels.subarray(j*1760,(j+1)*1760),(439-j)*1760)
+cv.width=cv.height=440;ct.putImageData(img,0,0)}
+// The catalog plate and the outdoor monument use the same measured pieces.
+function monument({motif,mark},emit){
+let piece=(x,y,b,h,k=0,round=false)=>emit(x,y,b,h,k,round)
+piece(0,.35,10,.7)
+if(motif===0||motif===3){
+piece(0,2,1,3)
+if(!motif)piece(0,5,6.6,6.6,2,true)
+for(let i=0;i<36;i++){
+let a=i*pi/18
+piece(3.55*cos(a),5+3.55*sin(a),.8,.8,i%3?0:1,true)}
+if(motif)for(let k=0;k<mark;k++)for(let j=1;j<=6;j++){
+let a=k*2*pi/mark;piece(.53*j*cos(a),5+.53*j*sin(a),.59,.59,1,true)}
+piece(0,5,1.36,1.36,1,true)}
+if(motif===1)for(let j=0;j<mark;j++){
+let a=(j/(mark-1)-.5)*2
+for(let k=1;k<=12;k++)piece(sin(a)*k*.49,1+cos(a)*k*.53,.72,.72,k===12?1:j%2?0:2,true)}
+if(motif===2){
+for(let d of [-1,1])piece(d*4,4,.46,7)
+piece(0,7.6,9,.63)
+for(let j=0;j<mark;j++){
+let x=6*j/(mark-1)-3,h=2+2*sin(j*1.6)**2
+piece(x,7.3-h/2,.15,h,2);piece(x,7.3-h,.68,1.36,1,true)}}
+if(motif===4)for(let j=0;j<mark;j++){
+let h=7/mark;piece(0,.7+(j+.5)*h,9*(mark-j)/mark,h*.96,j%3?0:1)}
+if(motif===5)for(let d of [-1,1]){
+for(let a of [-1,1])piece(d*2.35+a*1.94,3,.63,5.6)
+for(let j=0;j<=12;j++)piece(d*2.35+1.94*cos(j*pi/12),5.7+2*sin(j*pi/12),.76,.76,j===6?1:2,true)}}
 function recordHTML(w,index){
 let i=0,rand=()=>hash2(w.id,++i,1751),pick=a=>a[Math.floor(rand()*a.length)],int=(a,b)=>a+Math.floor(rand()*(b-a+1))
 let [sea,ground,shade,accent,sky]=w.palette
@@ -328,7 +631,7 @@ let circle=(x,y,r,c,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"
 let path=(d,c,stroke='none',sw=1)=>`<path d="${d}" fill="${c}" stroke="${stroke}" stroke-width="${sw}"/>`
 let svg=(width,height,content,cls='')=>`<svg class="${cls}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`
 let stat=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>'
-let stars=rand()<.22?2:1,planets=int(3,9),pos=int(1,planets),moons=int(0,4)
+let stars=rand()<.22?2:1,planets=int(3,9),pos=int(1,planets),legacyCount=int(0,4),orb=orbitalTraits(w),moons=orb.moons.length
 let star=pick(['Amber dwarf','Yellow dwarf','Red dwarf','White star'])
 let line=path('M12 17H246','none','#68828d',.6)+circle(12,17,8,'#ffce87')
 if(stars==2)line+=circle(21,9,4,'#ffe9bd')
@@ -340,7 +643,8 @@ if(k===pos?w.rings:r>=6)line+='<ellipse cx="'+x+'" cy="17" rx="10" ry="3" transf
 }
 let system=svg(255,32,line,'system')
 let frame='<defs><linearGradient id="day" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="#f8dabb"/></linearGradient></defs><rect width="700" height="128" fill="url(#day)"/>'+circle(530,39,23,'#fff6cf')+(stars===2?circle(558,31,9,'#ffecbb'):'')
-for(let k=0;k<moons;k++)frame+=circle(65+k*41,19+rand()*19,3+rand()*6,'#ffffff8c')
+for(let k=0;k<legacyCount;k++){rand();rand()}
+orb.moons.forEach((m,k)=>frame+=circle(42+k*44,18+hash2(k,w.id,49)*20,3+m.radius*24,'#'+m.color.getHexString()))
 for(let n=0;n<3;n++){
 let d='M0 128',step=[2,6,9].includes(w.form)?19:35
 for(let x=0;x<740;x+=step){
@@ -377,7 +681,7 @@ let a=rand()*6.28,r=rand()*36,x=55+cos(a)*r,y=55+sin(a)*r
 specimen+=path('M'+x+' '+y+'l-3 -7 7 -3 4 9 -4 5Z',pick([ground,shade,accent]))}}
 else if(w.life===1){for(let j=0;j<20;j++){
 let a=rand()*6.28,r=rand()*33,x=55+cos(a)*r,y=55+sin(a)*r
-specimen+=circle(x,y,3+rand()*5,ground,'stroke="'+accent+'"')+circle(x+1,y,1.5,'white')}}
+specimen+=circle(x,y,3+rand()*5,w.cellTint||ground,'stroke="'+accent+'"')+circle(x+1,y,1.5,'white')}}
 else if(w.life===2&&w.id!==origin)specimen+=plant(55,88,68,accent)+plant(34,84,38,ground)
 else{
 let bug=w.crawler
@@ -387,8 +691,9 @@ if(bug)for(let k=-1;k<=1;k++)specimen+=path('M0 '+k*14+'l21 -6 11 '+k*11,'none',
 else specimen+=path('M0 -6Q16 -33 36 -25Q34 4 6 6Q34 -2 23 23Q6 26 0 6',ground,accent,1.5)+circle(22,-12,4,accent)
 specimen+='</g>'}
 specimen+=path('M55 81Q40 48 55 31Q70 48 55 81',accent)+circle(55,31,6,accent)}
-let pop=int(4,830),kind=w.tradition[0].startsWith('The ancestors')?0:w.tradition[0].startsWith('Each')?1:2
+let pop=int(4,830),kind=w.culture?['is tonal','pairs whistles','uses separate'].findIndex(t=>w.tradition[2].startsWith(t)):w.tradition[0].startsWith('The ancestors')?0:w.tradition[0].startsWith('Each')?1:2
 let pages=journalHTML(w)
+let cityPlate,objectPlate,relic
 function citizens(){
 let seed=0,r=()=>hash2(w.id,++seed,66812),level=w.civ
 let rect=(x,y,b,h,c)=>`<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="${c}"/>`
@@ -400,13 +705,22 @@ if(w.rings)for(let y of [0,8,12])town+=path('M-20 '+(104+y)+'Q280 '+(110+y)+' 62
 let sunX=75+r()*87
 town+=circle(sunX,91,44,'#ffdea238')+circle(sunX,91,30,'#fff2cd')
 if(stars===2)town+=circle(sunX+41,73,11,gold)
-for(let i=0;i<moons;i++)town+=circle(450+i*36,27+36*r(),4+r()*8,'#fcf3dfaa')
+for(let i=0;i<moons;i++)town+=circle(376+i*28,27+36*r(),4+r()*8,'#fcf3dfaa')
 for(let j=0;j<3;j++){
 let d='M0 220'
 for(let x=0;x<=600;x+=20)d+='L'+x+' '+Math.round(147+j*18-(.3+r())*(16+28*(1+cos(x*.023+j)))*([2,6,9].includes(w.form)?1.35:.74))
 town+=path(d+'V220Z',[ground+'89',shade+'bd',shade][j])}
 function building(x,y,h,b,far){
 let top=y-h,face=far?shade:ink,side=far?ground:shade,lit=far?'#ffd69b95':gold
+if(w.culture){
+let {style}=w.culture,out=rect(x-b*.55,top,b*1.1,h,face)
+for(let i=1;i<=3+level*2;i++){
+let v=top+h*i/(4+level*2)
+out+=style===1?oval(x+b*.56*(i%2?1:-1),v,b*.72,h*.16,i%2?ground:side):rect(x-b,v,2*b,style===2?4:1.3,i%2?lit:ground)}
+if(!style)out+=path(`M${x-b*1.3} ${top}l${b*1.3} -12 ${b*1.3} 12Z`,accent)
+else if(style===3)for(let d of [-1,1])out+=path(`M${x+d*b*.51-b*.29} ${top}l${b*.29} -${h*.32} ${b*.29} ${h*.32}Z`,accent)
+else out+=oval(x,top,b*1.1,style===1?b:3,ground)
+return out}
 if(level===0){
 return path(`M${x-b} ${y}v-${h*.65}l${b} -${h*.35}l${b} ${h*.35}V${y}Z`,face)+path(`M${x-b*1.17} ${top+h*.48}L${x} ${top-6}l${b*1.17} ${h*.48+6}Z`,ground)+rect(x-b*.17,y-h*.42,b*.34,h*.42,lit)+rect(x-b*.78,y-h*.42,b*.29,4,lit)}
 let blocks=path(`M${x-b} ${y}L${x-b*.68} ${top}h${b*1.36}L${x+b} ${y}Z`,face)+path(`M${x-b} ${y}L${x-b*.68} ${top}h${b*.43}L${x-b*.49} ${y}Z`,side)
@@ -432,7 +746,10 @@ for(let i=0;i<120;i++)town+=rect(r()*600,211+r()*43,1+r()*30,r()*2,i%5?sky+'55':
 town+=path('M0 172L84 206 244 254H0ZM600 189L510 227 440 254H600Z',ink)
 for(let j=0;j<12;j++){let x=r()*112;town+=plant(x,192+x*.42,23+r()*56,j%3?ink:shade)}
 let art=oval(114,148,78,9,'#04101d85')
-if(kind===0){
+if(w.culture)monument(w.culture,(x,y,b,h,k,round)=>{
+let c=[ground,gold,sky][k],u=114+x*14,v=147-y*14
+art+=round?oval(u,v,b*7,h*7,c)+oval(u-b,v-h,b*3,h*3,'#ffffff38'):rect(u-b*7,v-h*7,b*14,h*14,c)+rect(u-b*7,v-h*7,b*3,h*14,'#00000038')})
+else if(kind===0){
 art+=path('M23 63Q44 146 86 146H142Q184 146 205 63Z','#b55f41')+oval(114,62,91,25,'#fac786')+oval(114,62,82,18,'#763c36')+oval(114,67,74,13,sky)
 for(let k=0;k<13;k++){let x=29+k*13,y=78+16*sin(k*pi/12);art+=path('M'+x+' '+y+'l6 10 6 -10','none',k%2?gold:ink,3)}
 for(let j=0;j<3;j++){let x=68+r()*94;art+=path('M'+x+' '+(6+r()*17)+'q-12 21 0 21q12 0 0 -21',sky)}
@@ -454,42 +771,246 @@ let stripe=Math.round(6+3*sin(k*.48+w.id))
 art+=rect(x,24+j*8,7.5,7.5,j===stripe?sky:j===stripe+1?sea:abs(j-stripe)>3?ground:shade)}}
 for(let k=0;k<7;k++)art+=path('M'+(44+k*22)+' 17l8 6 8 -6','none',gold,2)
 art+=circle(157,46,9,gold)+circle(157,46,4,shade)}
-let title=['Ancestral rain bowl','Wind-tuned stone towers','Woven seasonal map'][kind]
+let title=w.culture?.craft[0]||['Ancestral rain bowl','Wind-tuned stone towers','Woven seasonal map'][kind]
+cityPlate=town;objectPlate=art;relic=title
 return `<div id="society"><small>Citizens　 /　${w.name}　 ·　${w.stage}</small><h2>The ${w.people} people</h2>
 <div class="residents"><figure><canvas id="citizen" width="720" height="620"></canvas><figcaption>${w.folk[0]}</figcaption></figure>
-<figure>${svg(600,254,town)}<figcaption>${['Kin lodges','City league','Continental hub','Sky city'][level]}　 /　${w.p[0]}</figcaption></figure></div>
-<p>These ${w.folk[0]} communicate through ${w.folk[1]}. ${w.folk[2]} The ${w.people} language ${w.tradition[2]}</p>
+<figure>${svg(600,254,town)}<figcaption>${w.culture?.settlement||['Kin lodges','City league','Continental hub','Sky city'][level]}　 /　${w.p[0]}</figcaption></figure></div>
+<p>These ${w.folk[0]} communicate through ${w.folk[1]}. ${w.folk[2]} The ${w.people} language ${w.tradition[2]} ${w.culture?.work||''}</p>
 <div class="custom">${svg(228,166,art)}<div><small>Beliefs &amp; material culture</small><h4>${title}</h4>${w.tradition[0]} ${w.tradition[1]}</div></div></div>`}
 
-let culture=w.life!==4?'':citizens()+`<div class="data">${stat('Population',[pop+' thousand',pop+' million',(pop/68+.7).toFixed(2)+' billion',(pop/3+18).toFixed(1)+' billion'][w.civ])+stat('Settlement type',['Kin lodges','Trade republics','Continental hubs','Sky cities'][w.civ])+stat('Urban share',([2,31,60,83][w.civ]+int(0,15))+'%')+stat('Governance',pick(['Rotating councils','Hereditary houses','Elected elders']))+stat('Languages',int(2,70)+' living')+stat('Writing system',pick(['Syllabary','Logographs','Alphabet']))+stat('Language feature',['Lexical tone','Whistled register','Evidential verbs'][kind])+stat('Sound inventory',int(14,47)+' phonemes')+stat('Faith',['Ancestor worship','Mountain animism','Ancestral rites'][kind])+stat('Observances',int(3,18)+' per year')+stat('Cultural practice',['Family pottery','Acoustic masonry','Map weaving'][kind])+stat('Calendar',int(6,19)+' months')}</div>`
+let culture=w.life!==4?'':citizens()+`<div class="data">${stat('Population',[pop+' thousand',pop+' million',(pop/68+.7).toFixed(2)+' billion',(pop/3+18).toFixed(1)+' billion'][w.civ])+stat('Settlement type',w.culture?.settlement||['Kin lodges','Trade republics','Continental hubs','Sky cities'][w.civ])+stat('Urban share',([2,31,60,83][w.civ]+int(0,15))+'%')+stat('Governance',w.culture?.authority||pick(['Rotating councils','Hereditary houses','Elected elders']))+stat('Languages',int(2,70)+' living')+stat('Writing system',pick(['Syllabary','Logographs','Alphabet']))+stat('Language feature',['Lexical tone','Whistled register','Evidential verbs'][kind])+stat('Sound inventory',int(14,47)+' phonemes')+stat('Faith',w.culture?.craft[1]||['Ancestor worship','Mountain animism','Ancestral rites'][kind])+stat('Observances',int(3,18)+' per year')+stat('Cultural practice',w.culture?.craft[2]||['Family pottery','Acoustic masonry','Map weaving'][kind])+stat('Calendar',int(6,19)+' months')}</div>`
 let gases=w.air.replace(' and ',', ').split(', '),main=int(68,83),shares=gases.length===3?[main,98-main,2]:[main,100-main]
 if(w.air.includes('traces')){shares=[99.95,.05];gases[1]='methane'}
-let gas=gases.map((g,i)=>'<div class="gas"><span>'+g+'</span><em><i style="width:'+shares[i]+'%;background:'+[sky,accent,ground][i]+'"></i></em>'+shares[i]+'%</div>').join('')
-return `<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
+let gas=gases.map((g,i)=>'<div class="gas"><span>'+g[0].toUpperCase()+g.slice(1)+'</span><em><i style="width:'+shares[i]+'%;background:'+[sky,accent,ground][i]+'"></i></em>'+shares[i]+'%</div>').join('')
+// A landscape is the junction between the sky survey and the two surface branches.
+function atlas(){
+let fauna=catalog(w).filter(s=>s.type!=='people'),civil=w.life===4
+let h=civil?953:fauna.length?706:670
+let teal='#99e7db',amber='#ffd6a2',white='#eff8f6',dim='#adc6ce'
+let label=(x,y,t,c=white,size=16,align='middle')=>`<text x="${x}" y="${y}" text-anchor="${align}" fill="${c}" font-family="system-ui" font-size="${size}">${t}</text>`
+let tag=(x,y,t,c=teal)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="monospace" font-size="13" letter-spacing="2">${t}</text>`
+let thread=(d,c=teal)=>path(d,'none',c+'82',1.45)
+let pin=(x,y,c=teal)=>circle(x,y,5,'#102733','stroke="'+c+'" stroke-width="1.5"')+circle(x,y,1.8,c)
+let inset=(x,y,k,body)=>`<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`
+let sample=(i,x,y,b)=>`<image data-sample="${i}" x="${x-b/2}" y="${y-b*.33}" width="${b}" height="${b*.66}"/>`
+let a='<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#abe9ed25"/></pattern><clipPath id="window15"><rect x="0" y="156" width="800" height="146"/></clipPath></defs><rect width="800" height="100%" fill="url(#dots)"/>'
+for(let x of [136,400,664])a+=thread('M'+x+' 127V173')
+a+=tag(136,29,'ORBIT')+tag(400,29,'ATMOSPHERE')+tag(664,29,'CLIMATE')
+a+=thread('M46 63Q136 33 226 63')+circle(136,53,13,ground)+path('M124 53q12 -10 24 0q-10 18 -24 0',shade)
+if(w.rings)a+=path('M115 58l42 -10','none',amber,3)
+orb.moons.forEach((m,k)=>{let u=.5+(k%2?1:-1)*(.17+.095*Math.floor(k/2)),x=46+180*u;a+=circle(x,63-60*u*(1-u),4+m.radius*15,'#'+m.color.getHexString())})
+a+=label(136,96,moons+' moon'+(moons===1?'':'s')+' · '+w.day+' h day')+label(136,117,w.rings?orb.ringName:'No rings',dim,14)
+let start=298
+gases.forEach((g,k)=>{let width=204*shares[k]/100;a+=path('M'+start+' 57h'+max(1,width-2),'none',[sky,accent,ground][k],12);start+=width})
+a+=label(400,96,gases[0][0].toUpperCase()+gases[0].slice(1)+' '+shares[0]+'%')+label(400,117,gases.slice(1).map(g=>g[0].toUpperCase()+g.slice(1)).join(' · '),dim,14)
+a+=circle(664,54,14,amber)
+for(let k=0;k<4;k++)a+=circle(649+k*13,63,8+5*sin(k),k%2?sky:'#d5eef3')
+a+=label(664,96,w.thermal+' °C · '+w.climate)+label(664,117,w.g+' g · '+w.radius.toLocaleString()+' km',dim,14)
+a+='<g clip-path="url(#window15)">'+inset(0,156,8/7,frame.replaceAll('day','atlasDay'))+'</g>'
+for(let x of [136,400,664])a+=pin(x,156)
+let zones=w.p.slice(6)
+zones.forEach((z,i)=>{let x=800*(i+.5)/zones.length;a+=pin(x,302)+label(x,328,z,white,15)})
+a+=thread('M400 338V347H194Q175 347 175 366',amber)+thread('M400 338V347H577Q596 347 596 366')+pin(400,347)
+a+=tag(175,387,'GEOLOGY',amber)+tag(596,387,'BIOSPHERE')
+a+=label(175,415,w.p[0])+label(596,415,civil?"Animal communities":w.stage)
+a+=label(175,438,w.age+' billion yr · '+orb.tect.x+' plates',dim,14)
+a+=label(596,438,fauna.length?fauna.length+' species · '+flora:w.life?dominant:'Mineral sample',dim,14)
+// Strata have proportional thickness, with matching mineral keys.
+let depth=466
+pct.forEach((v,k)=>{
+let thick=v*1.41,base=depth+thick,c=[ground,shade,accent][k]
+let edge=y=>'M35 '+y+'q38 -16 74 0t74 0'
+a+=path(edge(depth)+'v'+thick+'q-36 16 -74 0t-74 0Z',c)
+for(let i=1;i<5;i++)a+=path(edge(depth+thick*i/5),'none',i%2?'#ffffff36':'#09141a35',1.7)
+let y=depth+thick/2
+a+=thread('M153 '+(y+6)+'H203',amber)+pin(153,y+6,amber)+label(211,y+11,v+'% '+w.p[k+1],white,14,'start')
+depth=base})
+a+=label(175,651,orb.featureName,amber,15)
+if(fauna.length){
+let picks=[0,2,fauna.length>8?8:4,fauna.length-1]
+a+=thread('M596 450V643M596 465H491V476M596 465H699V476M596 574H491V585M596 574H699V585')
+picks.forEach((i,j)=>{
+let x=j%2?699:491,y=j<2?513:622
+a+=pin(x,y-38)+sample(i,x,y,112)+label(x,y+48,fauna[i].name,white,14)})
+
+}else{
+a+=circle(596,547,91,'none','stroke="#83ebdf75" stroke-dasharray="2 6"')+inset(513,464,1.51,specimen)
+for(let x of [464,728])a+=thread('M'+x+' 547h'+(x<596?41:-41))+pin(x,547)}
+// A continuous field vignette, drawn from the same world and species as the plates.
+if(w.life){
+let y=fauna.length?694:660,n=0,r=()=>hash2(w.id,++n,48296)
+let ink='#102432',sunlight='#fff4bc',bloom=w.petals||accent,micro=w.life===1,fungi=flora==='cup fungi'
+let stroke=(d,c,b=1)=>path(d,'none',c,b)
+let trace=d=>'<g stroke-dasharray="3 5">'+stroke(d,'#fffada',1.6)+'</g>'
+let scene='<defs><linearGradient id="ecoSky" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="#ffe2b7"/></linearGradient><clipPath id="ecoEdge"><rect width="800" height="160" rx="10"/></clipPath></defs><g clip-path="url(#ecoEdge)"><rect width="800" height="160" fill="url(#ecoSky)"/>'
+scene+=circle(72,34,32,'#fff5b72b')+circle(72,34,21,sunlight)
+if(stars===2)scene+=circle(102,22,9,sunlight)
+for(let j=0;j<2;j++){
+let d='M0 160'
+for(let x=0;x<=820;x+=41)d+='L'+x+' '+(77+22*j-r()*(j?27:51))
+scene+='<g opacity="'+(j?.56:.26)+'">'+path(d+'V160Z',j?shade:ground)+'</g>'}
+scene+=path('M0 104H800V160H0Z',sea)
+for(let k=0;k<52;k++)scene+=stroke('M'+r()*800+' '+(105+r()*54)+'h'+(4+r()*24),'#ffffff42')
+if(micro){
+let c=w.cellTint||accent,chain=w.micro.includes('chain'),amberCell=w.micro.includes('amber')
+scene+=path('M0 73L100 82 198 116 375 131 528 118 682 78 800 72V160H0Z',shade)
+for(let i=0;i<100;i++){
+let x=r()*800
+scene+=circle(x,79+50*sin(x*pi/800)+r()*6,r()*3.5,c)}
+let task=chain?'Filament growth':amberCell?'Sulfur storage':w.micro.includes('dark')?'UV shielding':w.micro.includes('copper')?'Metal oxidation':'Colony growth'
+for(let i=0;i<3;i++){
+let x=136+i*264
+scene+=circle(x,80,54,ink,'stroke="#d9fff3" stroke-width="2"')
+if(!i){
+for(let j=0;j<5;j++)scene+=stroke('M'+(x-28+j*14)+' 50v18l-3 -4m3 4l3 -4',amber,1.5)
+scene+=circle(x,92,22,c)+circle(x-6,88,9,shade)}
+else for(let j=0;j<(i===1?10:2);j++){
+let u=i===1?x+34*cos(j*2.4):x+16*(j?1:-1),v=i===1?80+26*sin(j*2.4):80
+scene+=circle(u,v,i===1?11:21,c)+circle(u-3,v-3,5,ink)+circle(u+4,v+4,3,sunlight)}
+if(i===2)scene+=stroke('M664 60v40',ink,2)}
+}else{
+scene+=path('M0 106L166 96 298 110 409 107 576 142 498 160H0Z',ground)+path('M0 127L109 115 289 128 416 121 552 147 481 160H0Z',shade)
+for(let j=0;j<24;j++)scene+=plant(r()*90,110+r()*26,16+r()*70,j%2?ink:shade)
+for(let j=0;j<3;j++){
+let x=124+j*24,h=[59,80,48][j]
+scene+=plant(x,128,h,ink)
+if(fungi)scene+=inset(x,128-h*.79,h/40,path('M-16 0Q0 -17 16 0Q0 6 -16 0',bloom))
+else for(let d of [-1,1])scene+=inset(x,128-h*.72,d===1?1:.86,path('M0 0l'+d*11+' -16 '+d*12+' -3L'+d*13+' -4Z',bloom))}
+if(fungi){
+for(let k=0;k<25;k++)scene+=circle(153+r()*86,53-r()*33,1+r(),sunlight)
+}else scene+=stroke('M90 42l29 14m-8 0h8l-4 -7M96 32l34 7m-6 -5l6 5 -8 2',sunlight,2)
+if(fauna.length){
+// A pollinator follows a looping path. The bird folds its wings above a school.
+let bug=fauna[1],bird=fauna[3],fish=fauna[2]
+if(w.crawler){
+let coat=fauna[0].color
+for(let j=0;j<14;j++){
+let x=393+r()*63
+scene+=path('M'+x+' 135l-5 -'+(19+r()*22)+' 12 23v20Z',j%2?ink:bloom)}
+let grazer=path('M-42 -38L-31 -60 21 -62 43 -46 33 -23 -25 -22Z',coat)+path('M-42 -38L33 -23 -25 -22Z',ink)
+for(let x of [-30,-5,23])grazer+=stroke('M'+x+' -32l-4 18 2 14m6 -32l7 17 2 15',ink,5)
+grazer+=path('M26 -57L46 -53 68 -27 63 -18 50 -21 29 -41Z',coat)+circle(54,-35,2.7,ink)+path('M65 -27l8 6 -10 3Z',ink)
+if(w.animal==='sailbacks')grazer+=path('M-33 -59L-13 -87 24 -61Z',bloom)
+else grazer+=stroke('M52 -44l-6 -23m6 22 8 -19',ink,3)
+scene+=inset(291,120,.61,grazer)+inset(354,137,1,grazer)
+}else{
+scene+=trace('M207 58C275 0 307 79 353 49S417 30 427 65')
+for(let j=0;j<5;j++){
+let x=320+j*30,v=[98,83,100,86,74][j]
+scene+=stroke('M'+x+' 135V'+v,ink,3)
+for(let k=0;k<5;k++)scene+=circle(x+7*cos(k*1.257),v+7*sin(k*1.257),5,bloom)
+scene+=circle(x,v,4,sunlight)}
+for(let [x,v,k] of [[255,36,.67],[378,42,.86],[427,64,1]]){
+scene+=inset(x,v,k,path('M0 0L-19 -5 -21 -16 -8 -14ZM0 0L4 -17 15 -20 12 -5Z',bug.color,ink,1.4)+path('M-5 -7L4 0 4 6 -3 1Z',ink)+circle(4,4,2,amber))}
+}
+scene+=trace('M519 12Q597 5 630 58')
+scene+=path('M640 71L588 60 616 55 603 24 637 42 649 63 670 77 643 74Z',ink)+path('M640 65L608 30 633 43 649 63Z',bird.color)+path('M651 70L638 37 651 20 659 52Z',bird.color)+path('M664 72L680 97 657 77Z',amber)+circle(657,71,2,white)
+for(let [x,v,k] of [[681,114,1],[728,130,.78],[638,139,.65],[775,116,.58]]){
+scene+=inset(x,v,k,path('M-20 0L-6 -8 13 -2 23 -10 23 9 13 2 -7 7Z',fish.color)+path('M-5 -6L3 -13 8 -4Z',shade)+circle(-11,-1,2,ink))}
+scene+=stroke('M655 105q24 -5 48 0M669 102l-6 -8m22 8 5 -6',white,1.6)
+}else{
+for(let j=0;j<8;j++)scene+=plant(300+j*20,129,24+r()*62,j%2?shade:ink)
+scene+=trace('M350 60Q416 7 514 65T694 95')
+for(let i=0;i<18;i++){
+let x=369+i*18,v=55-23*sin(i*.34)+i*2
+scene+=circle(x,v,2.6,sunlight)+stroke('M'+x+' '+v+'l7 -6',white)}
+for(let j=0;j<5;j++)scene+=plant(606+j*33,145,17+r()*27,bloom)
+scene+=path('M528 160L658 134 800 122V160Z',shade)
+}
+for(let j=0;j<65;j++){
+let x=r()*499
+scene+=path('M'+x+' 160l-5 -'+(6+22*r())+' 10 20v16Z',ink)}
+}
+scene+='</g>'
+if(fauna.length)a+=thread('M596 643V680Q596 689 587 689H409Q400 689 400 696')+pin(596,574)
+a+=tag(400,y+20,micro?'MICROBIAL LIFE':'ECOSYSTEM')+inset(0,y+36,1,scene)
+h+=220
+}
+if(civil){
+a+='<g transform="translate(0 260)">'+thread('M400 666V716')
+a+=tag(400,737,'THE '+w.people.toUpperCase()+'  /  '+w.stage.toUpperCase())
+a+=thread('M400 748V757H110V773M400 757H690V773')+pin(400,757)
+a+=sample('citizen',110,825,177)+inset(260,768,.465,cityPlate.replaceAll('twilight','atlasDusk'))+inset(614,771,.67,objectPlate)
+a+=label(110,908,w.folk[0],white,14)+label(400,908,w.culture?.settlement||w.stage)+label(690,908,relic,amber,14)
+a+=label(110,931,w.folk[1].replace('chords played on shell ridges','Shell chords'),dim,13)+label(400,931,w.culture?.authority||'Local government',dim,13)+label(690,931,w.culture?.craft[1]||['Ancestor worship','Mountain animism','Ancestral rites'][kind],dim,13)+'</g>'}
+return svg(800,h,a)}
+let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
 <div class="title"><h1>${w.name}</h1>${system}</div>
-${w.p[0]}　 ·　${w.stage}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p>${w.life===4?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}</div></div>
-<button id="journalLink">Field journal　↓</button> ${catalog(w).length?'<button id="animalsLink">All animals　↓</button>':''}
+${w.p[0]}　 ·　${w.stage}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p></div></div>
+<div id="atlas" hidden></div><div id="info"><div class="links">${w.life===4?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}<button id="journalLink">Field journal　↓</button>${catalog(w).length?'<button id="animalsLink">All animals　↓</button>':''}</div>
 <div class="stats">${stat('Geological age',w.age+' billion yr')+stat('Gravity',w.g+' g')+stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominant)}</div>
-<div class="stats">${stat('Local day',w.day+' h')+stat('Mean surface',w.thermal+' °C')+stat('Weather',w.climate)+stat('Rings',w.rings?(w.rings>1.6?'Broad bands':'Narrow bands'):'None')}</div>
+<div class="stats">${stat('Local day',w.day+' h')+stat('Surface temperature',w.thermal+' °C')+stat('Weather',w.climate)+stat('Rings',w.rings?orb.ringName:'None')}</div>
 <h3>Habitats　 /　${w.p[0]}</h3>${svg(700,128,frame,'terrain')}<div class="labels">${w.p.slice(6).map(b=>'<span>'+b+'</span>').join('')}</div>
-<div class="columns"><div><h3>Surface sample</h3><div class="sample">${svg(74,105,core)}<div>${pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+w.p[k+1]+'</p>').join('')}</div></div></div>
+<div class="columns"><div><h3>Surface sample</h3><div class="sample">${svg(74,105,core)}<div>${pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+w.p[k+1][0].toUpperCase()+w.p[k+1].slice(1)+'</p>').join('')}</div></div></div>
 <div><h3>Atmosphere</h3>${gas}</div></div>
+<h3>Orbital survey</h3>${orb.layout}　 ·　${orb.tect.x} plates　 ·　${orb.featureName}
+${moons?'<p>Moons　 /　'+orb.moons.map(m=>m.name).join(' · ')+'</p>':''}
 <h3>Geological history</h3>${w.p[5]}
 <div class="bio">${svg(110,110,specimen)}<div><h3>Biosphere　 /　${w.stage}</h3>${w.ecology}<p>${w.life===0?'Mineral grains · No biological structures observed':w.life===1?'Microscopic survey · '+dominant:'Representative species · '+dominant}</p></div></div>
 <h3>Selection pressure　 /　${w.niche[0]}</h3>${w.history}
-${catalog(w).length?'<h3 id="faunaTitle">Animals　 /　8 species　 ·　'+Object.keys(records(w).seen||{}).length+' sighted</h3><div id="plates"></div>':''}${culture}${pages}<p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`}
+${catalog(w).length?'<h3 id="faunaTitle">Animals　 /　'+catalog(w).filter(s=>s.type!=='people').length+' species　 ·　'+Object.keys(records(w).seen||{}).length+' sighted</h3><div id="plates"></div>':''}${culture}${pages}</div><p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
+return {infoHTML,atlas}}
 
+// Planetdex filters and sorts, always shown. Filter groups: chips within a group are OR-ed, groups are AND-ed. Sorts: one at a time, click to ascend, again to descend, again to clear.
+const DEX_FILTERS=[
+{group:'Biosphere',chips:[['life0','No life'],['life1','Microbial'],['life2','Flora'],['life3','Fauna'],['life4','Civilized']]},
+{group:'Rings',chips:[['rings','Ringed']]}]
+const DEX_SORTS=[['g','Gravity',w=>w.g],['thermal','Surface temperature',w=>w.thermal],['day','Local day',w=>w.day],['age','Age',w=>+w.age],['radius','Radius',w=>w.radius],['color','Color',w=>C(w.palette[1]).getHSL({h:0,s:0,l:0}).h]]
+const dexFilterTests={
+life0:w=>w.life===0,life1:w=>w.life===1,life2:w=>w.life===2,life3:w=>w.life===3,life4:w=>w.life===4,
+rings:w=>w.rings>0}
+let dexFilter={on:true,picked:new Set(),sort:null,dir:1},dexId=world.id
+function dexPasses(w){
+return DEX_FILTERS.every(g=>{let on=g.chips.filter(([k])=>dexFilter.picked.has(k)).map(([k])=>dexFilterTests[k]);return !on.length||on.some(t=>t(w))})}
+function renderEntries(){
+let entries=book.some(a=>a.id===world.id)?book:[{id:world.id},...book]
+let filtering=dexFilter.on&&dexFilter.picked.size>0
+let shown=entries.map(a=>({a,b:describe(a.id)})).filter(({b})=>!filtering||dexPasses(b))
+if(dexFilter.on&&dexFilter.sort){let get=DEX_SORTS.find(s=>s[0]===dexFilter.sort)[2];shown.sort((x,y)=>(get(x.b)-get(y.b))*dexFilter.dir)}
+let sortChips='<div class="chips">'+DEX_SORTS.map(([k,l])=>{let on=dexFilter.sort===k;return '<button class="chip'+(on?' on':'')+'" data-sort="'+k+'" aria-pressed="'+on+'">'+l+(on?(dexFilter.dir>0?' ↑':' ↓'):'')+'</button>'}).join('')+'</div>'
+let panel=!dexFilter.on?'':'<div id="filterPanel">'+DEX_FILTERS.map(g=>'<h3>'+g.group+'</h3><div class="chips">'+g.chips.map(([k,l])=>'<button class="chip'+(dexFilter.picked.has(k)?' on':'')+'" data-filter="'+k+'" aria-pressed="'+dexFilter.picked.has(k)+'">'+l+'</button>').join('')+'</div>').join('')+'<h3>Sort</h3>'+sortChips+'<p><small>'+shown.length+' of '+entries.length+' shown</small><button class="chip" id="clearFilters">Clear</button></p></div>'
+$('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+b.palette[1]+'"></i>'+b.name+'</button>').join(''):'<p class="empty">No planets match these filters.</p>')}
+function toggleFilters(){
+dexFilter.on=!dexFilter.on
+let t=$('#filterToggle');t.textContent='Filters: '+(dexFilter.on?'on':'off');t.classList.toggle('on',dexFilter.on);t.setAttribute('aria-pressed',dexFilter.on)
+renderEntries()}
+$('#entries').onclick=e=>{
+let c=e.target.closest('[data-filter],[data-sort],#clearFilters')
+if(c){
+if(c.id==='clearFilters'){dexFilter.picked.clear();dexFilter.sort=null;dexFilter.dir=1}
+else if(c.dataset.sort){let k=c.dataset.sort
+if(dexFilter.sort!==k){dexFilter.sort=k;dexFilter.dir=1}else if(dexFilter.dir>0)dexFilter.dir=-1;else{dexFilter.sort=null;dexFilter.dir=1}}
+else{let k=c.dataset.filter;dexFilter.picked.has(k)?dexFilter.picked.delete(k):dexFilter.picked.add(k)}
+renderEntries();return}
+let b=e.target.closest('button[data-id]');if(b)showDex(+b.dataset.id)}
 function showDex(id=world.id){
 reading=true;clearInput();document.exitPointerLock?.();$('#dex').hidden=false
 let w=describe(id),index=book.findIndex(a=>a.id===id)
 $('#count').textContent=String(book.length).padStart(3,'0')+' LANDED'+(saved?'':' · SESSION ONLY')
-let entries=book.some(a=>a.id===world.id)?book:[{id:world.id},...book]
-$('#entries').innerHTML=entries.map((a,i)=>{let b=describe(a.id);return '<button data-id="'+a.id+'" class="'+(a.id===id?'active':'')+'"><i style="background:'+b.palette[1]+'"></i>'+b.name+'</button>'}).join('')
-$('#entries').onclick=e=>{let b=e.target.closest('button');if(b)showDex(+b.dataset.id)}
+let useAtlas=$('#entry').classList.contains('mapping')
+$('#entry').classList.remove('mapping')
+dexId=id;renderEntries()
 if(index<0){
 $('#entry').innerHTML='<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Awaiting landing</small><h1>'+w.name+'</h1><p>Touch down to open this planet’s field journal.</p></div></div>'
 portrait(w);$('#entry').scrollTop=0;$('#entries').scrollTop=0;return}
-$('#entry').innerHTML=recordHTML(w,index)
+let record=recordHTML(w,index)
+$('#entry').innerHTML=record.infoHTML
+function switchView(map){
+let panel=$('#atlas')
+if(map&&!panel.firstChild){
+panel.innerHTML=record.atlas()
+let plates=document.querySelectorAll('#plates canvas')
+for(let image of panel.querySelectorAll('[data-sample]')){
+let key=image.dataset.sample
+image.setAttribute('href',(key==='citizen'?$('#citizen'):plates[key]).toDataURL())}}
+$('#entry').classList.toggle('mapping',map)
+$('#info').hidden=map;panel.hidden=!map
+$('#infoView').setAttribute('aria-pressed',!map)
+$('#atlasView').setAttribute('aria-pressed',map)
+$('#entry').scrollTop=0}
+$('#infoView').onclick=()=>switchView(false)
+$('#atlasView').onclick=()=>switchView(true)
 if($('#animalsLink'))$('#animalsLink').onclick=()=>$('#faunaTitle').scrollIntoView({block:'start'})
 $('#journalLink').onclick=()=>$('#journal').scrollIntoView({block:'start'})
 $('#journal').onclick=e=>{
@@ -500,10 +1021,31 @@ if(warp)teleport(w,site)
 else if(w.id===world.id&&nearGround()){closeDex();pinSite(site);help=true}}
 if($('#peopleLink'))$('#peopleLink').onclick=()=>$('#society').scrollIntoView({block:'start'})
 $('#plot').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+w.name+' · Use W + O in space':'Course cleared')}
-portrait(w);illustrate(w);$('#entry').scrollTop=0;$('#entries .active').scrollIntoView({block:'nearest'})}
-function closeDex(){reading=false;$('#dex').hidden=true;clearInput()}
+portrait(w);illustrate(w);if(useAtlas)switchView(true);$('#entry').scrollTop=0;$('#entries .active')?.scrollIntoView({block:'nearest'})}
+function closeDex(){$('#entry').classList.remove('mapping');reading=false;$('#dex').hidden=true;clearInput();closeLife()}
+let lifeOpen=null
+const lifeIcons={habit:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',behaviour:'<svg viewBox="0 0 24 24"><path d="M2.5 12H7l2-5 3.5 10 2.5-6.5 1.5 1.5h5"/></svg>',goal:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>',habitat:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',seen:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',unseen:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>'}
+function toggleLife(s,site,seen){if(lifeOpen===s.name){closeLife();return}
+lifeOpen=s.name;$('#lifeCard').hidden=false
+$('#lcName').textContent=s.name
+$('#lcBody').innerHTML=lifeRow(lifeIcons.habit,'Habit',s.habit)+lifeRow(lifeIcons.behaviour,'Behaviour',s.behavior)+lifeRow(lifeIcons.goal,s.id!=null?'Ecological role':'Goal',s.goal.charAt(0).toUpperCase()+s.goal.slice(1))+lifeRow(lifeIcons.habitat,'Habitat',site.title)+lifeRow(seen?lifeIcons.seen:lifeIcons.unseen,'Sightings',seen?'Recorded in your field journal':'Not yet observed')}
+function lifeRow(i,label,t){return '<div class="lc-row"><span class="lc-ic">'+i+'</span><div><small>'+label+'</small><p>'+t+'</p></div></div>'}
+function closeLife(){lifeOpen=null;$('#lifeCard').hidden=true}
+$('#lcClose').onclick=closeLife
+$('#lifeCard').onclick=e=>{if(e.target.id==='lifeCard')closeLife()}
 
 const sitesCache=new WeakMap()
+const lore={
+main:{b:['Grazers rotate through the herd so no animal stays long on the exposed edge.','At first light the herd walks the shoreline in a slow loop, reading the wind for predators.','Young animals ride at the center while adults chew in tight rings.','They stamp shallow grooves into soft ground, and later herds follow the same paths to water.','Before a storm the herd drops flat and hums low so members can find each other in blowing dust.'],g:['reach the next seep before the wet season ends.','stay large enough to outpace hunters on the open plain.','carry seeds across the pastures in their coats.','find a sheltered basin where the young can be raised.','outlast the drought by storing water in their bodies.']},
+mainAir:{b:['Foragers ride the afternoon thermals in wide spirals, dropping only to feed on sugar-rich spores.','Groups split at dusk and re-form the next morning above the same pale ridge.','Each forager circles a flower patch twice, then moves on, never returning to one it has emptied.','When two flocks cross, they sing a rising note, and the answer decides whether they merge.','On still days they hang close to the cliffs, drifting on the updraft and nipping at mineral crust.'],g:['carry spores between distant basins before the rains.','build the largest feeding colony on the highest ridge.','find a river bend where the young can learn to glide.','move the heaviest pollen loads to the coast before the tide.','keep the old migration route of the flock alive for the next generation.']},
+bug:{b:['Pollinators work in strict clockwise order through each bloom, so no flower is visited twice in one morning.','They rest in the lee of stones at midday and emerge when the shadows lengthen.','Each one leaves a faint chemical trail, and later visitors follow it to the freshest nectar.','Their wings beat in a fast hum that drops in pitch when the nectar is rich.','At night they gather under the crown of the tallest tree and wait for the first dew.'],g:['spread pollen from one basin to the next before the bloom fades.','find a flower that opens only once every season.','build nests in the cavities of old stone.','raise a brood on the sweetest nectar of the year.','survive the first frost by hiding inside the bark.']},
+fish:{b:['Schools circle the shallows at dawn, pulsing as one body until a predator passes.','Individual fish breach the surface in arcs to catch insects, then slip back under without a splash.','They gather in narrow channels where the current sorts the weak from the strong.','When the tide turns, the school splits, and half follows the falling water into the lagoons.','Scouts swim ahead and signal the safe route with a flick of their tails.'],g:['reach the spawning reefs before the water warms.','keep the school large enough to confuse the hunters.','lay eggs in the weed beds on the far side of the lagoon.','follow the rising tide into the flooded forest.','find a deep pool that will not dry out in the coming season.']},
+bird:{b:['Birds hunt by dropping from the cliff face and folding their wings at the last instant.','They perch on dead stalks and wait, heads turning, for fish to cross the shallows.','Pairs call to each other from opposite banks, matching their notes until the calls overlap.','Some birds steal fish from others in mid-air, and the thief drops its catch only when it tires.','At dusk they gather in reed beds and roost in close rows that hold the warmth of the day.'],g:['raise two broods before the cold arrives.','claim a stretch of coast where the fish run thickest.','build nests high enough to stay clear of the flood.','learn the safe paths between the reed beds.','find a mate whose call matches their own.']},
+fur:{b:['Colonies dig in clusters, and one burrow is always left open as a lookout.','Members sun themselves on warm stones, then retreat underground the moment a shadow crosses an entrance.','They trade food by touch in the tunnels, marking which chamber holds the most seed.','Each animal digs a new tunnel every season, and the old ones collapse into shelter for smaller relatives.','When rain approaches, the colony seals every entrance but one, a sign of an old and careful group.'],g:['store enough seed to survive a long winter underground.','expand the colony across the next ridge before the burrows flood.','keep the sealed chambers warm for the newborn.','leave a trail of marked stones so the young can find home after a storm.','avoid the grazers while the herds pass overhead.']},
+scale:{b:['Basking reptiles line up on warm rock each morning, turning their frills toward the sun.','They chase insects in quick, stiff-legged runs that stop abruptly at the edge of cover.','Males display their fans to rivals, but the fight ends as soon as one animal turns side-on.','At midday they retreat into cracks in the stone and wait for the heat to pass.','Old animals shed their outer skin in sheets, which the younger ones eat for the salts.'],g:['claim the sunniest rock in the valley before the rains.','hold a territory large enough for a full clutch of eggs.','find a crack in the rock where the eggs can hatch in darkness.','grow the fan large enough to drive off rivals.','outlast the dry season by slowing their metabolism in the cool crevices.']},
+hybrid:{b:['Gliders launch from the shoreline rocks, spread their fins, and skim the waves for surface insects.','They rest on floating reed mats by day and paddle ashore at dusk to lay eggs.','Pairs glide in synchronized arcs, adjusting their fins until each stroke matches.','When the surf rises, they dive into wet sand and hold their breath until the wave drops.','Young gliders ride the outgoing tide on driftwood, learning to steer before they can fly.'],g:['reach the far island before the tide turns.','lay eggs in the warm sand above the high-water line.','build a floating colony on the reed mats.','stay in the shallows long enough to keep their skin moist.','find a rock pool where the young can grow fins.']},
+float:{b:['Filter feeders drift on the morning wind, their trailing tendrils combing the air for spores.','They pulse their bells to rise and sink, moving between wind layers to stay in the richest current.','Clusters drift together at night and form lantern-like groups that glow faintly in the dark.','When a larger float passes too close, they release a cloud of glowing droplets to confuse it.','Each float tracks the wind pattern of the season, rising and falling with it like a tide.'],g:['follow the cloud currents to the coast where the spores are thickest.','collect enough spores to sustain the colony through the dry season.','release their young into high winds, where they can spread far from the parent.','find a sheltered updraft where they can rest without drifting out to sea.','keep the old tendril bundles intact for the next generation.']},
+people:{b:['Citizens meet in the market square each morning to trade news and seed stock.','Field crews mark the flood lines on stone pillars, keeping a record of each season.','Children are sent to the water channels to learn how the floods change the banks.','Elders read the sky before every harvest and advise where the crops should go.','Visitors are greeted with a shared meal, and each guest leaves a small gift at the threshold.'],g:['keep the cities supplied through the dry season.','build a seawall before the next major flood.','preserve the old songs and rituals for the generations to come.','bring new settlers into the valley without losing the old customs.','map every river channel so the next generation can farm safely.']}}
 function planet(seedValue){
 const noise=(x,z,size)=>field(x,z,size,seedValue)
 const locations=siteList(world),landmarksById=Object.fromEntries(locations.map(s=>[s.id,s]))
@@ -532,7 +1074,7 @@ if(seedValue!==origin){
 let f=world.form,channel=abs(x-35-150*(noise(0,z,155)-.5))-(f===11?12:4)
 if([5,7,10].includes(f))channel=500
 let wet=[.21,.34,.19,.28,.37,.11,.44,.17,.22,.21,.23,.42][f]+.24*(.5-relief(x,z))
-return max(min(channel,(noise(x,z,88)-wet)*132),bankFloor,14-hypot(x-5,z))}
+wet+=world.strata?.water||0;return max(min(channel,(noise(x,z,88)-wet)*132),bankFloor,14-hypot(x-5,z))}
 let j=Math.round(x/370),u=x-j*370
 let main=river(z)+S(40,150,abs(z)+abs(j)*160)*120*(noise(j*610,z,143)-.5)
 return max(bankFloor,min(abs(u-main)-2.3-.45*sin(.47*z),x<-6?abs(z-creek(x)-S(55,180,-x)*95*(noise(x,0,85)-.5))-1:100))}
@@ -555,6 +1097,18 @@ case 9:base=8*m+66*S(.48,.62,m*.38+h)+Math.floor(h*5)*3;break
 case 10:{let d=hypot(u-134*Math.round(u/134),v-134*Math.round(v/134));base=4*m+10*S(19,43,d)+18*exp(-(((d-43)/7)**2));break}
 default:base=5*h+6*m+sin(u*.09)*2}
 let zone=nearest(x,z),d=dist(zone,x,z),urban=zone===town?S(24,62,d):1
+if(world.strata){
+let {terrain:t,frequency:k}=world.strata,a=u*k+2*h+m,b=v*k+h
+switch(t){
+case 0:base=5*Math.floor(base/5)+2*m;break
+case 1:base=base*.6+25*S(.59,.81,m);break
+case 2:base=1.35*Math.floor(base*.42)+w*.25;break
+case 3:base=base*.62+24*pow(abs(sin(a+.62*b)),7);break
+case 4:base=base*.42+4*pow(max(abs(cos(a)),abs(cos(b))),14);break
+case 5:base=base*.58+15*abs(sin(b+sin(a)));break
+case 6:base=base*.54+21*S(.23,.48,m)+7*exp(-(((m-.48)*17)**2));break
+case 7:base=base*.44+8*pow(.5+.5*cos(a*1.6+sin(b)),3)}
+}
 let belt=relief(x,z)
 base*=.32+1.53*S(.12,.87,belt)
 if(d<80){
@@ -584,6 +1138,10 @@ next.push(pt)
 if(!a||!b)continue
 let tint=y<.29?'#c5ad79':y>92?'#e7f2ff':y>62?'#737f88':y>7?'#427863':sin(x*.44)+cos(z*.52)>.7?'#9ebd54':'#79a94e'
 if(seedValue!==origin){let p=world.palette,belt=verdure(x,z);tint=y<.31?p[3]:y>66?p[4]:belt<.23?p[3]:noise(x,z,39)+belt*.52>.79?p[2]:p[1]}
+if(world.strata&&y>.3){
+let {terrain:t,tint:c}=world.strata
+if(t===2?y<3:t===4?noise(x,z,11)>.65:t===7?sin(x*.15+z*.035+y)>.65:y>9&&sin(y*.74+noise(x,z,59)*4)>.58)tint=c
+else if(world.partner&&verdure(x,z)>.65)tint=world.palette[2]}
 function face(A,B,D,c){
 points.push(...A,...B,...D)
 let v=C(c).multiplyScalar(.82+hash2(x,z,points.length)*.29)
@@ -598,6 +1156,33 @@ for(let [k,v] of [['position',points],['color',colors]])geo.setAttribute(k,new T
 geo.computeVertexNormals();let floor=mesh(g,geo,surface,0,0,0);floor.receiveShadow=true
 let [o,lo,hi,accent]=world.palette,kind=world.life,scale=world.size
 if(seedValue!==origin){
+if(world.strata){
+let {terrain:t,tint:c}=world.strata
+function outcrop(x,z,h){
+let b=height(x,z),r=h*.19
+if(t===5){
+for(let j=-5;j<=5;j++){
+let a=j*.314
+add(stone,abs(j)===3?c:hi,x+h*.75*sin(a),b+h*cos(a),z,r,r*1.23,r)}}
+else if(t===6){
+for(let j=0;j<8;j++){
+let a=j*.785
+add(trunk,j%3?hi:c,x+cos(a)*r*1.6,b+h*.23,z+sin(a)*r*1.6,r*.78,h*(.6+.35*cos(a)),r*.78)}}
+else if(t===1){
+add(trunk,lo,x,b+h*.44,z,r,h*1.2,r)
+add(stone,c,x,b+h,z,r*2.35,r*.61,r*2)}
+else for(let j=-2;j<=2;j++){
+let u=x+j*r*1.24,v=z+sin(j)*r,y=height(u,v),d=h*(1-.23*abs(j))
+if(t===2)add(stone,j%2?lo:c,u,y,v,r*2,.36,r*1.8)
+else if(t===4)add(leaf,j%2?hi:c,x+cos(j*1.256)*r,b,z+sin(j*1.256)*r,r,r*.75,r)
+else if(t===7)add(stone,j%2?lo:c,u,y,v,r*.67,r*.76,d)
+else add(t===0?trunk:cone,j%2?hi:c,u,y+d*.37,v,r*.72,d*1.23,t===0?r*.72:r*1.7)}}
+let rockSite=landmarksById.rock
+if(rockSite&&Math.floor(rockSite.x/64)===i&&Math.floor(rockSite.z/64)===j)outcrop(rockSite.x+7,rockSite.z-5,10)
+for(let q=0;q<5;q++){
+let x=x0+64*hash2(i,j,seedValue+q*93),z=z0+64*hash2(j,i,seedValue+q*79+4),y=height(x,z)
+if(y<.3||hypot(x-5,z)<22||dist(nearest(x,z),x,z)<24||(t===2?y>6:noise(x,z,96)<.53))continue
+outcrop(x,z,3+11*noise(x,z,19))}}
 for(let n=0;n<(lod===3?0:lod===2?54:124);n++){
 let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),h=(2+rand()*7)*scale*(world.thermal<0?.58:world.form===11?1.52:1)
 if(y<.3||hypot(x-5,z)<11)continue
@@ -609,10 +1194,22 @@ let fertile=(zone===bed&&d<42?d>6:noise(x,z,38)*.36+rich*.64>(world.thermal>33?.
 h*=.5+rich
 if(kind>=2&&fertile){
 trees.push([x,z,.35])
-add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
+if(world.under!==1||rich<=.57||zone===bed)add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
 if(world.g>1.3)add(cone,hi,x,y+h*.14,z,.76,h*.48,.76)
 if(world.thermal<0)add(cone,world.palette[4],x,y+h*.38,z,h*.26,h*.55,h*.26)
-if(world.food==='spiral palms'){
+if(world.partner&&rich>.57&&zone!==bed){
+let t=world.under,c=world.petals
+if(!t){
+add(stone,world.canopy,x,y+h*.91,z,h*.48,h*.09,h*.48)
+add(cone,c,x,y+h,z,h*.28,h*.18,h*.28)}
+else for(let j=0;j<5;j++){
+let a=j*2.4,u=x+h*.2*cos(a),v=z+h*.2*sin(a)
+if(t===1)add(leaf,j%2?c:lo,u,y+h*.1,v,h*.25,h*.26,h*.25)
+if(t===2){add(trunk,hi,u,y+h*.38,v,.16,h*(.6+.11*j),.16);add(leaf,c,u,y+h*(.68+.055*j),v,.39,.45,.39)}
+if(t===3){add(leaf,lo,u,y+h*.9,v,h*.24,h*.135,h*.23);add(stone,c,u,y+h*.67,v,h*.062,h*.2,h*.062)}
+if(t===4)add(cone,j%2?c:lo,u,y+h*.68,v,h*.166,h*(.64+.1*j),h*.166)
+if(t===5)add(leaf,j%2?c:lo,x+(j%2?1:-1)*h*.16,y+h*(.3+j*.16),z,h*.23,h*.06,h*.13)}
+}else if(world.food==='spiral palms'){
 for(let a=0;a<7;a++)add(leaf,a%3?world.canopy:accent,x+cos(a*2.4)*h*.18,y+h*(.48+a*.08),z+sin(a*2.4)*h*.18,h*.16,h*.11,h*.16)}
 else if(world.food==='glass reeds'){
 for(let a=0;a<4;a++)add(cone,a%2?world.canopy:accent,x+cos(a*1.6)*.52,y+h*.34,z+sin(a*1.6)*.52,.23,h*(1.1+a*.23),.23)}
@@ -630,7 +1227,7 @@ let w=rand()*2+.32
 add(world.form==2||world.form==1?cone:stone,n%4?hi:accent,x,y,z,w,w*(world.form===2?4:1.6),w)}}
 if(lod===0)for(let k=0;k<1050;k++){
 let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),w=.06+rand()*.28
-if(y<0&&kind===1&&world.maturity>.12&&dist(bed,x,z)<32)add(leaf,accent,x,.06,z,.38,.12,.43)
+if(y<0&&kind===1&&world.maturity>.12&&dist(bed,x,z)<32)add(leaf,world.cellTint||accent,x,.06,z,.38,.12,.43)
 else if(y<0)add(cube,world.palette[4],x,.02,z,w,.012,.05)
 else if(world.life===1&&water(x,z)<3&&dist(bed,x,z)<32)add(stone,accent,x,y,z,.05+world.maturity,.04+.18*world.maturity,.05+world.maturity)
 else if(verdure(x,z)>.38||k%8===0)add(kind>1?cone:leaf,k%5?hi:accent,x,y,z,w*.55,w*(kind>1?2.4:.6),w*.55)}
@@ -661,7 +1258,7 @@ let base=max(0,height(x+dx,z+dz))
 add(trunk,c,x+dx,base+h*.45,z+dz,w,h*1.1,w)
 add(stone,lamp,x+dx,base+h,z+dz,w*.73,w*.36,w*.73)}
 if(s.id==='sky'){
-let count=6+Math.floor(hash2(world.id,4,1751)*5)
+let count=6+orbitalTraits(world).moons.length
 for(let k=0;k<count;k++){
 let a=k*2*pi/count
 pillar(7*cos(a),7*sin(a),1.6+1.6*(k%2),.59,hi)}
@@ -670,6 +1267,8 @@ pillar(0,0,1.15,.84,lo)
 for(let k=0;k<15;k++){
 let a=k*2.4,r=1.5+Math.sqrt(k)*2,b=max(0,height(x+r*cos(a),z+r*sin(a))),h=(17-k)*world.scale
 add(cone,k%2?lamp:accent,x+r*cos(a),b+h*.47,z+r*sin(a),1.6,h,1.6)}
+}else if(world.culture){
+monument(world.culture,(u,v,b,h,k,round)=>add(round?stone:cube,[lo,accent,lamp][k],x+u,y+v,z,round?b*.53:b,round?h*.53:h,round?b*.39:1.28))
 }else if(s.title==='Rain court'){
 add(trunk,hi,x,y+.55,z,2.1,1.1,2.1)
 add(stone,accent,x,y+1.3,z,3.8,1.18,3.8)
@@ -693,6 +1292,7 @@ if(Math.floor(cx/64)!==i||Math.floor(cz/64)!==j)continue
 let y=max(0,height(cx,cz)),f=world.form
 if(idx===0){
 let h=17+9*world.scale
+if(world.strata)continue
 if([2,4,6,9].includes(f)){
 for(let k=0;k<19;k++){
 let a=k*pi/18
@@ -712,7 +1312,18 @@ for(let k=0;k<7;k++)add(stone,hi,cx+k*1.7-5,y,cz+4,2,2+rand()*5,2)
 let level=world.civ
 for(let k=0;k<7+level*5;k++){
 let a=k*2.4,x=cx+cos(a)*(15+k*.59),z=cz+sin(a)*(15+k*.59),b=max(0,height(x,z)),v=(.4+rand())*[4,15,37,85][level]
-if(!level){add(stone,lo,x,b+1,z,3.8,v,3.8);add(cone,accent,x,b+v,z,3.6,2,3.6)}
+if(world.culture){
+let {style,tier}=world.culture
+v*=.69+.28*(tier%3)
+add(style===2?cube:trunk,hi,x,b+v*.39,z,style===1?1.32:3.26,v*1.24,style===1?1.32:3.26)
+for(let j=1;j<=2+level*3;j++){
+let y=b+v*j/(3+level*3)
+if(style===1)add(stone,j%2?lo:accent,x+2.4*cos(j*2.4),y,z+2.4*sin(j*2.4),2.65,v*.18,2.65)
+else add(style===2?cube:trunk,j%3?world.palette[4]:accent,x,y,z,style===2?4.7:3.3,style===2?.55:.23,style===2?4.7:3.3)}
+if(!style)add(cone,accent,x,b+v+1.3,z,4.7,3.8,4.7)
+if(style===3)for(let j of [-1,1])add(cone,accent,x+j*2,b+v,z,1.44,v*.72,1.44)
+else if(style)add(stone,lo,x,b+v,z,4.4,style===1?3:.82,4.4)
+}else if(!level){add(stone,lo,x,b+1,z,3.8,v,3.8);add(cone,accent,x,b+v,z,3.6,2,3.6)}
 else {
 add(level===2?cube:trunk,hi,x,b+v*.4,z,4,v*1.3,4)
 for(let a=1;a<level*4+3;a++)add(trunk,a%3?world.palette[4]:accent,x,b+v*a/(level*4+3),z,3.8-a*.092,.38,3.8)
@@ -950,7 +1561,7 @@ function updateDisplays(w){
 for(let [i,m] of [sign,orbitPanel].entries()){
 let c=m.image.getContext('2d')
 c.fillStyle='#061725';c.fillRect(0,0,1024,256);c.fillStyle='#7ed6cc';c.font='34px monospace'
-c.fillText(['MERIDIAN     /     AIRLOCK   01','ORBITAL TRACK     /     680 KM'][i],42,58)
+c.fillText('ORBITAL TRACK     /     680 KM'[i],42,58)
 c.fillStyle='white';c.font='600 80px system-ui';c.fillText([shipName.toUpperCase(),w.name.toUpperCase()][i],42,161,934)
 c.fillStyle='#eab475';c.fillRect(42,204,934,5);m.needsUpdate=true}}
 updateDisplays(world)
@@ -979,7 +1590,7 @@ if(wave)s.frequency.value=freq;else{s.buffer=buf;s.loop=true;f.frequency.value=f
 v.gain.value=gain;s.connect(f).connect(v).connect(audio.destination);s.start();return v.gain}
 wind=channel(950,.075);rumble=channel(120,0);tone=channel(53,0,true)
 for(let f of [110,164.81,220.3,277.18,329.4])channel(f,.009,true)}
-let state='walk',px=0,pz=11.5,yaw=0,pitch=-.085,flight=0,dock=0,clock=0,steps=0,keys={},drag=false,muted=false,help=true,fade=0
+let state='walk',px=0,pz=11.5,yaw=0,pitch=-.085,flight=0,dock=0,clock=0,steps=0,keys={},drag=false,muted=false,help=true,hideRow=false,fade=0
 let lastLook=-10
 function look(dx,dy){if(rename.open||reading||state==='warp')return;if(dx||dy){lastLook=clock;settling=0}yaw-=dx*.0023;pitch=max(-pi/2,min(pi/2,pitch-dy*.0023))}
 $('footer').onclick=e=>{if(e.target.closest('#beacon')){beacon();e.target.blur()}}
@@ -991,7 +1602,7 @@ onkeyup=e=>{delete keys[e.code]}
 onblur=clearInput
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)clearInput()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()})
-let sx=5,sz=0,auto=false,route=1,station=null,cruise=0,thrust=0,roll=0,lockStart,lockAngle,lockPitch
+let sx=5,sz=0,auto=false,route=1,station=null,cruise=0,thrust=0,roll=0,lockStart,lockAngle,lockPitch,camGround=0
 const wrap=a=>Math.atan2(sin(a),cos(a)),shipY=()=>max(0,ground(sx,sz))
 function elevation(t){
 if(t<=12)return t*t*1.42
@@ -1022,10 +1633,10 @@ let habitatSite=habitat(w,s.type),seen=records(w).seen?.[s.type]
 let label=document.createElement(w.id===world.id&&nearGround()?'button':'small')
 label.textContent=(seen?'✓ Seen · ':'')+(label.tagName==='BUTTON'?'Track ':'')+habitatSite.title
 if(label.tagName==='BUTTON')label.onclick=()=>{closeDex();pinSite(habitatSite);help=true}
-item.appendChild(label);grid.appendChild(item);cv=item.firstChild}
+item.appendChild(label);let note=document.createElement('button');note.className='notes';note.textContent='Field notes';note.onclick=()=>toggleLife(s,habitatSite,!!seen);item.appendChild(note);grid.appendChild(item);cv=item.firstChild}
 let c=cv.getContext('2d'),root=new T.Group(),model=specimenModel(w,s,root)
 root.rotation.set(citizen?.35:.23,citizen?pi-.21:1.04,0,'YXZ')
-if(['bird','bug'].includes(s.type)||s.type==='main'&&!w.crawler)root.rotation.set(.68,.8,.2,'YXZ')
+if('bug'.includes(s.type)||s.type==='main'&&!w.crawler)root.rotation.set(.68,.8,.2,'YXZ')
 root.updateMatrixWorld(true)
 let bounds=new T.Box3().setFromObject(root,true),center=bounds.getCenter(V()),span=bounds.getSize(V()),scale=min((cv.width-75)/span.x,(cv.height-69)/span.y)
 let shapes=[],l=V(-.5,.87,.49).normalize()
@@ -1058,7 +1669,7 @@ let placed=list.filter(s=>fixed.includes(s.id))
 let bands={bed:[78,138],rock:[110,245],ridge:[175,365],town:[270,485],rite:[108,177],sky:[390,620],pool:[125,285],spire:[290,520],den:[95,215],sun:[235,405],veil:[300,550]}
 for(let s of list){
 if(fixed.includes(s.id))continue
-let [inner,outer]=bands[s.id],city=placed.find(a=>a.id==='town')
+let [inner,outer]=bands[s.id]||[112,480],city=placed.find(a=>a.id==='town')
 let cx=s.id==='rite'&&city?city.x:0,cz=s.id==='rite'&&city?city.z:0
 let code=[...s.id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),11)
 let best=-Infinity
@@ -1074,7 +1685,7 @@ if(score>best){s.x=x;s.z=z;best=score}}
 placed.push(s)}
 }
 const speciesPlaces={main:'ridge',bug:'bed',fish:'pool',bird:'pool',hybrid:'pool',people:'town',fur:'den',scale:'sun',float:'veil'}
-function habitat(w,type){return siteList(w).find(s=>s.id===(w.id===origin&&type==='bug'?'grove':speciesPlaces[type]))}
+function habitat(w,type){return siteList(w).find(s=>s.id===(w.id===origin&&type==='bug'?'grove':(type.startsWith('local')?type:speciesPlaces[type])))}
 function metres(d){return d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m'}
 function sighting(){
 if(!fauna.visible)return
@@ -1092,6 +1703,7 @@ let q=cam.position.clone().lerp(p,n/9)
 if(ground(q.x,q.z)>q.y){visible=false;break}}
 if(visible){seen[m.s.type]=true;saveJournal();notify('Sighted · '+m.s.name+'　 /　Planetdex updated',3);break}}
 }
+function worldFeature(w,prefix){return w.strata?.feature||prefix+' '+w.niche[2]}
 function siteList(w){
 if(sitesCache.has(w))return sitesCache.get(w)
 let list=[],fa=catalog(w),pick=(k,options)=>options[Math.floor(hash2(w.id,k,784)*options.length)]
@@ -1105,7 +1717,7 @@ add('creek',-11,-16,'Fern Creek','Look for the narrow tributary west of the main
 add('pool',0,0,fa[2].name+' pool','Watch for a wake below the birds.','The '+fa[2].name+' breaks the surface in short leaps while the '+fa[3].name+' banks above the pool.',19)
 }else{
 let prefix=pick(5,['Amber','Veiled','Echo','Twin','Hollow','Silver','Dawn','Mirror'])
-add('rock',68,-53,prefix+' '+w.niche[2],'Follow the exposed '+w.p[1]+' in the '+w.p[0].toLowerCase()+'.',w.niche[3]+' The local sample also contains '+w.p[2]+' and '+w.p[3]+'.')
+add('rock',68,-53,worldFeature(w,prefix),'Follow the exposed '+w.p[1]+' in the '+w.p[0].toLowerCase()+'.',(w.strata?.past||w.niche[3])+' The local sample also contains '+w.p[2]+' and '+w.p[3]+'.')
 if(!w.life)add('bed',-56,-35,w.p[2]+' outcrop','Examine the smallest crystals at the base of the outcrop.',w.composition+'. Colored inclusions follow fractures in the rock. No cells were detected.')
 else if(w.life===1)add('bed',-56,-35,w.stage==='First cells'?'First light seep':'Colony shallows','Look for '+w.micro+' in the sheltered pool.',w.ecology+' The oldest local lineages date back '+w.era+'.')
 else add('bed',-56,-35,w.food+' hollow',w.life>2?'Follow the '+fa[1].name+' into the shelter of the grove.':'Look for new growth close to the mineral bed.',w.history+' '+(w.life>2?fa[1].name+' pollinators keep to the lowest stems.':w.ecology))
@@ -1114,13 +1726,13 @@ add('ridge',-25,86,w.animal.replace(/s$/,'')+(w.crawler?' range':' updraft'),w.c
 add('pool',0,0,fa[2].name+' shallows','Follow the '+fa[3].name+' down to the water.','Look for the wake of a '+fa[2].name+' just before it leaps. The '+fa[6].name+' crosses between open water and the bank on short glides.',19)
 }else add('ridge',-25,86,pick(8,['Upper','Eastwind','Quiet'])+' '+w.p[8],w.climate+' conditions leave their mark on the ridge.',w.p[5]+' A local day lasts '+w.day+' hours at a mean surface temperature of '+w.thermal+' °C.')
 if(w.civ>=0){
-add('town',28,-24,w.people+' '+['lodges','trading quarter','capital','sky city'][w.civ],'Meet the '+w.folk[0]+' at the heart of the settlement.','“'+w.folk[3]+'” '+w.folk[2]+' The '+w.people+' communicate through '+w.folk[1]+'.',11)
+add('town',28,-24,w.people+' '+(w.culture?.settlement.toLowerCase()||['lodges','trading quarter','capital','sky city'][w.civ]),'Meet the '+w.folk[0]+' at the heart of the settlement.','“'+w.folk[3]+'” '+w.folk[2]+' The '+w.people+' communicate through '+w.folk[1]+'.',11)
 let rite=w.tradition[0].startsWith('The ancestors')?0:w.tradition[0].startsWith('Each')?1:2
-add('rite',57+pick(4,[12,21,30]),33+pick(7,[3,10,19]),['Rain court','Choir of stone','Weavers’ terrace'][rite],['Find the raised basin that catches the first rain.','Look for hollow towers of different heights.','Look for a suspended map woven in local colors.'][rite],w.tradition[0]+' '+w.tradition[1])
+add('rite',57+pick(4,[12,21,30]),33+pick(7,[3,10,19]),w.culture?.craft[0]||['Rain court','Choir of stone','Weavers’ terrace'][rite],w.culture?'Find the '+w.culture.craft[0].toLowerCase()+' near the settlement.':['Find the raised basin that catches the first rain.','Look for hollow towers of different heights.','Look for a suspended map woven in local colors.'][rite],w.tradition[0]+' '+w.tradition[1])
 }
-let binary=hash2(w.id,1,1751)<.22,moons=Math.floor(hash2(w.id,4,1751)*5)
+let binary=hash2(w.id,1,1751)<.22,moons=orbitalTraits(w).moons.length
 let skyPos=pick(13,[[-83,11],[-93,57],[4,-96],[95,-4]])
-add('sky',...skyPos,w.rings?'Ringwatch':binary?'Double sunrise':moons?'Moonrise cairn':'Solar meridian','Stand between the sighting stones. Press V to look along the alignment.',(w.rings?'Gaps divide the '+(w.rings>1.6?'wide':'narrow')+' ring bands.':binary?'Two suns rise close together above the stones.':moons?'The closest visible moon is one of '+moons+' in the system.':'The stones trace the sun’s bearing.')+' '+w.name+' turns once every '+w.day+' hours.')
+add('sky',...skyPos,w.rings?'Ringwatch':binary?'Double sunrise':moons?'Moonrise cairn':'Solar meridian','Stand between the sighting stones. Press V to look along the alignment.',(w.rings?'Orbital classification · '+orbitalTraits(w).ringName+'.':binary?'Two suns rise close together above the stones.':moons?'The closest visible moon is one of '+moons+' in the system.':'The stones trace the sun’s bearing.')+' '+w.name+' turns once every '+w.day+' hours.')
 if(w.thermal<0||w.thermal>34||!w.life){
 let cold=w.thermal<0
 add('spire',pick(44,[-97,-123,-108]),pick(45,[-96,-74]),cold?'Frost cathedral':w.p[3]+' spires','Look for the tallest cluster above the '+w.p[7].toLowerCase()+'.',cold?'Narrow ice blades surround the older core. The smallest spires sit in the shadow of the largest.':'The wind has stripped the softer grains from these pillars, exposing veins of '+w.p[3]+'.')}
@@ -1132,6 +1744,7 @@ if(fa.length){
 add('den',0,0,fa[4].name+' dens','Look along the forest floor for movement.','Small family groups forage in wide loops around their burrows.',15)
 add('sun',0,0,fa[5].name+' basking grounds','Walk out onto the exposed rock.','The '+fa[5].name+' warms itself on the bare stone, then darts between crevices.',15)
 add('veil',0,0,fa[7].name+' drift','Look up above the clearing.','Groups of '+fa[7].name+' float just above the ground, trailing luminous filaments.',15)}
+for(let s of w.endemic||[])add(s.type,0,0,s.name+' range',s.habit+' · '+s.goal,s.behavior+' '+s.goal,16)
 distribute(w,list)
 list.sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))
 sitesCache.set(w,list)
@@ -1177,14 +1790,12 @@ let site=currentSite()
 if(!site){notify('Press G to choose a field site');return}
 discovery(site)
 if(site.id==='sky'){
-let v=1+world.id%971,moons=Math.floor(hash2(world.id,4,1751)*5),binary=hash2(world.id,1,1751)<.22
-if(world.id===origin){yaw=.55;pitch=.39}
-else if(world.rings){yaw=Math.atan(.43*sin(v));pitch=.22}
-else if(binary||!moons){yaw=.55;pitch=.39}
+let o=orbitalTraits(world),m=o.moons.map(m=>moonPosition(m,clock,new T.Vector4()))
+if(world.rings){yaw=Math.atan2(o.beltPlane.x,o.beltPlane.z);pitch=.32}
 else{
-let h=-1
-for(let j=0;j<moons;j++){let y=.28+.31*sin(j*2+v)
-if(y>h){h=y;yaw=pi+v*6.28+j*1.95+clock*.001;pitch=Math.atan(y)}}}}
+let p=m.sort((a,b)=>b.y-a.y)[0]
+if(!p||p.y<1.12||sky.uniforms.binary.value){yaw=.55;pitch=.39}
+else{yaw=Math.atan2(-p.x,-p.z);pitch=Math.atan2(p.y-1,hypot(p.x,p.z))}}}
 notify(site.note,9)}
 function journalHTML(w){
 let list=siteList(w),notes=records(w),count=list.filter(s=>notes[s.id]).length
@@ -1195,7 +1806,7 @@ return '<div class="field"><div><strong>'+(done?'◆ ':'◇ ')+s.title+'</strong
 function teleport(w,site){
 let point=records(w)[site.id]?site:null
 if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.z))return
-let bring=w.id!==world.id||!['walk','seat'].includes(state)
+let bring=w.id!==world.id||!'seat'.includes(state)
 closeDex()
 if(w.id!==world.id)changeWorld(w)
 state='walk';inbound=auto=false;guide=station=selected=null;arrived='';jumpHeight=jumpSpeed=flight=jump=dock=settling=roll=thrust=cruise=0
@@ -1229,13 +1840,54 @@ let list=[
 ['hybrid',p(13,['Fin-footed glider','Plume newt','Sail-footed drifter']),'Amphibious glider · shore',p(14,['#f59294','#82e8d2','#fae386'])],
 ['float',p(12,['Bell grazer','Lantern siphon','Halo jelly']),'Airborne filter feeder',accent]]
 if(w.life===4)list.push(['people','The '+w.people,w.folk[0],sky])
-return list.map(([type,name,habit,color],i)=>({type,name,habit,color,form:hash2(w.id,i,521),size:.72+.65*hash2(w.id,i,887)}))}
+let result=list.map(([type,name,habit,color],i)=>{let L=lore[type==='main'&&!w.crawler?'mainAir':type]
+let b=p(30+i,L.b),g=p(40+i,L.g)
+return {type,name,habit,color,behavior:b,goal:g,form:hash2(w.id,i,521),size:.72+.65*hash2(w.id,i,887)}})
+return result.concat(w.endemic||[])}
 function specimenModel(w,s,parent){
 let [,lo,hi,accent,sky]=w.palette,{type,name,form,color:body}=s
 let people=type==='people',bug=type==='bug',crawl=type==='main'&&w.crawler,a=group(parent),limbs=[],head=group(a)
 function limb(x,y,z){let l=group(a,x,y,z);limbs.push(l);return l}
 let cream='#fff1ce',ink='#101929'
-if(type==='hybrid'){
+if(s.id!=null){
+let id=s.id,n=4+Math.floor(form*4),light='!'+body
+if(id===3){
+for(let k=0;k<n;k++){
+let z=k*.28-n*.14
+rock(a,k%2?body:hi,0,.33,z,.34,.28,.26)
+for(let d of [-1,1])bar(limb(d*.2,.25,z),cream,V(),V(d*.25,-.25,.09),.065)}
+for(let d of [-1,1])ball(a,ink,d*.14,.38,-n*.14-.2,.064,.071,.07)
+}else if(id===1||id===6){
+rock(a,hi,0,.16,-.19,.33,.2,.79)
+for(let d of [-1,1]){
+rock(a,body,d*.12,.58,0,.27,.54,.56)
+for(let j=0;j<9;j++)ball(a,cream,d*.35,.58+.35*sin(j*.7),.35*cos(j*.7),.046,.078,.078)
+let l=limb(d*.14,.2,-.69)
+bar(l,lo,V(),V(d*.15,.49,-.19),.04)
+ball(l,light,d*.15,.49,-.19,.073,.073,.073)}
+if(id===1)for(let k=0;k<5;k++)bar(limb(0,.13,k*.14),body,V(),V((k-2)*.16,-.86-form,.32),.041)
+}else if(id===5){
+for(let k=0;k<n;k++){
+rock(a,body,0,0,k*.31,.22,.17,.28)
+for(let d of [-1,1])ball(limb(0,0,k*.31),k%2?cream:body,d*.42,0,0,.78-k*.07,.05,.22)}
+for(let d of [-1,1])bar(a,cream,V(0,0,0),V(d*.21,-.37,-.1),.035)
+}else{
+let y=[.87,0,.44,0,1.67,0,0,.46][id],b=id===2?.71:id===0?.55:.32
+rock(a,body,0,y,0,b,b*.78,.69)
+head.position.set(0,y,-.55);rock(head,hi,0,0,0,.33,.29,.34)
+for(let d of [-1,1]){
+ball(head,cream,d*.19,.085,-.25,.092,.1,.087);ball(head,ink,d*.19,.09,-.316,.047,.06,.045)
+for(let k=0;k<(id===2?4:2);k++){
+let l=limb(d*b*.6,y,k*(id===2?.21:.7)-.32)
+bar(l,hi,V(),V(d*b*.58,-y,.12),id===0?.21:id===4?.054:.105)}
+if(id===0)tube(head,cream,d*.31,.32,0,.018,.69,.124,5).rotation.z=-d*.68
+if(id===2)rock(limb(d*.69,.51,-.5),body,d*.14,.18,-.21,.23,.33,.19)
+if(id===4)bar(head,cream,V(),V(0,-.17,-.87),.086)}
+for(let k=0;k<n;k++){
+let a0=k*2*pi/n
+if(id===0)ball(a,k%2?body:lo,.43*cos(a0),.64,.52*sin(a0),.21,.59,.22)
+if(id===7)ball(head,k%2?cream:body,.34*cos(a0),.26+.31*sin(a0),0,.12,.22,.11).rotation.z=a0-pi/2}}
+}else if(type==='hybrid'){
 rock(a,body,0,.21,0,.28,.21,.56)
 rock(a,body,0,.26,-.43,.37,.22,.28)
 tube(a,hi,0,.21,.7,.038,.97,.162,6).rotation.x=pi/2
@@ -1312,6 +1964,17 @@ for(let k=-1;k<=1;k++){let l=limb(sign*.26,.91,k*.52);bar(l,hi,V(),V(sign*.13,-.
 if(fin)for(let k=-2;k<=2;k++)tube(a,hi,0,1.45,k*.27,0,1.5-.39*abs(k),.24)
 }else if(people){
 let f=w.folk[0],shell=f.includes('shell'),float=f.includes('sail'),tall=f.includes('long')
+if(w.culture){
+let {mark,motif}=w.culture
+for(let d of [-1,1]){
+if(f.includes('prism'))for(let j=0;j<3;j++)ball(a,j%2?lo:sky,d*(.63+j*.19),1.2+j*.25,0,.24,.63,.1).rotation.z=-d*.56
+if(f.includes('reed'))ball(a,sky,d*.24,1.22,-.38,.21,.23,.22)
+if(f.includes('spiral'))for(let j=0;j<7;j++)ball(a,j%2?lo:sky,d*.55,1+.49*cos(j*.9),.48*sin(j*.9),.24,.23,.24)
+if(f.includes('delvers')){ball(a,'!#cffffe',d*.26,1.54,-.38,.066,.059,.067);rock(a,accent,d*.56,.81,-.14,.28,.46,.24)}}
+for(let k=0;k<mark;k++){
+let u=k*2*pi/mark
+ball(a,k%2?cream:accent,.42*cos(u),1.37+.07*sin(u*2),.42*sin(u),.1,.12,.1)}
+for(let d of [-1,1])tube(a,accent,d*.23,1.88,-.08,.04,.18+.07*motif,.105,5).rotation.z=d*.43}
 rock(a,body,0,1,0,.48,.71,.46)
 rock(a,hi,0,1.6,-.13,.37,.31,.38)
 for(let sign of [-1,1]){
@@ -1347,14 +2010,24 @@ function populate(w){
 wakes.forEach(m=>m.visible=false)
 fauna.clear();animals.length=0
 for(let s of catalog(w)){
-let amount={main:7,bug:4,people:5,fish:6,fur:4,bird:4,scale:3,float:3,hybrid:3}[s.type]
+let amount={main:7,bug:4,people:5,fish:6,fur:4,bird:4,scale:3,float:3,hybrid:3}[s.type]??(s.id===0?2:3)
 for(let k=0;k<amount;k++){
 let m=specimenModel(w,s,fauna);m.a.scale.multiplyScalar(k%3===0?.81:1)
 animals.push({...m,s,k,home:habitat(w,s.type)})}}}
 function animateSpecies(m,w,xp,zp,ax,az){
 let {a,head,limbs,s,k}=m,t=clock,z0=s.form*6.28,theta=k*2.39+z0
 let x,z,y=0,turn=0,rate=t+k*.61,waterX=ax,waterZ=az
-if(s.type==='hybrid'){
+if(s.id!=null){
+let id=s.id,air=id===1||id===5,p=theta+t*[.09,.12,.23,.11,.14,.42,.045,.36][id],r=6+2*k
+x=ax+r*cos(p);z=az+r*sin(p);turn=-p+pi
+let wave=max(0,sin(rate*4))
+y=max(0,ground(x,z))+(air?5+sin(rate):id===7?wave*.88:0)
+limbs.forEach((l,i)=>{
+if(id===5)l.rotation.z=(i%2?1:-1)*.52*sin(rate*5-i*.43)
+else if(id===6)l.children[1].scale.setScalar(.069+.029*sin(rate*3+i*pi))
+else l.rotation.x=(id===3?.32:id===4?.14:.24)*sin(rate*(air?2:4)+i*(id===3?.64:pi))})
+head.rotation.x=.24*sin(rate*1.6)
+}else if(s.type==='hybrid'){
 let p=theta+t*.31,leap=max(0,sin(rate*1.52)),r=10+3.4*cos(rate*1.52)
 x=waterX+r*cos(p);z=waterZ+r*sin(p);turn=pi-p
 y=max(0,ground(x,z))+leap*1.75
@@ -1403,14 +2076,14 @@ if(hash2(i,j,w.id^514)<.32)return null
 let u=i*620+196+hash2(i,j,w.id)*228,v=j*620+196+hash2(i,j,w.id^42)*228
 if(siteList(w).some(s=>hypot(s.x-u,s.z-v)<264))return null
 let lush=field(u,v,240,w.id^7061)>.55
-let type=ground(u,v)<.2?'bird':lush?(hash2(j,i,w.id^78)<.5?'bug':'fur'):ground(u,v)>24?'float':'scale'
+let type=w.endemic&&hash2(i,j,w.id^33)<.51?w.endemic[Math.floor(hash2(i,j,w.id^34)*w.endemic.length)].type:ground(u,v)<.2?'bird':lush?(hash2(j,i,w.id^78)<.5?'bug':'fur'):ground(u,v)>24?'float':'scale'
 return roaming={x:u,z:v,type}}
 
 function wildlife(){
 if(!land.visible||state!=='walk'&&flight>15){fauna.visible=motes.visible=false;wakes.forEach(m=>m.visible=false);return}
 let w=world,xp=state==='walk'?px:sx,zp=state==='walk'?pz:sz
 let weather=field(xp,zp,420,w.id^9182)<.29?'Clear':w.climate
-motes.visible=w.id!==origin&&!['Clear','Mist'].includes(weather)
+motes.visible=w.id!==origin&&weather!=='Clear'&&weather!=='Mist'
 if(motes.visible){
 let speed={Rain:17,Snow:1.6,Ash:-.58,Dust:.19,Pollen:-.26}[weather]
 motes.material.color.set(weather==='Snow'||weather==='Rain'?'#f4fcff':w.palette[3])
@@ -1462,7 +2135,7 @@ for(let tries=0;;tries++){
 id=1+Math.floor(hash2(Math.round(heading.x*10000)+world.id,Math.round(heading.y*10000+heading.z*8000),book.length+serial++)*2147483645)
 if(id===world.id||book.some(a=>a.id===id))continue
 let candidate=describe(id)
-if(tries>30||(!recent.some(a=>a.form===candidate.form)&&candidate.life!==world.life&&
+if(tries>30||(!recent.some(a=>a.form===candidate.form)&&candidate.life!==world.life&&!recent.some(a=>a.strata?.terrain===candidate.strata?.terrain||candidate.culture&&a.culture?.tier===candidate.culture.tier)&&
 (recent.length<2||recent.some(a=>a.life>=3)||candidate.life>=3)))break}}
 selected=null;target=describe(id);state='warp';jump=0;align=0;auto=false;roll=cruise=thrust=0;station=null;expiry=0
 if(audio){
@@ -1477,11 +2150,8 @@ let home=w.id===origin
 batch.visible=ripples.visible=glow.visible=home
 dust.forEach(a=>a.visible=home)
 let u=sky.uniforms
-u.cities.value=w.civ;u.belts.value=w.rings;u.incl.value=w.tilt;u.sats.value=Math.floor(hash2(w.id,4,1751)*5);u.binary.value=hash2(w.id,1,1751)<.22?1:0;u.dusk.value=!home&&w.sunset?1:0
+skySetup(w,u)
 sun.color.set(u.dusk.value?'#ff9b67':'#ffe6bc');hemi.color.set(u.dusk.value?'#c3aee2':'#fffaff')
-u.variant.value=home?0:1+w.id%971
-u.radius.value=w.radius*1000
-u.ocean.value.set(w.palette[0]);u.soilTint.value.set(w.palette[1]);u.skyTint.value.set(w.palette[4])
 scene.fog.color.set(home?'#fff1cc':w.palette[4]).lerp(C('#ffffff'),home?0:.48)
 sx=5;sz=0;flight=85;dock=0;state='approach';relative.copy(heading).multiplyScalar(w.radius*4.8)
 yaw=Math.atan2(-heading.x,-heading.z);pitch=Math.asin(heading.y)
@@ -1537,7 +2207,7 @@ let vec=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)
 if(!validId(data.planet)||!['walk','seat','flight','approach','warp','dock','room'].includes(data.state))return
 if(!['px','pz','sx','sz','shipYaw','yaw','pitch','roll','clock','lastLook','flight','route','cruise','thrust','settling','dock','jumpHeight','jumpSpeed','jump','serial'].every(k=>Number.isFinite(data[k])))return
 if(!vec(data.heading)||!vec(data.relative)||data.state==='warp'&&!validId(data.destination))return
-if(data.station||['dock','room'].includes(data.state)){
+if(data.station||'room'.includes(data.state)){
 if(!['x','y','z','heading'].every(k=>Number.isFinite(data.station?.[k])))return}
 if(data.state==='dock'&&(!vec(data.lockStart)||![data.lockAngle,data.lockPitch].every(Number.isFinite)))return
 heading.fromArray(data.heading)
@@ -1575,10 +2245,10 @@ if(e.code==='KeyO'){engage();return}
 if(inbound&&state==='flight'&&e.code==='KeyL'){auto=!auto;route=-1;return}
 if(state==='approach'&&e.code==='KeyL'){landNow();return}
 if(state==='approach'&&e.code==='KeyR'){yaw=Math.atan2(-relative.x,-relative.z);pitch=Math.asin(relative.y/relative.length());return}
-if(e.code=='KeyH')help=!help
+if(e.code=='KeyH'){if(!help){help=true;hideRow=false}else if(!hideRow)hideRow=true;else help=false}
 if(e.code=='KeyR'){pitch=0;settling=0}
 if(state==='approach'&&e.code==='KeyP'&&auto){auto=false;return}
-if(e.code=='KeyP'&&['seat','flight'].includes(state)){
+if(e.code=='KeyP'&&'flight'.includes(state)){
 auto=!auto
 if(auto){route=inbound||flight>=84.95||thrust<-.1?-1:1;state='flight'}
 else cruise=thrust=0}
@@ -1664,7 +2334,8 @@ if(open(px+dx,pz))px+=dx;if(open(px,pz+dz))pz+=dz
 if(walking){jumpSpeed-=9.81*world.g*dt;jumpHeight=max(0,jumpHeight+jumpSpeed*dt);if(!jumpHeight)jumpSpeed=0}
 cam.position.set(px,jumpHeight+(inside?0:max(-.31,ground(px,pz)))+1.68+bob,pz)
 }else{
-cam.position.set(sx,min(alt,900000)+3.35+shipY()*(1-S(50,350,alt)),sz)
+camGround=mix(camGround,shipY(),1-exp(-dt*3))
+cam.position.set(sx,min(alt,900000)+3.35+camGround*(1-S(50,350,alt)),sz)
 cab.position.copy(cam.position);cab.rotation.set(pitch,yaw,roll,'YXZ')
 charm.position.y=-.35+zero*(.15+.05*sin(clock*1.3));charm.rotation.z=sin(clock*.9)*zero*.56
 }
@@ -1675,7 +2346,7 @@ globe.rotation.set(inside?.59:inbound?.36*S(78,85,t):.36*S(38,81,t),0,0)
 if(state==='approach')globe.quaternion.copy(approachQ)
 else if(warp)globe.quaternion.copy(cam.quaternion)
 else if(align)globe.quaternion.slerp(approachQ,S(0,1,align))
-hazeShell.visible=alt>350&&alt<780;hazeShell.position.copy(cam.position);globe.position.copy(cam.position);sky.uniforms.alt.value=alt;sky.uniforms.tm.value=clock;sky.uniforms.travel.value.set(sx*.000002,sz*.000002)
+hazeShell.visible=alt>350&&alt<780;hazeShell.position.copy(cam.position);globe.position.copy(cam.position);sky.uniforms.alt.value=alt;sky.uniforms.tm.value=clock;orbitalTraits(world).moons.forEach((m,i)=>moonPosition(m,clock,sky.uniforms.satellites.value[i]));sky.uniforms.travel.value.set(sx*.000002,sz*.000002)
 cab.visible=!free;room.visible=inside;if(inside){for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
 if(space.visible){
 space.position.set(station.x,cam.position.y+station.y-alt,station.z)
@@ -1697,6 +2368,7 @@ let here=currentSite()
 discovery(here)
 if(walking&&expiry<=clock)sighting()
 if(walking&&world.id!==origin)name=world.p[bank(px,pz)<3?6:ground(px,pz)>15?8:7]
+if(walking&&world.partner&&ground(px,pz)<55&&bank(px,pz)>3&&field(px,pz,240,world.id^7061)>.57)name=world.partner
 if(here)name=here.title
 if(state==='approach')name=world.name
 if(warp)name='Quantum Overdrive'
@@ -1721,7 +2393,7 @@ let low=nearGround()
 
 if(guide?.id==='ship'&&distance()<6.8)guide=null
 let marker=$('#marker')
-marker.hidden=!(low&&guide)
+marker.hidden=!(guide&&(low||state==='flight'&&flight<84.9))
 if(!marker.hidden){
 let {x,z,title}=guide,dx=x-cam.position.x,dz=z-cam.position.z
 let dir=wrap(Math.atan2(dx,-dz)+yaw),d=hypot(dx,dz)
@@ -1738,7 +2410,7 @@ if(state==='approach')controls=tag('WASD','Fly')+tag('R','Center')+tag('F','Boos
 if(walking)controls=tag('WASD','Walk')+tag('SHIFT','Run')+tag('SPACE','Jump')+tag('G','Cycle sites')+tag('N','Rename ship')+'<button id="beacon">'+tag('B',guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
 else if(low)controls+=tag('G','Cycle sites')
 put('footer',warp?'':tag('J','Planetdex')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
-$('#hud').style.display=help?'':'none'
+$('#hud').style.display=help?'':'none';$('footer').style.display=hideRow?'none':''
 if(clock>=nextSave||state!==lastMode)savePosition()
 ren.render(scene,cam)}
 requestAnimationFrame(frame)
