@@ -45,7 +45,7 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #hud.armed #dot:after{content:'';position:absolute;inset:-11px;border:2px solid #ffc480;border-radius:50%;box-shadow:0 0 6px #0007;clip-path:polygon(0 0,40% 0,40% 40%,60% 40%,60% 0,100% 0,100% 40%,60% 40%,60% 60%,100% 60%,100% 100%,60% 100%,60% 60%,40% 60%,40% 100%,0 100%,0 60%,40% 60%,40% 40%,0 40%)}
 #hud.armed.charging #dot:after{opacity:.36;transform:rotate(45deg)}
 </style>
-<div id="hud"><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
+<div id="hud"><div id="extracted" role="status" hidden></div><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
 #dex{position:fixed;inset:0;z-index:5;background:#010912ae;backdrop-filter:blur(12px);padding:5vh 8vw;font:15px/1.53 system-ui;color:#d4e4e6}
 #dex section{height:100%;max-width:1020px;margin:auto;background:linear-gradient(140deg,#142933,#07121c 68%);border:1px solid #94d9ff30;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:26% auto;grid-template-rows:72px 1fr}
@@ -167,6 +167,72 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #doors form{display:grid;gap:16px;margin:0}
 #doors .empty{padding:32px 0;text-align:center;color:#b8d2da}
 </style>
+<style>
+#cargo{width:min(720px,94vw);max-height:92vh;overflow:auto;color:#edf9ff;padding:28px 30px 22px;background:radial-gradient(ellipse at 85% -25%,#164451,transparent 58%),#081722;border:1px solid #6faaaa66;border-radius:20px;box-shadow:0 24px 100px #000b;font:14px system-ui}
+#cargo::backdrop{background:#010a13af;backdrop-filter:blur(7px)}
+#cargo .cap{font:11px monospace;text-transform:uppercase;letter-spacing:2px;color:#84e3d2}
+#cargo button{float:right;cursor:pointer;border:1px solid #86d4cf55;background:#8af1dd0c;color:#c5f6ef;border-radius:8px;padding:8px 13px;font:13px system-ui}
+#cargo button:hover{background:#7de3ca28}
+#cargo h2{font:500 32px system-ui;letter-spacing:-1px;margin:6px 0 3px}
+#cargo p{margin:0;color:#a6bbc9;line-height:1.55}
+#cargoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:10px;margin:23px 0}
+#cargoGrid section{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:16px 13px;background:linear-gradient(112deg,color-mix(in srgb,var(--ink) 10%,#0b1c28),#0b1d2b 82%);border:1px solid #88bbcf2b;border-radius:12px}
+#cargoGrid svg{width:58px;color:var(--ink);filter:drop-shadow(0 3px 6px #0006)}
+#cargoGrid b{font:500 16px system-ui;color:var(--ink)}
+#cargoGrid span{display:block;color:#abc1ce;font:12px/1.5 system-ui}
+#cargoGrid strong{display:block;font:500 25px/1.4 monospace;color:#f8feff}
+#cargo .summaryLine{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid #abd7ed33;padding:17px 0 9px}
+#cargoTotal{font:18px monospace}
+#cargo #cargoStatus{font-size:12px}
+#extracted{position:absolute;top:24%;right:3%;z-index:3;pointer-events:none;background:#06131feb;box-shadow:0 5px 16px #0003;border:1px solid #9aeee036;border-radius:12px;padding:12px 16px;min-width:170px;font:13px/1.7 system-ui}
+#extracted div{display:flex;gap:22px;justify-content:space-between}
+#extracted strong{font-family:monospace}
+#extracted small{display:block;color:#bad7df;font-size:10px;margin-bottom:4px}
+</style>
+<style>
+#workshop{padding:0;width:min(820px,94vw);max-height:92vh;overflow:auto;background:radial-gradient(ellipse at 86% 0%,#16373e,transparent 58%),#081722;border:1px solid #63989785;border-radius:18px;color:#e9f8ff;font:14px system-ui;box-shadow:0 20px 85px #000b}
+#workshop::backdrop{background:#010a13bb;backdrop-filter:blur(6px)}
+#workshop button{cursor:pointer;font:inherit;color:inherit;background:#15313c;border:1px solid #9eddd433;border-radius:8px;padding:8px 13px}
+#workshop button:focus-visible{outline:2px solid #ffbd7c}
+#workshop small{display:block;color:#86daca;font:11px monospace;letter-spacing:1.6px;text-transform:uppercase}
+#workshop h2{margin:5px 0 0;font:500 27px system-ui}
+#workshop .top{padding:22px 26px 18px;border-bottom:1px solid #aadfee25}
+#workClose{float:right}
+#workshop .body{display:grid;grid-template-columns:42% 58%}
+#workList{padding:6px 16px 21px;border-right:1px solid #aadfee25;background:#03131c66}
+#workList small{margin:16px 10px 6px}
+#workList button{width:100%;margin:2px 0;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;background:transparent;border-color:transparent;padding:9px 10px;gap:7px}
+#workList button:hover,#workClose:hover{background:#20404a}
+#workList button[aria-pressed=true]{border-color:#81e8d585;background:#174047}
+#workList em{font:13px monospace;color:#add2d8}
+#workList span{display:flex;gap:4px;grid-column:1/-1}
+#workList i{height:3px;background:#38515a;flex:1;border-radius:4px}
+#workList .on{background:#7bf4cc}
+#workInfo{padding:27px 28px 18px}
+#workInfo h3{margin:8px 0;font:500 24px system-ui}
+#workInfo .stat{background:linear-gradient(120deg,#19353d,#0c212d);padding:17px;border-radius:10px;margin:17px 0 26px;display:flex;justify-content:space-between;align-items:center;font:20px monospace}
+#workInfo p{color:#b4cbd2;line-height:1.5;margin:0}
+#workInfo .cost{padding:12px 0;display:flex;justify-content:space-between;border-bottom:1px solid #aadfee22}
+#workInfo .cost b{font:14px monospace}
+#workInfo .cost span:before{content:'◆';margin-right:9px}
+#workInfo #fit{width:100%;margin:22px 0 10px;padding:14px;background:#8cead5;color:#092129;font-weight:650}
+#workInfo #fit:hover{background:#bbffed}
+#workInfo #fit:disabled{background:#1b333f;color:#96b5bc;cursor:default}
+#workInfo #fitNote{font-size:13px;color:#90ead3}
+</style>
+<dialog id="workshop" aria-labelledby="workTitle">
+<div class="top"><button id="workClose">Close　 Esc</button><small>Meridian　 /　 Engineering</small><h2 id="workTitle">Upgrade workbench</h2></div>
+<div class="body"><div id="workList"></div><div id="workInfo"></div></div>
+</dialog>
+<dialog id="cargo" aria-labelledby="cargoLabel">
+<button id="cargoClose" type="button">Close　 I</button>
+<div class="cap">Ship systems　/　Global storage</div>
+<h2 id="cargoLabel">Inventory</h2>
+<p>Both guns extract elements automatically. Your supplies travel with you.</p>
+<div id="cargoGrid"></div>
+<div class="summaryLine"><span class="cap">Total stored</span><strong id="cargoTotal"></strong></div>
+<p id="cargoStatus"></p>
+</dialog>
 <dialog id="doors" aria-labelledby="doorTitle"></dialog>
 <dialog id="rename"><form><label for="shipName">Name your spaceship</label><input id="shipName" maxlength="24" autocomplete="off" required><div><button type="button">Cancel</button><button type="submit">Save name</button></div></form></dialog>
 <style>
@@ -2597,14 +2663,15 @@ function surfaceHeight(x,z){
  const p=height(i,j)+a,q=height(i+1,j+1)+d
  return u>v?p*(1-u)+q*v+(height(i+1,j)+b)*(u-v):p*(1-v)+q*u+(height(i,j+1)+c)*(v-u)
 }
-function carve(point,radius,depth){
+function carve(point,radius,depth,loot){
+ let removed=0
  const {x,z}=point,delta=new Map()
  for(let i=Math.floor(x-radius);i<=x+radius;i++)for(let j=Math.floor(z-radius);j<=z+radius;j++){
   const t=hypot(i-x,j-z)/radius
   if(t>=1)continue
   const k=i+','+j,old=cutAt(i,j)
   const next=max(-18,old-depth*(1-t*t)*(.77+Math.random()*.4))
-  damage.cuts.set(k,next);delta.set(k,next-old)
+  removed+=old-next;damage.cuts.set(k,next);delta.set(k,next-old)
  }
  // Change shared edge vertices in both tiles, including their skirts.
  for(const {g,geo} of tiles.values()){
@@ -2621,6 +2688,7 @@ function carve(point,radius,depth){
   }
   p.needsUpdate=c.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()
  }
+ if(loot&&removed>0)extract(loot,crustSource(world,x,z),Math.ceil(Math.sqrt(removed)))
  // Interpolate the actual displacement on the triangle under the shot.
  const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j
  return -(cutAt(i,j)*(1-max(u,v))+cutAt(i+1,j+1)*min(u,v)+abs(u-v)*(u>v?cutAt(i+1,j):cutAt(i,j+1)))
@@ -2744,12 +2812,12 @@ function build(i,j,lod){
 let features=[]
 let x0=i*64,z0=j*64,g=group(land,x0,0,z0),step=[1,2,4,8][lod],points=[],colors=[],trees=[],sets=new Map(),rng=hash2(i,j,seedValue)*4294967296
 function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
-let treeRoot=null,structureRoot=null,kindTag='rock'
+let treeRoot=null,structureRoot=null,kindTag='rock',resource=null
 function add(geo,c,x,y,z,w,h,d,rotation){
 const id=treeRoot||structureRoot||propKey(x,z)
 if(damage.gone.has(id))return
 if(!sets.has(geo))sets.set(geo,[])
-sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot,structureRoot||geo===cube?'':treeRoot?'plant':kindTag,rotation])}
+sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot,structureRoot||geo===cube?'':treeRoot?'plant':kindTag,rotation,resource||(structureRoot?'scrap':null)])}
 let row=[]
 for(let a=0;a<=64;a+=step){
 let next=[]
@@ -2800,6 +2868,7 @@ if(world.realm&&lod<3){
  for(const id of ['ruin','prism','abyss']){
   const site=landmarksById[id]
   if(!site||Math.floor(site.x/64)!==i||Math.floor(site.z/64)!==j)continue
+  resource=id==='ruin'?'scrap':id==='prism'?'prism':'crystal'
   for(let n=0;n<12;n++){
    const a=n*pi/6,x=site.x+7*cos(a),z=site.z+7*sin(a),y=height(x,z),h=3+6*hash2(n,22,seedValue)
    if(id==='ruin'){
@@ -2811,6 +2880,7 @@ if(world.realm&&lod<3){
    }
   }
  }
+ resource=null
  const b=world.realm
  if(world.biome){
   function feature(x,z,H,major){
@@ -2824,13 +2894,14 @@ if(world.realm&&lod<3){
    else structureRoot=propKey(x,z)
    const id=treeRoot||structureRoot
    if(!damage.gone.has(id)){
+    resource=['ice','vent','fossil','energyFlora','circuit','plant','circuit','scrap','activeOre','prism'][b-7]
     if(upgraded){
      buildVista(world,add,cone,trunk,x,y,z,H,major,height,lod)
      if(b===13&&!major)trees.push([x,z,3.8])
     }else fieldFeature(world,add,cone,trunk,x,y,z,H,major)
     features.push({x,y,z,H,id,major})
    }
-   structureRoot=treeRoot=null
+   resource=null;structureRoot=treeRoot=null
   }
   for(const s of locations)if((s.id==='wonder'||s.id==='twin')&&Math.floor(s.x/64)===i&&Math.floor(s.z/64)===j)feature(s.x,s.z,15,true)
   const count=upgraded?[3,4,2,6,3,8,7,3,4,3][b-7]:world.biome.props
@@ -2843,6 +2914,7 @@ if(world.realm&&lod<3){
    feature(x,z,5+hash2(i-n,j+n,seedValue+125)*11,false)
   }
  }
+ resource=b===5?'prism':b===4?'asteroid':null
  // Scatter independently of the vegetation stream and level of detail.
  for(let n=0;n<(world.biome?0:[0,13,3,33,6,25,8][b]);n++){
   const a=hash2(i,j,seedValue+172*n+300),f=hash2(j,i,seedValue+711*n+179)
@@ -2887,6 +2959,7 @@ if(world.realm&&lod<3){
   }
  }
 }
+resource=null
 if(world.strata){
 let {terrain:t,tint:c}=world.strata
 function outcrop(x,z,h){
@@ -2986,9 +3059,11 @@ let a=k*2*pi/count
 pillar(7*cos(a),7*sin(a),1.6+1.6*(k%2),.59,hi)}
 pillar(0,0,1.15,.84,lo)
 }else if(s.id==='spire'){
+resource=world.thermal<0?'ice':'crystal'
 for(let k=0;k<15;k++){
 let a=k*2.4,r=1.5+Math.sqrt(k)*2,b=max(0,height(x+r*cos(a),z+r*sin(a))),h=(17-k)*world.scale
 add(cone,k%2?lamp:accent,x+r*cos(a),b+h*.47,z+r*sin(a),1.6,h,1.6)}
+resource=null
 }else if(world.culture){
 monument(world.culture,(u,v,b,h,k,round)=>add(round?stone:cube,[lo,accent,lamp][k],x+u,y+v,z,round?b*.53:b,round?h*.53:h,round?b*.39:1.28))
 }else if(s.title==='Rain court'){
@@ -3068,7 +3143,7 @@ let a=k*pi/20;add(stone,k%4?hi:accent,cx+cos(a)*37,y+83+sin(a)*10,cz+sin(a)*37,4
 }}}
 for(let [geometry,arr] of sets){
 let m=new T.InstancedMesh(geometry,geometry===beaconFacet||geometry===beaconBar?litField:plants,arr.length),mat=new T.Matrix4()
-m.userData.parts=arr.map(a=>[a[7],a[8],a[9]])
+m.userData.parts=arr.map(a=>[a[7],a[8],a[9],a[11]])
 arr.forEach(([c,x,y,z,w,h,d,,,,rotation],n)=>{
  if(rotation)mat.makeRotationFromQuaternion(rotation).scale(V(w,h,d))
  else mat.makeScale(w,h,d)
@@ -3522,6 +3597,55 @@ let cv=document.createElement('canvas');cv.width=1024;cv.height=256
 let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
 let pane=mesh(room,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z)
 pane.rotation.y=ang;return map}
+// Port-side tool station. Front faces the middle of the entry aisle.
+const toolDesk=group(room,-5.52,0,3.32)
+toolDesk.rotation.y=1.98
+function atDesk(x,z,width,depth){
+ const dx=x-toolDesk.position.x,dz=z-toolDesk.position.z,a=toolDesk.rotation.y
+ return abs(dx*cos(a)-dz*sin(a))<width&&abs(dx*sin(a)+dz*cos(a))<depth
+}
+const nearDesk=()=>state==='room'&&atDesk(px,pz,1.84,2.24)
+{
+ const g=toolDesk,aqua='!#70ffdb',amber='!#ffb465'
+ box(g,deckBlack,0,.1,0,2.56,.19,1.06)
+ box(g,trim,0,.97,0,2.72,.15,1.17)
+ box(g,deckBlack,0,1.07,0,2.53,.06,1.05)
+ box(g,amber,0,.97,.59,2.61,.036,.025)
+ for(let j of [-1,1]){
+  box(g,white,j*.88,.53,0,.73,.77,.94)
+  for(let i=0;i<3;i++){
+   box(g,dark,j*.88,.31+i*.23,.49,.63,.18,.045)
+   box(g,brass,j*.88,.34+i*.23,.525,.32,.034,.045)
+  }
+  box(g,trim,j*1.22,1.66,-.48,.089,1.42,.09)
+  box(g,aqua,j*1.22,1.68,-.425,.029,1.13,.021)
+ }
+ box(g,deckBlack,0,2.09,-.46,2.45,.66,.146)
+ const pos=g.localToWorld(V(0,2.09,-.375)),label=screen(pos.x,pos.y,pos.z,2.32,.58,g.rotation.y),c=label.image.getContext('2d')
+ c.fillStyle='#061524';c.fillRect(0,0,1024,256);c.fillStyle='#ffb563';c.fillRect(18,18,14,220)
+ c.font='bold 42px monospace';c.fillText('MERIDIAN   /   ENGINEERING',71,74)
+ c.fillStyle='#a5ffea';c.font='bold 122px system-ui';c.fillText('WORKBENCH',60,211,910);label.needsUpdate=true
+ box(g,white,0,2.46,-.39,2.69,.13,.37);box(g,warm,0,2.38,-.31,2.41,.03,.19)
+ tube(g,trim,0,1.14,0,.37,.09,.38,24)
+ hoop(g,aqua,0,1.2,0,.32,.015,24).rotation.x=pi/2
+ const core=group(g,0,1.45,0)
+ mesh(core,new T.OctahedronGeometry(.2),new T.MeshBasicMaterial({color:0x7affda,wireframe:true}),0,0,0)
+ rock(core,aqua,0,0,0,.068,.11,.068)
+ for(let i=0;i<3;i++){
+  const x=-1.05+i*.21
+  tube(g,trim,x,1.26,.04,.082,.32,.082)
+  tube(g,[amber,aqua,'!#c9a0ff'][i],x,1.28,.04,.085,.15,.085)
+ }
+ const arm=group(g,.98,1.13,-.11)
+ tube(arm,deckBlack,0,.07,0,.17,.13,.19)
+ bar(arm,orange,V(0,.1,0),V(.09,.54,0),.122)
+ bar(arm,white,V(.09,.54,0),V(-.46,.44,.06),.099)
+ rock(arm,trim,.09,.54,0,.12,.12,.12)
+ tube(arm,trim,-.46,.36,.06,.073,.19,.04)
+ tube(arm,amber,-.46,.236,.06,.025,.073,.012)
+ mesh(g,new T.RingGeometry(.39,.44,48),aqua,0,.02,1.48).rotation.x=-pi/2
+ g.userData.holo=core
+}
 let sign=screen(0,4.43,6.24,3.8,.95,pi)
 box(room,white,0,2.77,7.06,5.25,5.54,1.17)
 box(room,deckBlack,0,2.51,6.39,4.21,5.1,.21)
@@ -4031,6 +4155,175 @@ function watchWildlife(walking){
  }
 }
 
+// One player ledger. Only completed extractions write to it, never world generation.
+const storageKey='stillwater.inventory.1'
+const elements={
+ carbon:['Carbon','Plants and animal matter','#81e9ae','M30 50Q3 30 47 7Q56 43 30 50Z M15 55Q17 44 26 38Q7 39 5 21Q22 21 26 38L42 18Z'],
+ stone:['Stone','Rock and planetary crust','#bed1ed','M5 38L12 18 34 8 51 20 57 42 39 53 16 50Z M5 38L24 31 34 8 40 34 57 42 40 34 39 53 24 31Z'],
+ ferrite:['Ferrite','Raw metal and scrap','#ff9976','M6 38L25 20 56 26 37 45Z M6 38V45L37 52V45Z M37 45V52L56 33V26Z M13 24L27 10 51 15 37 29Z M13 24V30L37 35 51 21V15L37 29Z'],
+ silica:['Silica','Sand, glass and crystals','#69dcff','M25 51L19 19 31 4 41 18 36 51Z M31 4L29 23 36 51 29 23 19 19 29 23 41 18 M19 49L6 33 8 22 17 28Z M40 48L44 31 56 22 54 38Z'],
+ isotope:['Isotope','Fuel, active ore and energy flora','#e4a5ff','M30 6L51 18V42L30 54 9 42V18Z M30 6V16L43 23V37L30 44 17 37V23L30 16Z M30 21L39 30 30 39 21 30Z'],
+ volatiles:['Volatiles','Ice, gases and condensates','#89efe9','M30 5C25 18 11 30 13 40C17 58 45 58 47 39C48 27 35 17 30 5Z M30 5L24 34 30 50 39 35Z M42 9L46 4 50 9 46 15Z']
+}
+const cargo=$('#cargo'),pickup=$('#extracted'),formatUnits=n=>n.toLocaleString()
+const emptyStock=()=>Object.fromEntries(Object.keys(elements).map(k=>[k,0]))
+const inventory=emptyStock()
+// Levels and stock are committed in the same record, including after extraction.
+const upgrades={
+ run:['Spacesuit','Sprint speed','Run faster while holding Shift.',{carbon:35,stone:10},n=>8+n*1.2,'m/s'],
+ leap:['Spacesuit','Jump height','Increase normal jump height in local gravity.',{carbon:20,silica:6,volatiles:4},n=>100+25*n,'%'],
+ drive:['Spaceship','Flight speed','Increase manual flight speed in the atmosphere and in space.',{ferrite:8,stone:28,isotope:3},n=>100+15*n,'%'],
+ reload:['Spaceship','Cannon reload','Reduce the delay between ship cannon shots.',{ferrite:6,silica:8,volatiles:4},n=>1.24-.13*n,'s'],
+ cannonSize:['Spaceship','Cannon radius','Widen the area damaged by the ship cannon.',{stone:32,isotope:5,silica:12},n=>11+2*n,'m'],
+ blastSize:['Multi-gun','Blast radius','Widen handheld Blast shots. Pulse stays unchanged.',{stone:16,carbon:24,ferrite:4},n=>3.85+.65*n,'m'],
+ cycle:['Multi-gun','Blast reload','Fire handheld Blast shots more often. Pulse stays unchanged.',{silica:5,carbon:25,volatiles:3},n=>.73-.075*n,'s']
+}
+const ranks=Object.fromEntries(Object.keys(upgrades).map(k=>[k,0]))
+const statValue=(id,n=ranks[id])=>upgrades[id][4](n)
+function applyEquipment(){
+ cannon.radius=statValue('cannonSize');cannon.delay=statValue('reload')
+ gunModes[1].radius=statValue('blastSize');gunModes[1].delay=statValue('cycle')
+}
+const workshop=$('#workshop')
+let upgradeChoice='run'
+function priceFor(id){
+ const level=ranks[id]
+ return Object.entries(upgrades[id][3]).map(([key,units])=>[key,units*[1,2,3,5,8][level]])
+}
+function stockRecord(stock,levels){return JSON.stringify({...stock,upgrades:levels})}
+function paintWorkbench(message=''){
+ let section='',html=''
+ for(const [id,[category,name]] of Object.entries(upgrades)){
+  if(category!==section){section=category;html+='<small>'+section+'</small>'}
+  html+='<button data-id="'+id+'" aria-pressed="'+(upgradeChoice===id)+'">'+name+'<em>'+ranks[id]+' / 5</em><span>'+Array.from({length:5},(_,i)=>'<i class="'+(i<ranks[id]?'on':'')+'"></i>').join('')+'</span></button>'
+ }
+ $('#workList').innerHTML=html
+ const id=upgradeChoice,n=ranks[id],[category,title,desc,,,unit]=upgrades[id],maxed=n===5,cost=maxed?[]:priceFor(id)
+ const enough=cost.every(([key,count])=>inventory[key]>=count)
+ const fmt=i=>Number(statValue(id,i).toFixed(3))+(unit==='%'?'':' ')+unit
+ const rows=cost.map(([k,count])=>'<div class="cost"><span style="color:'+elements[k][2]+'">'+elements[k][0]+'</span><b style="color:'+(inventory[k]<count?'#ffb682':'#b4ffe1')+'">'+formatUnits(inventory[k])+' / '+count+'</b></div>').join('')
+ $('#workInfo').innerHTML='<small>'+category+'　 /　 Level '+n+' of 5</small><h3>'+title+'</h3><p>'+desc+'</p><div class="stat">'+fmt(n)+(maxed?'':'<span>→</span><strong style="color:#8cead5">'+fmt(n+1)+'</strong>')+'</div>'+
+ (maxed?'': '<small>Materials　 /　 Owned ＆ required</small>'+rows)+
+ '<button id="fit" '+(maxed||!enough?'disabled':'')+'>'+(maxed?'Fully upgraded':enough?'Install level '+(n+1):'More materials needed')+'</button><p role="status" id="fitNote">'+message+'</p>'
+ $('#fit').onclick=()=>installUpgrade(id,n)
+}
+function installUpgrade(id,n){
+ if(!workshop.open||!nearDesk()||id!==upgradeChoice||ranks[id]!==n||n>=5)return
+ const stock={...inventory},levels={...ranks,[id]:n+1}
+ for(const [key,amount] of priceFor(id)){
+  if(stock[key]<amount)return
+  stock[key]-=amount
+ }
+ try{localStorage.setItem(storageKey,stockRecord(stock,levels))}
+ catch{paintWorkbench('Unable to save. No materials spent.');return}
+ cargoSaved=true;Object.assign(inventory,stock);Object.assign(ranks,levels);applyEquipment()
+ paintWorkbench('Level '+(n+1)+' installed and saved.')
+ if(audio&&!muted){const ping=voice(0,.8,false);ping(341,512,.26,.085);ping(684,912,.4,.063,.12)}
+}
+$('#workList').onclick=e=>{
+ const choice=e.target.closest('button[data-id]')
+ if(choice){upgradeChoice=choice.dataset.id;paintWorkbench();$('#workList [aria-pressed=true]').focus()}
+}
+$('#workClose').onclick=()=>workshop.close()
+workshop.onclose=()=>{clearInput();last=performance.now()}
+function useWorkbench(){
+ clearInput();document.exitPointerLock?.();paintWorkbench();workshop.showModal()
+}
+
+let cargoSaved=true,pickupTimer,recent=emptyStock()
+try{
+ const stored=JSON.parse(localStorage.getItem(storageKey)||'{}')
+ for(const k in ranks)if(Number.isInteger(stored.upgrades?.[k])&&stored.upgrades[k]>=0&&stored.upgrades[k]<=5)ranks[k]=stored.upgrades[k]
+ for(const k in inventory)if(Number.isSafeInteger(stored[k])&&stored[k]>=0)inventory[k]=stored[k]
+}catch{cargoSaved=false}
+applyEquipment()
+function showCargo(){
+ clearInput();document.exitPointerLock?.()
+ $('#cargoGrid').innerHTML=Object.entries(elements).map(([id,[label,source,color,path]])=>
+  '<section style="--ink:'+color+'"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="'+path+'" stroke="currentColor" fill="currentColor" fill-opacity=".29" fill-rule="evenodd" stroke-width="1.8" stroke-linejoin="round"/></svg><div><b>'+label+'</b><strong>'+formatUnits(inventory[id])+'</strong><span>'+source+'</span></div></section>').join('')
+ $('#cargoTotal').textContent=formatUnits(Object.values(inventory).reduce((a,b)=>a+b,0))+' units'
+ $('#cargoStatus').textContent=cargoSaved?'Shared across all worlds in this browser.':'Storage unavailable. Changes are temporary.'
+ cargo.showModal()
+}
+$('#cargoClose').onclick=()=>cargo.close()
+cargo.onclose=()=>{clearInput();last=performance.now()}
+window.addEventListener('keydown',e=>{
+ if(!cargo.open&&(e.code!=='KeyI'||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,[contenteditable=true]')))return
+ e.stopImmediatePropagation()
+ if(e.code==='KeyI'||e.code==='Escape'){
+  e.preventDefault()
+  if(!e.repeat){if(cargo.open)cargo.close();else showCargo()}
+ }
+},true)
+function storeExtraction(loot){
+ // Add up traces from grass and splinters before rounding to whole units.
+ for(const k in inventory)loot[k]=Math.ceil(loot[k])
+ if(!Object.values(loot).some(n=>n>0))return
+ for(const k in inventory){
+  inventory[k]+=loot[k];recent[k]+=loot[k]
+ }
+ try{localStorage.setItem(storageKey,stockRecord(inventory,ranks));cargoSaved=true}catch{cargoSaved=false}
+ pickup.innerHTML='<small>'+(cargoSaved?'Extracted　·　I':'Session only　·　I')+'</small>'+Object.keys(elements).filter(k=>recent[k]).map(k=>
+  '<div style="color:'+elements[k][2]+'">'+elements[k][0]+'<strong>+'+formatUnits(recent[k])+'</strong></div>').join('')
+ pickup.hidden=false;clearTimeout(pickupTimer)
+ pickupTimer=setTimeout(()=>{pickup.hidden=true;recent=emptyStock()},2300)
+}
+// Relative composition by source. A mixed object always yields each constituent.
+const mixtures={
+ plant:{carbon:1},animal:{carbon:1},energyFlora:{carbon:3,isotope:1},glassReed:{carbon:2,silica:1},
+ rock:{stone:1},asteroid:{stone:4,ferrite:1},ore:{stone:1,ferrite:2},scrap:{ferrite:1},
+ crystal:{silica:1},quartz:{stone:1,silica:2},fuel:{isotope:1},activeOre:{stone:2,isotope:1},
+ ice:{volatiles:1},gas:{volatiles:1},frost:{stone:1,volatiles:3},sand:{stone:1,silica:3},
+ circuit:{ferrite:4,silica:2,isotope:1},vent:{stone:2,volatiles:1},prism:{silica:3,isotope:1},
+ fossil:{stone:2,carbon:1},alloy:{stone:2,ferrite:1}
+}
+function extract(loot,source,units){
+ const mix=mixtures[source],sum=Object.values(mix).reduce((a,b)=>a+b,0)
+ for(const k in mix)loot[k]+=units*mix[k]/sum
+}
+function crustSource(w,x,z){
+ const b=w.realm
+ if(b===7||b===2&&w.district===1||b===6&&terminator(x,z)<-.55||!b&&[3,8].includes(w.form))return 'frost'
+ if(b===14||b===2&&w.district===0||!b&&w.form===5)return 'sand'
+ if(b===13)return 'alloy'
+ if(b===8&&ground(x,z)<4)return 'vent'
+ return 'rock'
+}
+function objectSource(w,p){
+ if(p.source)return p.source
+ const b=w.realm,g=p.m.geometry
+ if(p.tree||p.kind==='plant'){
+  if([5,10,11,16].includes(b))return 'energyFlora'
+  if(w.food==='glass reeds')return 'glassReed'
+  return 'plant'
+ }
+ if(g===cube&&p.matrix.elements[5]<.025)return 'gas'
+ if(p.kind==='rock'){
+  if(p.m.parent===batch&&p.m.material.isMeshBasicMaterial)return 'crystal'
+  if(b===4&&p.center.y>ground(p.center.x,p.center.z)+13)return 'asteroid'
+  const name=w.p[mineralAt(p.center.x,p.center.z,w.id)+1]
+  if(/radioactive|uranium|thorium|radium|isotope/i.test(name))return 'activeOre'
+  if(/water ice|ammonia|methane/i.test(name))return 'frost'
+  if(/iron|nickel|metal|magnetite|copper/i.test(name))return 'ore'
+  if(/silic|quartz|obsidian|halite|opal|mica|crystal|feldspar|aragonite/i.test(name))return 'quartz'
+  return 'rock'
+ }
+ if(g===cube)return 'scrap'
+ return w.life===1?'plant':'rock'
+}
+function salvage(loot,cluster){
+ let largest=cluster[0],source=null
+ for(const p of cluster){
+  if(p.radius>largest.radius)largest=p
+  if(p.source)source=p.source
+ }
+ const kind=source||objectSource(world,largest)
+ const bulk=Math.abs(largest.matrix.determinant())
+ const units=cluster.length===1&&bulk<.32?max(.002,bulk*3):
+  min(24,1+Math.floor(Math.sqrt(largest.radius)*2+.75*Math.log2(cluster.length)))
+ extract(loot,kind,units)
+}
+
 function fireGun(mounted=false,selectedMode=gunMode){
  const gunMode=mounted?1:selectedMode,mode=mounted?cannon:gunModes[gunMode],dir=cam.getWorldDirection(V()),start=cam.position.clone(),range=mounted?cannon.range:85
  if(mounted){cannonDelay=mode.delay;ion.color.set('#ffb050');halo.color.copy(ion.color)}
@@ -4051,10 +4344,10 @@ function fireGun(mounted=false,selectedMode=gunMode){
     const radius=geo.boundingSphere.radius*matrix.getMaxScaleOnAxis()
     if(!radius)continue
     center.setFromMatrixPosition(matrix)
-    if(center.distanceToSquared(start)>(range+16+radius)**2||ray.distanceSqToPoint(center)>(radius+(mounted?24:14))**2)continue
-    const [id,tree,tag]=m.isInstancedMesh?m.userData.parts[n]:m.userData.part
+    if(center.distanceToSquared(start)>(range+mode.radius+8+radius)**2||ray.distanceSqToPoint(center)>(radius+mode.radius+14)**2)continue
+    const [id,tree,tag,source]=m.isInstancedMesh?m.userData.parts[n]:m.userData.part
     const kind=m.parent===batch?(tree||geo.type==='CylinderGeometry'||geo===leaf&&radius<.2?'plant':'rock'):tag
-    const part={id,tree,kind,m,n,radius,center:center.clone(),matrix:matrix.clone()}
+    const part={id,tree,kind,source,m,n,radius,center:center.clone(),matrix:matrix.clone()}
     parts.push(part)
     // Fine grass and water glints clear with the soil instead of intercepting the beam.
     if(!tree&&!(kind==='plant'&&geo===leaf)&&(radius<.14||(geo.type==='CylinderGeometry'&&matrix.elements[0]<.10)||geo===cube&&matrix.elements[5]<.025))continue
@@ -4069,7 +4362,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
   const x=g.position.x+32,z=g.position.z+32
   if(abs(x-start.x)>range+60||abs(z-start.z)>range+60)continue
   const along=max(0,min(range,((x-start.x)*dir.x+(z-start.z)*dir.z)/max(.00001,dir.x**2+dir.z**2)))
-  if(hypot(x-start.x-dir.x*along,z-start.z-dir.z*along)<72)scan(g)
+  if(hypot(x-start.x-dir.x*along,z-start.z-dir.z*along)<72+mode.radius)scan(g)
  }
  if(batch.visible)scan(batch)
  ship.updateMatrixWorld(true)
@@ -4108,10 +4401,10 @@ function fireGun(mounted=false,selectedMode=gunMode){
  if(mounted)detonate(point)
  damageSound(hit,gunMode===1)
  const soil=!hit.part||gunMode===1&&point.y-ground(point.x,point.z)<mode.radius
- const impact=point.clone()
+ const loot=emptyStock(),impact=point.clone()
  if(soil){
   impact.y=ground(point.x,point.z)
-  const depth=nacre.carve(impact,mode.radius,mode.depth)
+  const depth=nacre.carve(impact,mode.radius,mode.depth,loot)
   if(!mounted&&!hit.part&&!samples(world).core){
    if(depth>=coreDepth)collect('core','Surface core · 3 m')
    else notify('Core depth · '+(Math.floor(depth*10)/10).toFixed(1)+' / 3 m · Fire into the same cut',2)
@@ -4129,6 +4422,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
  let budget=mounted?92:60
  for(const id of [...targets].sort((a,b)=>groups.get(b)[0].radius-groups.get(a)[0].radius)){
   const cluster=groups.get(id),tree=cluster[0].tree
+  if(!nacre.damage.gone.has(id))salvage(loot,cluster)
   nacre.damage.gone.add(id)
   const trunkPart=tree&&cluster.find(p=>p.m.geometry===nacre.trunk||p.m.geometry.type==='CylinderGeometry'&&p.m.parent===batch)
   let crown,cut,base,top,axis
@@ -4165,6 +4459,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
    toss(crown,V(sin(-yaw)*.7,0,-cos(yaw)*.7),V(),9,.19,{axis,length:len,angle:0,rate:.65,width:len*.13,tint:C('#856041')})
   }
  }
+ storeExtraction(loot)
  ren.shadowMap.needsUpdate=true
 }
 function updateGun(dt,walking){
@@ -4673,7 +4968,7 @@ function placeDoorHere(){
  editDoor()
 }
 $('footer').onclick=e=>{if(e.target.closest('#placeDoor')){placeDoorHere();return}if(e.target.closest('#beacon')){beacon();e.target.blur()}}
-onmousedown=e=>{if(doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if(state==='walk'&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
+onmousedown=e=>{if(workshop.open||cargo.open||doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if(state==='walk'&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
 onmouseup=()=>{drag=trigger=shipTrigger=false}
 onmousemove=e=>{if(document.pointerLockElement||drag)look(e.movementX,e.movementY)}
 function clearInput(){keys={};shipTrigger=shipTap=false;drag=trigger=queuedShot=false}
@@ -5957,8 +6252,9 @@ let move=auto?relative.clone():ray.clone().multiplyScalar(forward).addScaledVect
 let height=relative.length()-radius
 // Gradually match interplanetary speeds to the local descent rate.
 const remaining=max(0,height-500)
-const limit=min(radius*.84,51+.31*remaining)
-const speed=min(radius*(keys.KeyF?.84:.21),51+.235*remaining)
+const boost=auto?1:statValue('drive')/100
+const limit=min(radius*.84*boost,51+.31*remaining*boost)
+const speed=min(radius*(keys.KeyF?.84:.21)*boost,51+.235*remaining*boost)
 steerVelocity(transitVelocity,move.normalize().multiplyScalar(speed),dt,keys.KeyX)
 // Ease down to the local descent speed even if the pilot coasts into the atmosphere.
 if(transitVelocity.dot(relative)>0)transitVelocity.clampLength(0,limit)
@@ -6054,6 +6350,7 @@ window.addEventListener('pagehide',savePosition)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition()})
 
 onkeydown=e=>{
+if(workshop.open){if(e.code==='KeyE'&&!e.repeat)workshop.close();return}
 if(viewer.open||doorDialog.open||doorTrip)return
 if(scanning||rename.open||toyDialog.open||e.repeat)return
 if(detoxFrom>0&&!['KeyJ','KeyM','KeyH'].includes(e.code))return
@@ -6079,6 +6376,7 @@ if(e.code==='KeyU'&&(state==='walk'||state==='room')){e.preventDefault();enter('
 if(e.code==='KeyT'&&state==='walk'){
  e.preventDefault();placeDoorHere();return
 }
+if(e.code==='KeyE'&&nearDesk()&&!vapeHeld){e.preventDefault();useWorkbench();return}
 if(e.code==='KeyE'&&nearMaster()&&!vapeHeld){e.preventDefault();doorCatalog();return}
 if(e.code==='KeyE'&&state==='walk'&&(recall||distance()>=7||depthM>=4)){
  const d=nearbyDoors()
@@ -6123,14 +6421,14 @@ else if(state=='seat')enter('walk')
 else if(state=='flight'&&range()<820){state='dock';dock=0;auto=false;lockStart=V(sx,elevation(flight),sz);lockAngle=yaw;lockPitch=pitch}
 else if(state=='dock'){state='flight';flight=85;cruise=thrust=0}
 else if(state=='room'&&nearDoor()){enter('flight');dock=0;yaw=station.heading;flight=85;sx=station.x+sin(yaw)*220;sz=station.z+cos(yaw)*220}}
-if(e.code=='Space'&&state=='walk'&&!jumpHeight&&!(world.realm===3&&ground(px,pz)<0))jumpSpeed=4.8
+if(e.code=='Space'&&state=='walk'&&!jumpHeight&&!(world.realm===3&&ground(px,pz)<0))jumpSpeed=4.8*Math.sqrt(statValue("leap")/100)
 if(e.code=='Space'&&state=='seat')state='flight'
 }
 const key=k=>keys[k]?1:0,tag=(a,b)=>'<kbd>'+a+'</kbd>'+b
 let last=performance.now()
 function frame(now){
 requestAnimationFrame(frame)
-let dt=min(.08,(now-last)/1000);last=now;if(doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
+let dt=min(.08,(now-last)/1000);last=now;if(workshop.open||cargo.open||doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
 if(doorTrip)passDoor(dt)
 if(detoxFrom>0)clearInput()
 let rate=keys.KeyF?5:1
@@ -6160,10 +6458,11 @@ const response=brake?1.65:mix(rate*(climb?4:8),auto?1.25:climb?(thrust*climb<0?.
 thrust=mix(thrust,brake?0:climb*mix(1,rate,vacuum),1-exp(-dt*response))
 if(abs(thrust)<.001)thrust=0
 let old=flight
-flight=max(0,flight+thrust*v*(inbound&&thrust<0?1.12+1.05*S(6,35,flight):route<0&&auto&&world.id!==origin?2.45:1)*(1+(1-world.g)*.21*(1-S(5,35,flight))))
+flight=max(0,flight+thrust*v*(auto?1:statValue("drive")/100)*(inbound&&thrust<0?1.12+1.05*S(6,35,flight):route<0&&auto&&world.id!==origin?2.45:1)*(1+(1-world.g)*.21*(1-S(5,35,flight))))
 if(auto&&route>0&&flight>=85){flight=85;auto=false;thrust=0}
 if(flight<82)station=null
 let speed=16+58*S(0,16,flight)+1700*S(19,58,flight)*(1-S(64,84,flight))
+if(!auto)speed*=statValue('drive')/100
 if(world.realm===4)speed*=1+.45*(1-S(20,54,flight))
 cruise=mix(cruise,travel*speed,1-exp(-v*4))
 let strafe=auto?0:side*speed*.67
@@ -6214,7 +6513,7 @@ wildlife(env);ship.visible=walking
 let bob=0
 if(!walking){depthM=0;skid.set(0,0)}
 if(free&&!scanning){
-let x=key('KeyD')-key('KeyA'),z=key('KeyS')-key('KeyW'),v=dt*(keys.ShiftLeft?8:4)/max(1,hypot(x,z))
+let x=key('KeyD')-key('KeyA'),z=key('KeyS')-key('KeyW'),v=dt*((keys.ShiftLeft||keys.ShiftRight)?statValue("run"):4)/max(1,hypot(x,z))
 if(x||z){steps+=v*2.35;bob=.045*sin(steps)/Math.sqrt(inside?1:world.g)}
 let dx=(x*cos(yaw)+z*sin(yaw))*v,dz=(z*cos(yaw)-x*sin(yaw))*v
 if(walking&&env){
@@ -6228,7 +6527,7 @@ if(walking&&env){
  }
  if(b===5&&env.storm>.7){dx+=dt*.41*sin(clock+pz*.04);dz+=dt*.34*cos(clock+px*.04)}
 }
-function open(a,b){if(inside)return hypot(a-master.position.x,b-master.position.z)>1.17&&hypot(a,b)<7.35&&hypot(abs(a)-3.47,b+.94)>.87&&hypot(abs(a)-4.86,b+2.72)>.66&&hypot(a+3.72,b+4.64)>1&&hypot(abs(a)-2.8,b-5.44)>.7&&!(b>6&&abs(a)<2.7)&&!(abs(abs(a)-4)<1.65&&abs(b-1)<.89)
+function open(a,b){if(inside)return !atDesk(a,b,1.49,.77)&&hypot(a-master.position.x,b-master.position.z)>1.17&&hypot(a,b)<7.35&&hypot(abs(a)-3.47,b+.94)>.87&&hypot(abs(a)-4.86,b+2.72)>.66&&hypot(a+3.72,b+4.64)>1&&hypot(abs(a)-2.8,b-5.44)>.7&&!(b>6&&abs(a)<2.7)&&!(abs(abs(a)-4)<1.65&&abs(b-1)<.89)
 return (recall||hypot(a-sx,b-sz)>3.22)&&nacre.clear(a,b)}
 if(open(px+dx,pz))px+=dx;if(open(px,pz+dz))pz+=dz
 if(walking&&world.realm===4){
@@ -6268,7 +6567,7 @@ if(state==='approach')globe.quaternion.copy(approachQ)
 else if(warp)globe.quaternion.copy(cam.quaternion)
 else if(align)globe.quaternion.slerp(approachQ,S(0,1,align))
 hazeShell.visible=alt>350&&alt<780;hazeShell.position.copy(cam.position);globe.position.copy(cam.position);sky.uniforms.alt.value=alt;sky.uniforms.tm.value=clock;orbitalTraits(world).moons.forEach((m,i)=>moonPosition(m,clock,sky.uniforms.satellites.value[i]));sky.uniforms.travel.value.set(sx*.000002,sz*.000002)
-passageView();cab.visible=!free;room.visible=inside;if(inside){for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
+passageView();cab.visible=!free;room.visible=inside;if(inside){toolDesk.userData.holo.rotation.set(clock*.71,clock*1.25,0);for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
 if(space.visible){
 space.position.set(station.x,cam.position.y+station.y-alt,station.z)
 space.rotation.set(0,station.heading,0);wheel.rotation.z=clock*.027}
@@ -6335,8 +6634,9 @@ if(walking&&env&&expiry<=clock){
 }
 const surfaceDoor=nearbyDoors()
 if(inside&&!vapeHeld){
- if(nearMaster())action=tag('E','Master door · '+doors.length+' saved')
- else if(expiry<=clock&&!nearDoor()&&!nearScan()&&!nearVape())put('#hint','MASTER DOOR　'+Math.round(hypot(master.position.x-px,master.position.z-pz))+' M '+bearing(master.position.x-px,master.position.z-pz))
+ if(nearDesk())action=tag('E','Upgrade workbench')
+ else if(nearMaster())action=tag('E','Master door · '+doors.length+' saved')
+ else if(expiry<=clock&&!nearDoor()&&!nearScan()&&!nearVape())put('#hint','WORKBENCH　'+Math.round(hypot(toolDesk.position.x-px,toolDesk.position.z-pz))+' M '+bearing(toolDesk.position.x-px,toolDesk.position.z-pz)+'<br>MASTER DOOR　'+Math.round(hypot(master.position.x-px,master.position.z-pz))+' M '+bearing(master.position.x-px,master.position.z-pz))
 }
 if(surfaceDoor&&(recall||distance()>=7||depthM>=4))action=tag('E','Edit door · '+safeDoor(surfaceDoor.name))
 if(walking&&here)action+=tag('V',world.realm===13&&['wonder','twin'].includes(here.id)?'Use gate':here.id==='wonder'?'Record':here.id==='sky'?'Align view':'Inspect')
@@ -6369,7 +6669,7 @@ if(state==='approach'||state==='flight'&&flight>=55)controls+=tag('X','Brake')
 if(cannonReady())controls=tag('Z / LMB','Ship blast')+controls
 if(walking)controls='<button id="placeDoor">'+tag('T','Place door')+'</button>'+tag('F / LMB',airEquipped?'Sample':'Fire')+tag('Q',airEquipped?'Detach intake':'Air intake')+tag('1–2',gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag(world.realm===3&&ground(px,pz)<0?'C / SPACE':'SPACE',world.realm===3&&ground(px,pz)<0?'Dive / rise':world.realm===4?'Jump / thrust':'Jump')+tag('G','Cycle sites')+'<button id="beacon">'+tag('B',!recall&&distance()>200?'Recall ship':guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
 else if(low)controls+=tag('G','Cycle sites')
-put('footer',warp?'':tag('J','Planetdex')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
+put('footer',warp?'':tag('J','Planetdex')+tag('I','Inventory')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
 $('#hud').style.opacity=rift?1-S(34.85,35.65,jump):1
 $('#hud').style.display=doorTrip?'none':rift?(jump<35.65?'':'none'):help?'':'none';$('footer').style.display=hideRow?'none':''
 $('footer').classList.toggle('onFoot',walking)
