@@ -44,6 +44,16 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #dex .mineral{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #7899a54d;border-radius:5px;color:#ffd29c}
 #hud.armed #dot:after{content:'';position:absolute;inset:-11px;border:2px solid #ffc480;border-radius:50%;box-shadow:0 0 6px #0007;clip-path:polygon(0 0,40% 0,40% 40%,60% 40%,60% 0,100% 0,100% 40%,60% 40%,60% 60%,100% 60%,100% 100%,60% 100%,60% 60%,40% 60%,40% 100%,0 100%,0 60%,40% 60%,40% 40%,0 40%)}
 #hud.armed.charging #dot:after{opacity:.36;transform:rotate(45deg)}
+#archiveStone{margin:28px 0 16px;padding:24px;border:1px solid #aacace38;border-radius:16px;background:linear-gradient(125deg,#142933,#0a1720);scroll-margin-top:24px}
+#archiveStone h2{margin:6px 0 18px;font-size:30px}
+#archiveStone h2 span{font:12px monospace;letter-spacing:2px;text-transform:uppercase;color:#f2c18a}
+.stoneCopy{display:grid;grid-template-columns:26% 1fr;gap:5%;align-items:center}
+.stoneCopy img{width:100%;border-radius:4px;box-shadow:0 10px 24px #0006}
+#archiveStone p{font-size:14px;line-height:1.55;color:#c5d6db;margin:10px 0}
+#archiveStone b{color:#f3f6ed}
+.stoneCopy blockquote{margin:18px 0;padding-left:16px;border-left:2px solid #dfb483;color:#ffe4b9;font:italic 20px/1.35 Georgia,serif}
+.stoneCopy cite{display:block;font:12px system-ui;color:#d4ae83;margin-top:8px}
+#dex #stoneLink{padding:5px 13px;font-size:13px}
 </style>
 <style>
 #hail{position:absolute;left:3%;top:19%;width:min(310px,29vw);padding:14px 17px;color:#e5f4fa;border-radius:4px 14px 14px 4px;background:linear-gradient(112deg,#061522fa,#0a2737ed);border:1px solid #78ddd64a;border-left:3px solid #75ffdf;font:14px/1.48 Arial;box-shadow:0 10px 24px #02070c35}
@@ -62,7 +72,10 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #combatBar{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);padding:9px 16px 14px;min-width:215px;text-align:center;background:#050e1dd9;color:#ffe4ae;letter-spacing:1px;font:12px monospace}
 #combatBar:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#77faf4;width:var(--charge)}
 #confirmHit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffc480;opacity:0;font:32px monospace}
-</style><div id="wounds"></div><div id="hud"><div id="boardHud"></div><div id="combatBar" hidden></div><div id="confirmHit">×</div><aside id="hail" hidden></aside><div id="extracted" role="status" hidden></div><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
+#audioState{position:absolute;top:14px;left:16px;width:24px;height:24px;color:#8fe9dd;opacity:.9;pointer-events:none}
+#audioState.muted{color:#6f7d86}
+#audioState svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style><div id="wounds"></div><div id="hud"><div id="boardHud"></div><div id="audioState"></div><div id="combatBar" hidden></div><div id="confirmHit">×</div><aside id="hail" hidden></aside><div id="extracted" role="status" hidden></div><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
 #dex{position:fixed;inset:0;z-index:5;background:#010912ae;backdrop-filter:blur(12px);padding:5vh 8vw;font:15px/1.53 system-ui;color:#d4e4e6}
 #dex section{height:100%;max-width:1020px;margin:auto;background:linear-gradient(140deg,#142933,#07121c 68%);border:1px solid #94d9ff30;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:26% auto;grid-template-rows:72px 1fr}
@@ -238,10 +251,21 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #workInfo #fitNote{font-size:13px;color:#90ead3}
 </style>
 <style>
-#warpAdmin{width:min(440px,90vw);border:1px solid #487078;border-radius:16px;background:linear-gradient(140deg,#102e38,#06121e 64%);color:#e9ffff;padding:24px;text-align:left;box-shadow:0 20px 70px #0009}
+#warpAdmin{width:min(1060px,94vw);max-height:92vh;overflow:auto;border:1px solid #487078;border-radius:16px;background:linear-gradient(140deg,#102e38,#06121e 64%);color:#e9ffff;padding:24px;text-align:left;box-shadow:0 20px 70px #0009}
 #warpAdmin::backdrop{background:#010a15a8;backdrop-filter:blur(5px)}
 #warpAdmin small{color:#8cebd9}
 #warpAdmin h2{margin:8px 0;font:24px Arial}
+.deathReport{--flare:#ffa56d}
+.deathSky{display:flex;align-items:center;gap:3%;background:radial-gradient(circle at 18% 52%,color-mix(in srgb,var(--flare) 12%,#020611),#020611 59%);border:1px solid #ffffff16;border-radius:16px;overflow:hidden;padding:0 12px}
+#dex .deathSky #portrait{width:37%;height:auto;max-width:246px;flex-shrink:0;border-radius:50%}
+#dex .deathSky h1{font-size:clamp(29px,3vw,48px);margin:7px 0 12px;line-height:1.04}
+#dex .deathSky strong,.deathReport .lastSignal b{color:var(--flare);font:600 11px/1.6 monospace;letter-spacing:1.3px;text-transform:uppercase}
+#dex .deathSky p{margin:5px 0;font-size:16px;color:#d9e7ea}
+.postmortem{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:24px 0 16px}
+#dex .postmortem h2{font-size:20px;margin:6px 0}
+#dex .postmortem p,#dex .lastSignal p{font-size:15px;line-height:1.53;color:#c5d6df;margin:6px 0}
+.lastSignal{border-left:2px solid var(--flare);padding:11px 17px;background:#ffffff06;margin-bottom:16px}
+
 #warpAdmin p{font:14px/1.45 Arial;color:#b1c8ce;margin:0 0 16px}
 #warpAdmin button{display:flex;align-items:center;width:100%;margin:7px 0 0;gap:14px;border:1px solid #ffffff25;border-radius:8px;background:#05131c88;color:#daf4fa;padding:12px;text-align:left;font:16px Arial;cursor:pointer}
 #warpAdmin button:hover,#warpAdmin button:focus-visible{background:#214853;outline:1px solid #75dedc}
@@ -250,15 +274,67 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #warpAdmin span{padding:5px 8px;background:#ffffff12;border-radius:5px;font:13px monospace}
 #warpAdmin em{display:block;color:#abc3ce;font:12px Arial;margin-top:3px}
 #warpAdmin section{margin-top:16px;font:11px monospace;color:#92b8c5}
+#warpAdmin .admGrid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:20px;margin-top:14px}
+#warpAdmin .admCol{min-width:0}
+#warpAdmin h4{margin:14px 0 6px;font:11px monospace;letter-spacing:1.5px;color:#8cebd9;text-transform:uppercase}
+#warpAdmin label{display:block;margin:6px 0;font:13px Arial;color:#b7d0d8}
+#warpAdmin input:not([type=checkbox]):not([type=range]),#warpAdmin select{display:block;width:100%;margin-top:4px;background:#05131c;border:1px solid #ffffff25;border-radius:7px;color:#daf4fa;padding:8px;font:14px Arial}
+#warpAdmin .chips{display:flex;flex-wrap:wrap}
+#warpAdmin .chips button{width:auto;display:inline-flex;margin:0 6px 6px 0;padding:7px 11px;font:13px Arial}
+#warpAdmin .admRow{display:grid;grid-template-columns:150px 1fr 60px;align-items:center;gap:8px;margin:5px 0;font:13px Arial;color:#cfe6ec}
+#warpAdmin .admRow label{display:flex;align-items:center;gap:6px;margin:0}
+#warpAdmin .admRow span{padding:0;background:none;font:13px Arial}
+#warpAdmin .admRow input[type=range]{width:100%;accent-color:#77efd9}
+#warpAdmin .admRow input[type=range]:disabled{opacity:.3}
+#warpAdmin .admRow output{font:12px monospace;color:#90ffe4;text-align:right}
+#warpAdmin input[type=checkbox]{accent-color:#77efd9}
+#warpAdmin #adminStatus{display:block;margin-top:8px;padding:0;background:none;font:12px monospace;color:#9ecbd6}
+#warpAdmin #admPreview{border:1px solid #77efd940;border-radius:14px;padding:16px;background:radial-gradient(circle at 50% 0%,#17414a,#06121e 70%)}
+#warpAdmin .admOrb{width:96px;height:96px;border-radius:50%;margin:4px auto 12px;box-shadow:0 0 36px #77efd955,inset -14px -10px 30px #0008}
+#warpAdmin #admPreview h3{margin:4px 0 8px;font:22px Arial;color:#f2ffff}
+#warpAdmin .admStats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px}
+#warpAdmin .admStats b{display:block;font:14px Arial;color:#f0ffff}
+#warpAdmin .admStats small{font-size:10px}
+#warpAdmin #admQueue{justify-content:center;margin-top:14px;background:#77efd9;color:#06231f;border-color:#77efd9;font-weight:600}
+#warpAdmin #admQueue:hover{background:#9bf5e4}
+#warpAdmin .chips button[aria-pressed=true]:after{content:none}
+#warpAdmin .chips button[aria-pressed=true]{background:#113937;border-color:#77efd9;color:#90ffe4}
+#warpAdmin #admCalWrap{margin-top:8px}
+#warpAdmin #admPreview p{font:13px/1.5 Arial;color:#b7d0d8;margin:8px 0 0}
+@media (max-width:860px){#warpAdmin .admGrid{grid-template-columns:1fr}}
 </style>
 <dialog id="warpAdmin" aria-labelledby="adminTitle">
-<small>STILLWATER　/　ADMIN</small><h2 id="adminTitle">Next warp</h2>
-<p>Choose one guaranteed encounter. Normal odds resume after the next warp.</p>
+<small>STILLWATER　/　ADMIN　 ·　OPEN AND CLOSE WITH `</small><h2 id="adminTitle">World forge</h2>
+<div class="admGrid">
+<div class="admCol">
+<h4>Arrival</h4>
 <button data-event="freighter"><span>1</span><div>Freighter mayday<em>Board the Vigil and clear the ship</em></div></button>
 <button data-event="courier"><span>2</span><div>Item request<em>Recover cargo for a passing pilot</em></div></button>
 <button data-event="hole"><span>3</span><div>Black hole<em>Enter a gravitational rift</em></div></button>
-<button data-event="off"><span>0</span><div>Off<em>Use normal encounter chances</em></div></button>
-<section>ESC / BACKTICK　 Close without changing</section>
+<button data-event="dead"><span>4</span><div>Dead planet<em>Survey a cataclysm from Meridian</em></div></button>
+<button data-event="off"><span>0</span><div>Random<em>Normal encounter chances</em></div></button>
+<h4>Destination</h4>
+<label>Warp to ID<input id="admId" type="text" inputmode="numeric" placeholder="random"></label>
+<label>Black hole mass class<select id="admTier"><option value="">Random</option><option value="0">Stellar</option><option value="1">Intermediate</option><option value="2">Supermassive</option></select></label>
+</div>
+<div class="admCol">
+<h4>Presets</h4>
+<div class="chips" id="admPresets"></div>
+<label>Name<input id="admName" type="text" placeholder="generated"></label>
+<div id="admGroups"></div>
+<div id="admCalWrap" hidden><label>Cause of death<select id="admCalamity"></select></label></div>
+<h4>Physical · tick to force</h4>
+<div id="admSliders"></div>
+<div class="chips"><button id="admRandom">Roll</button><button id="admClear">Clear</button></div>
+</div>
+<div class="admCol">
+<h4>Preview</h4>
+<div id="admPreview"></div>
+<button id="admQueue" class="primary">Queue next warp</button>
+<span id="adminStatus"></span>
+</div>
+</div>
+<section>1–4 / 0 quick-queue arrival · ` or ESC close without changing</section>
 </dialog>
 <dialog id="workshop" aria-labelledby="workTitle">
 <div class="top"><button id="workClose">Close　 Esc</button><small>Meridian　 /　 Engineering</small><h2 id="workTitle">Upgrade workbench</h2></div>
@@ -402,7 +478,7 @@ const sky=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{
 ...Object.fromEntries(['pole','feature','deep','highland','rimTint','ringA','ringB','beltPlane','offset'].map(k=>[k,{value:V()}])),
 ...Object.fromEntries(['tect','basin','climate','halo'].map(k=>[k,{value:new T.Vector4()}])),
 ...Object.fromEntries(['plates','satellites','mineral'].map(k=>[k,{value:Array.from({length:k==='plates'?22:8},()=>new T.Vector4())}])),
-aberration:{value:0},vista:{value:0},realm:{value:0},storm:{value:0},belt:{value:0},thumbnail:{value:0},cities:{value:-1},incl:{value:0},belts:{value:0},sats:{value:0},binary:{value:0},dusk:{value:0},warp:{value:0},variant:{value:0},radius:{value:6371000},ocean:{value:C('#2384ba')},soilTint:{value:C('#79a94e')},skyTint:{value:C('#86ceff')},alt:{value:0},tm:{value:0},travel:{value:new T.Vector2()}},vertexShader:`
+ruin:{value:0},ember:{value:C(0)},aberration:{value:0},vista:{value:0},realm:{value:0},storm:{value:0},belt:{value:0},thumbnail:{value:0},cities:{value:-1},incl:{value:0},belts:{value:0},sats:{value:0},binary:{value:0},dusk:{value:0},warp:{value:0},variant:{value:0},radius:{value:6371000},ocean:{value:C('#2384ba')},soilTint:{value:C('#79a94e')},skyTint:{value:C('#86ceff')},alt:{value:0},tm:{value:0},travel:{value:new T.Vector2()}},vertexShader:`
 varying vec3 ray;
 void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
 varying vec3 ray;uniform float aberration,alt,tm,warp,variant,radius,cities,incl,belts,sats,binary,dusk;uniform vec3 ocean,soilTint,skyTint;uniform vec2 travel;
@@ -522,6 +598,127 @@ float town=pow(noise(p*49.),7.)*smoothstep(.41,.67,noise(p*4.))*(1.-smoothstep(-
 surface+=vec3(1.,.56,.19)*town*cities*1.24*smoothstep(20000.,120000.,alt);}
 surface+=vec3(1.,.16,.018)*lava*(1.-vapor);
 return mix(surface,skyTint,(.035+.56*pow(1.-sqrt(k),3.))*(.45+.55*lighting));
+}
+
+uniform float ruin;
+uniform vec3 ember;
+// Relief in planet space. The cockpit, observatory and survey plate share this projection.
+vec3 remnant(vec3 bg,vec3 d,float R,float k){
+ if(d.y>=0.||k< -4.)return bg;
+ float ang=mod(variant*2.39,6.283),cs=cos(ang),sn=sin(ang);
+ vec2 p=mat2(cs,sn,-sn,cs)*d.xz*R;
+ float r=length(p);
+ vec3 shift=offset*.37;
+ vec3 hot=mix(ember,vec3(1.),.53);
+ // Fragments on independent orbits, with an irregular, incandescent shard of the core.
+ if(ruin==9.){
+  float cloud=fb(vec3(p*8.,variant));
+  float a=atan(p.y,p.x);
+  float core=length(p*vec2(1.28,1.))-cloud*.19+.036*sin(5.*a);
+  float line=p.y+.21*p.x+.13*sin(3.*p.x);
+  float train=exp(-abs(line)*7.)*exp(-abs(p.x)*1.73);
+  vec3 debris=bg+vec3(.39,.21,.13)*train*pow(cloud,3.)+ember*.12*exp(-abs(core-.14)*12.);
+  if(core<.14){
+   float vein=abs(fb(vec3(p*21.,variant))-.57);
+   debris=vec3(.084,.066,.059)*cloud*max(.2,1.-4.*p.x)+ember*(1.9*exp(-vein*61.)+.14);
+  }
+  for(int i=0;i<4;i++){
+   float z=float(i);
+   vec2 q=vec2(p.x,line)*mat2(1.,-.12,.06,1.)*(6.+z*8.)+vec2(tm*(.018+z*.007),z*42.);
+   vec2 id=floor(q);
+   float n=hash(vec3(id,variant+z));
+   vec2 u=fract(q)-.5;
+   u+=.32*(vec2(n,hash(vec3(id,13.)))-.5);
+   float dist=length(u*vec2(.91,1.22))+.057*sin(atan(u.y,u.x)*4.);
+   if(n>.63&&dist<(.048+.33*pow(n,6.))*exp(-abs(line)*2.1)){
+    debris=mix(vec3(.006,.004,.005),vec3(.47,.32,.22),smoothstep(.0,.28,-u.x+u.y));
+    if(n>.93)debris+=ember*(.17+.54*cloud);
+   }
+  }
+  return mix(bg,debris,smoothstep(0.,.32,-d.y)*smoothstep(-4.,-2.8,k));
+ }
+ float haze=exp(-abs(k)*16.);
+ float beyond=1.-smoothstep(-.08,0.,k);
+ float dust=fb(vec3(p*5.,.04*tm)+shift);
+ float skyGlow=.48*haze+.09*exp(-abs(k)*3.)*dust;
+ if(ruin==3.)skyGlow+=exp(-abs(r-1.11-.24*dust)*12.)*pow(dust,2.)*1.35;
+ vec3 c=bg+ember*skyGlow;
+ if(k>0.){
+  vec3 n=vec3(p.x,sqrt(k),p.y);
+  vec3 sun=normalize(vec3(-.74,.22,.53));
+  vec3 u=n*(2.7+fract(variant*.179)*2.8)+shift;
+  float block=fb(u),chip=fb(u*6.4),grit=noise(u*117.);
+  float scarp=fb(u+1.6*block+.45*chip);
+  float fault=abs(scarp-.51);
+  float light=.055+.96*max(0.,dot(n,sun)+.42*(chip-.51));
+  float rim=pow(1.-n.y,2.);
+  vec3 ash=mix(vec3(.033,.039,.056),vec3(.46,.395,.36),smoothstep(.21,.79,block+.34*chip-.15));
+  ash*=.22+.98*chip+.48*grit;
+  c=ash*light;
+  float fire=0.;
+  if(ruin==1.){
+   vec3 axis=normalize(vec3(.47,.85,.29));
+   float basin=length(n-axis)+.18*(chip-.5)+.07*(grit-.5);
+   float rays=fb(vec3(normalize(n-axis)*13.+shift));
+   fire=2.2*exp(-abs(basin-.42)*23.)+.65*exp(-abs(basin-.59)*49.);
+   fire+=smoothstep(.64,.83,rays)*exp(-basin*1.55)*3.;
+   fire+=1.36*(1.-smoothstep(.27,.42,basin))*(.21+scarp);
+   fire+=exp(-fault*83.)*.56;
+  }else if(ruin==2.||ruin==5.){
+   float band=abs(n.x-.16*sin(4.*n.z+block)-.32*(chip-.5));
+   float v=ruin==2.?band:abs(band-.53);
+   fire=exp(-v*8.)*(.23+1.33*chip)+exp(-v*57.)*1.18;
+   fire+=.34*exp(-fault*57.);
+   c*=vec3(.45,.68,.94);
+  }else if(ruin==3.){
+   float wave=abs(fract((length(n-vec3(-.75,.41,.42))+scarp*.21)*5.)-.5);
+   fire=(.23+chip)*pow(max(0.,dot(n,sun)),2.)+.81*exp(-wave*14.)+.47*exp(-fault*60.);
+   c+=ember*.25*rim;
+  }else if(ruin==4.){
+   for(int i=0;i<15;i++){
+    float j=float(i);
+    vec3 impact=normalize(vec3(hash(vec3(j,variant,7.))-.5,.32,hash(vec3(variant,j,5.))-.5));
+    float size=.045+.25*pow(hash(vec3(j,9.,variant)),2.);
+    float dist=length(n-impact)/size+.27*(chip-.5);
+    fire+=exp(-abs(dist-1.)*9.)+.36*exp(-abs(dist-1.34)*16.)+.63*(1.-smoothstep(.1,.77,dist));
+   }
+  }else if(ruin==6.){
+   float cut=abs(p.y-.17*sin(5.*p.x)-.27*(scarp-.5)-.08*(chip-.5));
+   fire=1.6*exp(-abs(cut-.116)*16.)+.46*exp(-fault*60.);
+   if(cut<.082){c=bg;fire=0.;}
+  }else if(ruin==7.){
+   c=mix(vec3(.058,.107,.18),hot*1.42,smoothstep(.22,.7,scarp))*light*(.28+chip+.36*grit);
+   fire=.64*exp(-fault*99.)+.29*exp(-abs(block-.43)*123.);
+  }else{
+   fire=2.7*exp(-fault*28.)+1.16*smoothstep(.49,.72,block+.17*chip)+.33*exp(-abs(chip-.57)*65.);
+  }
+  c+=ember*(fire+.68*rim)+hot*pow(max(0.,fire-.82),2.)*.54;
+ }
+ if(ruin==2.){
+  float beam=abs(p.x+.014*sin(p.y*8.)+.042*(dust-.5));
+  float plume=1.-smoothstep(1.13,2.21,r);
+  c+=beyond*plume*(ember*(.57*exp(-beam*12.)+1.58*exp(-beam*54.))*(.27+dust)+hot*exp(-beam*174.));
+ }
+ if(ruin==1.||ruin==4.||ruin==5.||ruin==6.){
+  vec2 q=vec2(p.x,p.y*(ruin==5.?2.1:3.4));
+  float track=length(q);
+  {
+   float streak=abs(track-1.39);
+   float belt=exp(-streak*6.);
+   float bands=noise(vec3(track*87.,variant,1.));
+   float grain=noise(vec3(p*165.,variant));
+   c+=beyond*ember*belt*(.07+.21*bands+.28*grain*bands);
+   if(ruin!=5.){
+    vec2 cell=vec2(track*27.,(atan(q.y,q.x)+tm*.012)*84.);
+    float shard=hash(vec3(floor(cell),variant));
+    c+=beyond*hot*step(.91,shard)*belt*(1.-smoothstep(.09,.47,length(fract(cell)-.5)))*1.47;
+   }
+  }
+ }
+ // Fade off-disc effects before the projection ends, even in low orbit.
+ float limbCos=sqrt(max(0.,1.-1./(R*R)));
+ float visibility=smoothstep(0.,clamp(.90*limbCos,.0001,.38),-d.y)*smoothstep(-4.,-3.1,k);
+ return mix(bg,c,visibility);
 }
 
 void main(){
@@ -648,7 +845,8 @@ if(aberration>0. && air>.01 && thumbnail<.5){
  c+=hue*air*(.21*exp(-7.*diff)+.63*exp(-144.*diff)+.32*exp(-270.*abs(diff-.04)))*(.4+.6*noise(d*15.+tm*.1));
 }
 float R=1.+h,k=1.-R*R*(1.-d.y*d.y);
-if(alt>20.){
+if(ruin>0.)c=remnant(c,d,R,k);
+else if(alt>20.){
 float haze=exp(-abs(k)*95.)*(1.-smoothstep(-.012,.012,d.y));
 if(k>0. && d.y<0.){
 vec3 n=vec3(0,R,0)+d*(-d.y*R-sqrt(k));
@@ -1028,6 +1226,7 @@ const profiles=[
 ['Glacial basin','water ice','silica','feldspar','nitrogen and traces of methane','An ancient ice sheet ground the uplands flat. Meltwater still collects behind low walls of glacial debris.','Melt pools','Moraine fields','Frost caps'],
 ['Tidal lowlands','silicate rock','limestone','iron oxides','nitrogen and oxygen','A long retreat of the ocean stranded reefs on high ground. Streams now follow the channels between them.','Tidal creeks','Reef meadows','Fossil bluffs']]
 const origin=475
+let adminQueue=null,adminWorlds=new Map()
 const provinces=[
 ['Dune ocean','quartz','hematite','gypsum','nitrogen and argon','An evaporating ocean left fine sand. Alternating winds drive long ridges over older, darker dunes.','Oasis pools','Singing dunes','Wind cuts'],
 ['Karst archipelago','calcite','dolomite','aragonite','nitrogen and oxygen','A change in sea level flooded a plain of sinkholes. Only the limestone towers remain above the tide.','Blue holes','Tide gardens','Karst towers'],
@@ -1596,18 +1795,112 @@ return Object.assign(w,{maturity,trait,stage,niche,thermal,rings,climate,era,fol
 // Passage records have negative IDs. The planetary save format and route table stay intact.
 const crossingKey='stillwater.crossings.1'
 let crossings=[],rift=null,queuedWarp='off',transitEvent='off'
-const warpAdmin=$('#warpAdmin'),warpChoices=['off','freighter','courier','hole'],warpPrefs='stillwater.nextWarp.1'
+const warpAdmin=$('#warpAdmin'),warpChoices=['off','freighter','courier','hole','dead'],warpPrefs='stillwater.nextWarp.1'
 function selectWarp(choice){
  queuedWarp=choice
  try{localStorage.setItem(warpPrefs,choice)}catch{}
  if(warpAdmin.open)warpAdmin.close()
- notify(['Normal warp odds restored','Next warp · Freighter mayday','Next warp · Item request','Next warp · Black hole'][warpChoices.indexOf(choice)],4)
+ notify(['Normal warp odds restored','Next warp · Freighter mayday','Next warp · Item request','Next warp · Black hole','Next warp · Dead planet'][warpChoices.indexOf(choice)],4)
 }
-warpAdmin.querySelectorAll('button').forEach(button=>button.onclick=()=>selectWarp(button.dataset.event))
+const ADMIN_STAGES=[['No life detected','Sterile rock and water. Only chemistry.'],['Microbial mats','Single-celled films in the shallows.'],['Complex flora','Plants and fungi cover the land.'],['Animal communities','Mobile animals in working food webs.'],['Settled civilization','Cities, roads and a shared written record.']]
+const CIVS=[[-1,'Uninhabited','No settlements.'],[0,'Kin lodges','Small family camps.'],[1,'Trade republics','Merchant federations along the coasts.'],[2,'Continental hubs','Large interlinked cities.'],[3,'Sky cities','Towers and floating cities.']]
+const CALAMITY_EVENTS=['Planetary collision','Quasar jet','Stellar explosion','Meteor bombardment','Gamma-ray burst','Tidal disintegration','Runaway glaciation','Mantle overturn','Magnetar flare','Moonfall','Radiation cascade','Tidal furnace','Stellar engulfment','Comet train','Rotational breakup','Atmospheric collapse']
+const ADMIN_FIELDS=[['g','Gravity (g)',.2,2.5,.01,1],['thermal','Temperature °C',-120,120,1,14],['age','Age (bn yr)',.1,9,.1,4.5],['rings','Rings',0,2.3,.1,0],['moons','Moons',0,8,1,1],['day','Day length (h)',7,85,1,24]]
+const ADMIN_PRESETS={'Earth-like':{form:0,life:2,g:1,thermal:14,age:4.5,rings:0,moons:1,civ:-1,day:24},'Ice world':{form:3,life:0,g:.8,thermal:-70,age:3.2,rings:1.2,moons:3,civ:-1,day:40},'Jungle':{form:4,life:3,g:1.1,thermal:28,age:3,rings:0,moons:2,civ:-1,day:20},'Civilized':{form:2,life:4,g:1,thermal:18,age:5,rings:.6,moons:2,civ:2,day:24},'Gas giant':{form:6,life:0,g:2.4,thermal:-150,age:2,rings:2,moons:7,civ:-1,day:12}}
+let adminDraft={},draftArrival='off'
+const admEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
+function applyAdmin(w,s){
+ if(!s)return w
+ if(s.name)w.name=s.name
+ if(s.form!=null){w.form=s.form;w.p=s.form<5?profiles[s.form]:provinces[s.form-5]}
+ if(s.life!=null){w.life=s.life;w.stage=ADMIN_STAGES[s.life][0];if(s.life>=3)w.air='nitrogen, oxygen and water vapor'}
+ if(s.g!=null){w.radius=Math.round(w.radius+(s.g-w.g)*3100);w.g=s.g}
+ if(s.thermal!=null)w.thermal=s.thermal
+ if(s.age!=null)w.age=s.age.toFixed(2)
+ if(s.rings!=null)w.rings=s.rings
+ if(s.moons!=null)w.adminMoons=s.moons
+ if(s.civ!=null)w.civ=s.civ
+ if(s.day!=null)w.day=s.day
+ if(s.realm!=null)w.realm=s.realm
+ if(s.monolith!=null)w.adminStele=s.monolith
+ if(s.calamity!=null)w.adminCalamity=s.calamity
+ return w
+}
+function specFromDraft(){
+ const s={}
+ for(const k of ['form','life','civ','realm','monolith','dead','calamity','g','thermal','age','rings','moons','day'])if(adminDraft[k]!==undefined)s[k]=adminDraft[k]
+ if(adminDraft.name)s.name=adminDraft.name
+ return Object.keys(s).length?s:null
+}
+function adminPreview(){
+ const pid=adminDraft.id??1000
+ const base=baseWorld(pid)
+ if(adminDraft.calamity!=null)base.adminCalamity=adminDraft.calamity
+ const w=applyAdmin(adminDraft.dead?deadPlanet(base):base,adminDraft)
+ const p=w.palette||['#333','#555','#777','#999','#bbb']
+ const rows=[['Life',ADMIN_STAGES[w.life][0]],['Civilization',(CIVS[w.civ+1]||CIVS[0])[1]],['Monolith',hasStele(w)?'Present':'Absent'],['Surface',w.dead?'Dead · '+w.dead.event:'Living'],['Realm',realmNames[w.realm]||'Standard'],['Gravity',w.g+' g'],['Radius',Math.round(w.radius).toLocaleString()+' km'],['Temperature',w.thermal+' °C'],['Rings',w.rings>0?'Yes':'None'],['Moons',orbitalTraits(w).moons.length],['Day',w.day+' h'],['Age',w.age+' bn yr']]
+ $('#admPreview').innerHTML='<div class="admOrb" style="background:radial-gradient(circle at 34% 34%,'+p[3]+','+p[1]+' 46%,'+p[0]+' 72%,#02050b)"></div><small>'+(adminDraft.id!=null?'ID '+adminDraft.id:'Sample ID 1000 · random when queued')+'</small><h3>'+admEsc(w.name)+'</h3><small>'+admEsc(w.p[0])+'</small><p>'+admEsc(w.p[5])+'</p>'+'<div class="admStats">'+rows.map(([a,b])=>'<div><small>'+a+'</small><b>'+admEsc(b)+'</b></div>').join('')+'</div>'
+}
+function buildAdminChips(){
+ const groups=[
+  ['form','Geology',[...profiles.map((p,i)=>[i,p[0],p[5]]),...provinces.map((p,i)=>[i+5,p[0],p[5]])]],
+  ['life','Life stage',ADMIN_STAGES.map((st,i)=>[i,st[0],st[1]])],
+  ['civ','Civilization',CIVS],
+  ['realm','Realm',realmNames.map((n,i)=>[i,n||'Standard','Ordinary world, no special realm.'])],
+  ['monolith','Monolith',[[true,'Present','A carved monolith to scan and read.'],[false,'Absent','No carvings on this world.']]],
+  ['dead','Surface',[[true,'Dead','A cataclysm ended the biosphere. Choose the cause below.']]]]
+ $('#admGroups').innerHTML=groups.map(([k,title,opts])=>{
+  const natural=k==='dead'?'Living':'Natural'
+  return '<h4>'+title+'</h4><div class="chips">'+[[null,natural,'Generated from the seed.'],...opts].map(([v,l,t])=>'<button data-k="'+k+'" data-v="'+admEsc(JSON.stringify(v))+'" title="'+admEsc(t)+'">'+admEsc(l)+'</button>').join('')+'</div>'
+ }).join('')
+ $('#admCalamity').innerHTML='<option value="">Random cause</option>'+CALAMITY_EVENTS.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')
+}
+function renderAdmin(){
+ if(!$('#admGroups').childElementCount)buildAdminChips()
+ const box=$('#admSliders')
+ if(!box.childElementCount)box.innerHTML=ADMIN_FIELDS.map(([k,l,min,max,step])=>'<div class="admRow"><label><input type="checkbox" data-on="'+k+'"><span>'+l+'</span></label><input type="range" data-key="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'"><output data-out="'+k+'"></output></div>').join('')
+ for(const f of ADMIN_FIELDS){
+  const k=f[0],on=adminDraft[k]!==undefined,r=box.querySelector('[data-key="'+k+'"]')
+  box.querySelector('[data-on="'+k+'"]').checked=on
+  r.disabled=!on;r.value=on?adminDraft[k]:f[5]
+  box.querySelector('[data-out="'+k+'"]').textContent=on?adminDraft[k]:'natural'
+ }
+ for(const b of warpAdmin.querySelectorAll('#admGroups [data-k]')){const k=b.dataset.k,v=JSON.parse(b.dataset.v);b.setAttribute('aria-pressed',String(v===null?adminDraft[k]===undefined:adminDraft[k]===v))}
+ $('#admCalamity').value=adminDraft.calamity??''
+ $('#admCalWrap').hidden=!adminDraft.dead
+ for(const [sel,value] of [['#admName',adminDraft.name??''],['#admId',adminDraft.id??''],['#admTier',adminDraft.tier??'']]){const el=$(sel);if(document.activeElement!==el)el.value=value}
+ for(const b of warpAdmin.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===draftArrival))
+ adminPreview()
+ $('#adminStatus').textContent=adminQueue?'Live · '+queuedWarp+(adminQueue.id!=null?' · ID '+adminQueue.id:'')+(adminQueue.spec?' · '+Object.keys(adminQueue.spec).length+' forged traits':''):'Live · '+queuedWarp+' · normal destinations'
+}
+for(const b of warpAdmin.querySelectorAll('[data-event]'))b.onclick=()=>{draftArrival=b.dataset.event;renderAdmin()}
+$('#admPresets').innerHTML=Object.keys(ADMIN_PRESETS).map(n=>'<button data-preset="'+n+'">'+n+'</button>').join('')
+$('#admPresets').onclick=e=>{const p=ADMIN_PRESETS[e.target.dataset.preset];if(p){adminDraft={...adminDraft,...p};renderAdmin()}}
+$('#admGroups').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=JSON.parse(b.dataset.v);if(v===null||adminDraft[k]===v)delete adminDraft[k];else adminDraft[k]=v;renderAdmin()}
+$('#admCalamity').onchange=e=>{adminDraft.calamity=e.target.value===''?undefined:+e.target.value;renderAdmin()}
+$('#admSliders').oninput=e=>{const k=e.target.dataset.key;if(k){adminDraft[k]=+e.target.value;renderAdmin()}}
+$('#admSliders').onchange=e=>{const k=e.target.dataset.on;if(k){if(e.target.checked)adminDraft[k]=ADMIN_FIELDS.find(f=>f[0]===k)[5];else delete adminDraft[k];renderAdmin()}}
+$('#admName').oninput=e=>{adminDraft.name=e.target.value.trim()||undefined;renderAdmin()}
+$('#admId').oninput=e=>{const v=parseInt(e.target.value,10);adminDraft.id=Number.isSafeInteger(v)&&v>=1?v:undefined;renderAdmin()}
+$('#admTier').onchange=e=>{adminDraft.tier=e.target.value===''?undefined:+e.target.value;renderAdmin()}
+$('#admRandom').onclick=()=>{
+ for(const f of ADMIN_FIELDS){const n=Math.round((f[3]-f[2])/f[4]);adminDraft[f[0]]=+(f[2]+f[4]*Math.floor(Math.random()*(n+1))).toFixed(4)}
+ adminDraft.form=Math.floor(Math.random()*12);adminDraft.life=Math.floor(Math.random()*5);adminDraft.civ=Math.floor(Math.random()*5)-1
+ renderAdmin()
+}
+$('#admClear').onclick=()=>{adminDraft={};renderAdmin()}
+$('#admQueue').onclick=()=>{
+ const spec=specFromDraft(),id=adminDraft.id??null,tier=adminDraft.tier??null
+ adminQueue=(spec||id!=null||tier!=null)?{id,spec,tier}:null
+ selectWarp(draftArrival)
+}
 warpAdmin.onclose=()=>{clearInput();last=performance.now()}
 window.addEventListener('keydown',e=>{
+ if(hunger)return
  const toggle=(e.code==='Backquote'||e.key===String.fromCharCode(96))&&!e.ctrlKey&&!e.metaKey&&!e.altKey
- if(!warpAdmin.open&&(!toggle||e.target.closest?.('input,textarea,[contenteditable=true]')))return
+ const typing=e.target.closest?.('input,select,textarea,[contenteditable=true]')
+ if(!warpAdmin.open&&(!toggle||typing))return
+ if(warpAdmin.open&&typing&&!toggle&&e.code!=='Escape')return
  e.stopImmediatePropagation()
  if(toggle||e.code==='Escape'){
   e.preventDefault()
@@ -1615,12 +1908,12 @@ window.addEventListener('keydown',e=>{
   if(warpAdmin.open){warpAdmin.close();return}
   clearInput()
   if(document.pointerLockElement)document.exitPointerLock()
-  for(const button of warpAdmin.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.event===queuedWarp))
+  draftArrival=queuedWarp;renderAdmin()
   warpAdmin.showModal()
-  warpAdmin.querySelector('[aria-pressed=true]').focus()
- }else if(/^(Digit|Numpad)[0-3]$/.test(e.code)){
+  warpAdmin.querySelector('[data-event][aria-pressed=true]').focus()
+ }else if(/^(Digit|Numpad)[0-4]$/.test(e.code)){
   e.preventDefault()
-  if(!e.repeat)selectWarp(warpChoices[+e.code.slice(-1)])
+  if(!e.repeat){adminQueue=null;selectWarp(warpChoices[+e.code.slice(-1)])}
  }
 },true)
 try{crossings=JSON.parse(localStorage.getItem(crossingKey)||'[]').filter(a=>a.id<0&&Number.isSafeInteger(a.exit)&&Number.isFinite(a.seed))}catch{}
@@ -1633,7 +1926,7 @@ function newPassage(exit){
   const n=names[(Math.floor(u(1)*names.length)+k)%names.length]+(k>=names.length?' '+(1+Math.floor(k/names.length)):'')
   if(!crossings.some(h=>h.name===n))name=n
  }
- const tier=Math.floor(u(2)*3)
+ const tier=adminQueue&&adminQueue.tier!=null?adminQueue.tier:Math.floor(u(2)*3)
  return {id:-1-crossings.length,name,exit,seed,tier,mass:Math.round(10**([1,2.4,6][tier]+u(3)*[.94,2.42,3.37][tier])),age:+(.12+u(4)*12.8).toFixed(2),distance:Math.round(10**(2+u(5)*6.7)),kind:crossings.length?((crossings.at(-1).kind+1+Math.floor(3*u(6)))%4):Math.floor(u(6)*4),x:0,y:0,velocity:1}
 }
 const anomalies=[
@@ -1680,9 +1973,114 @@ function bridgeTerrain(w,add,x,y,z,n){
    add(leaf,j%4?rock:c,x+cos(a)*d*2,y+(kind===1?10:1)+sin(a*(kind===1?2:4))*d*.37,z+sin(a)*d*2,d*.48,kind===1?.56:d,d*.48)}
  }}
 
+// Only new, uncharted destinations can enter this set. A prior save never loses a surface.
+const lostWorlds=new Set()
+try{for(const entry of JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]'))if(entry.dead&&entry.id!==origin)lostWorlds.add(entry.id)}catch{}
+const calamities=[
+ [1,'Planetary collision','ff682c','A smaller planet struck at a shallow angle. Its core sank through the crust and displaced the mantle into orbit.','A tilted apron of metal droplets surrounds a basin wider than a continent.','Molten ejecta','Iron vapour'],
+ [2,'Quasar jet','49deff','A relativistic jet swept across the system. Repeated particle showers stripped away the upper air and boiled the seas.','A narrow wake of doubly ionized oxygen extends beyond the limb.','Particle beam','Ionized oxygen'],
+ [3,'Stellar explosion','ff455e','The primary collapsed. A shell of supernova ejecta arrived behind the first flash and scoured the crust down to bedrock.','Cobalt-rich fallout is concentrated on the hemisphere that faced the star.','Expanding plasma','Stellar ejecta'],
+ [4,'Meteor bombardment','ffad52','A disrupted asteroid family crossed the orbit in successive waves. The last impact vaporized the remaining polar seas.','Overlapping melt basins share a single incoming trajectory.','Hypervelocity debris','Silicate dust'],
+ [5,'Gamma-ray burst','b594ff','A burst from a collapsing star ionized the atmosphere. The exposed surface is still swept by hard radiation from the remnant.','Bands of excited nitrogen trace the remains of the magnetic field.','Hard radiation','Nitrogen plasma'],
+ [6,'Tidal disintegration','ff7952','A close pass by a compact object stretched the planet past its breaking point. Its outer shell is slipping into separate orbits.','The two largest fragments still share a luminous seam of exposed mantle.','Crustal shear','Rock vapour'],
+ [7,'Runaway glaciation','87d7ff','A rogue star scattered the planet out of its habitable orbit. Its atmosphere froze onto the surface after the oceans solidified.','Fractures cut across the old coastlines beneath layers of frozen nitrogen.','Cryogenic vacuum','Frozen air'],
+ [8,'Mantle overturn','ff511b','Dense surface plates sank nearly simultaneously. Rising mantle flooded the entire globe before a new crust could form.','A thin basalt skin drifts over a continuous magma ocean.','Magma ocean','Sulphur dioxide'],
+ [2,'Magnetar flare','a18cff','A magnetic rupture on a neighbouring neutron star drove a pulse of plasma through the planetary field. The oceans escaped as charged gas.','A persistent polar outflow carries ions away along a twisted magnetic axis.','Magnetic storms','Escaping hydrogen'],
+ [1,'Moonfall','ffbc55','Orbital decay tore the inner moon apart. Its largest remnant punched through the ocean floor and excavated the upper mantle.','Lunar minerals form concentric arcs around a single incandescent basin.','Falling moon debris','Steam and dust'],
+ [5,'Radiation cascade','71ffbc','The magnetic field collapsed during a prolonged stellar storm. Trapped particles now circulate in a dense belt just above the crust.','Green oxygen emission outlines a belt of energetic electrons.','Radiation belt','Atomic oxygen'],
+ [8,'Tidal furnace','ff9226','A giant neighbour drew the orbit into a narrow ellipse. Tidal flexing pumps more heat into the crust than it can radiate away.','Parallel lava channels open along a repeating network of stress fractures.','Tidal volcanism','Sulphur vapour'],
+ [3,'Stellar engulfment','ffc16b','The expanding star briefly swallowed the planet. Drag stripped its oceans and left a naked core inside a wake of stellar gas.','A shell of hydrogen surrounds rock enriched in heavy metals.','Stellar wind','Hydrogen envelope'],
+ [4,'Comet train','69e1ef','A comet broke up on approach. Its fragments boiled the ocean and scattered ice and pulverized crust into crossing orbits.','A chain of impact scars sits beneath a veil of sunlit ice grains.','Orbital shrapnel','Superheated steam'],
+ [6,'Rotational breakup','e087ff','A glancing encounter accelerated the planet beyond its rotational limit. Gravity can no longer bind the equatorial crust.','Two ragged lobes turn inside an expanding belt of detached rock.','Unstable gravity','Mineral dust'],
+ [7,'Atmospheric collapse','b4bbec','A long orbital winter locked carbon dioxide into glaciers. As pressure fell, the last open water boiled away and froze on the night side.','Dry ice sheets cover even the former equatorial lowlands.','Brittle ice shell','Near vacuum']
+]
+function deadPlanet(w){
+ const roll=k=>hash2(w.id,k,41837),index=w.adminCalamity!=null?w.adminCalamity:Math.floor(roll(0)*calamities.length)
+ const [kind,event,hue,cause,trace,hazard,air]=calamities[index]
+ const years=kind===7?Math.round(15+roll(3)*360)*1000:Math.round(3+roll(3)**3*2100)
+ const temp=[0,1780,470,1290,820,245,960,-224,1550][kind]+Math.round((roll(4)-.5)*(kind===7?36:212))
+ const earlier=[
+ ['Reef oceans','Mineral casts preserve the branching outlines of shallow reefs.'],
+ ['Tidal forests','Regular bands of buried carbon mark forests along vanished estuaries.'],
+ ['Microbial seas','Layered carbonates suggest mats of photosynthetic microbes.'],
+ ['Inhabited valleys','Rectangular foundations and parallel causeways survive as radar echoes.'],
+ ['Grassland continents','Silica fragments retain the shapes of long, narrow leaves.'],
+ ['Pelagic colonies','Deep sediment contains chains of identical hollow shells.'],
+ ['Orbital society','Silent relay beacons repeat a common time signal with no reply.'],
+ ['Glacial wetlands','Trapped gas records a seasonal pulse of biological methane.']
+ ][Math.floor(roll(2)*8)]
+ const dead={kind,event,accent:'#'+hue,cause,trace,hazard,air,years,earlier,index}
+ return {...w,dead,thermal:temp,life:0,civ:-1,stage:'Dead',climate:air,realm:0,biome:null,partner:null,
+  rings:0,palette:['#101826','#'+hue,'#13161f','#'+hue,'#262238']}
+}
+const deathStages=[
+ {at:.14,title:'Crust',busy:'Mapping surface damage',read:w=>w.dead.hazard},
+ {at:.34,title:'Atmosphere',busy:'Resolving emission lines',read:w=>w.dead.air},
+ {at:.54,title:'Biosphere',busy:'Searching for metabolism',read:()=>'Dead · No survivors'},
+ {at:.74,title:'Past life',busy:'Analysing residual signatures',read:w=>w.dead.earlier[0]},
+ {at:.9,title:'Cataclysm',busy:'Reconstructing event',read:w=>w.dead.event}]
+function deadReport(w,index){
+ const d=w.dead,known=w.consumed||indexByPlanet.get(w.id)?.scanned
+ const stats=(key,v)=>'<div><small>'+key+'</small><b>'+v+'</b></div>'
+ const action='<button id="plot">'+(selected===w.id?'Clear course':'Plot return course')+'</button>'
+ const infoHTML=`<article class="deathReport" style="--flare:${d.accent}">
+ <div class="deathSky"><canvas id="portrait"></canvas><div><small>Record ${String(index+1).padStart(3,'0')}　 /　${w.consumed?'Ship recording':known?'Meridian survey':'Visual contact'}</small>
+ <h1>${planetLabel(w)}</h1><strong>Dead　 /　Landing prohibited</strong>
+ <p>${known?d.event:'Orbital scan required'}</p></div></div>
+ ${known?`<div class="stats">${stats('Event age',w.consumed?'Witnessed':d.years.toLocaleString('en-US')+' yr')+stats('Surface',w.thermal+' °C')+stats(w.consumed?'Former radius':'Radius',w.radius.toLocaleString('en-US')+' km')+stats('Planet age',w.age+' Gyr')}</div>
+ <div class="postmortem"><div><small>Cataclysm</small><h2>${d.event}</h2><p>${d.cause}</p></div>
+ <div><small>Former biosphere</small><h2>${d.earlier[0]}</h2><p>${d.earlier[1]}</p></div></div>
+ <div class="lastSignal"><small>Orbital evidence</small><p>${d.trace}</p><b>${d.air}　 ·　${d.hazard}　 ·　No surviving life</b></div>`:
+ '<h3>Meridian Observatory</h3><p>Press E on approach to rendezvous with the station. Walk to the cyan circle at the planet window and press E to reconstruct the catastrophe.</p>'}
+ ${action} ${w.consumed?'<button id="undoEater">Restore planet</button>':''}</article>`
+ return {infoHTML,atlas:()=>'<svg viewBox="0 0 800 630" width="100%"><image data-world x="85" width="630" height="630"/></svg>'}
+}
+
+const consumed=new Set()
+function remains(w){
+ const former=w.dead?'Already dead':w.id===origin?'Nacre forests':w.stage
+ return {...w,consumed:true,life:0,realm:0,biome:null,civ:-1,adminStele:false,rings:0,bridge:null,thermal:1840,
+  stage:'Dead',climate:'Vacuum',dead:{kind:9,event:'World-Eater',years:0,accent:'#ff7139',air:'Mineral vapour',hazard:'Unbound debris',
+  cause:'The crust collapsed between two immense appendages. A single bite took the mantle and most of the core.',
+  earlier:[former,'The original survey remains in the ship archive. No coherent surface remains at the recorded coordinates.'],
+  trace:'A hot remnant trails silicate fragments. Their paths converge on the point where the body disappeared.'}}
+}
+function commitBite(){
+ if(hunger.bitten)return
+ hunger.bitten=true
+ const id=world.id
+ consumed.add(id)
+ const a=indexByPlanet.get(id)
+ a.consumed=true;saveBook()
+ world=remains(world);skySetup(world,sky.uniforms)
+ // Keep discovery data and bookmarks, but suspend surface access.
+ state='approach';station=null;guide=null;selected=null;auto=inbound=false
+ flight=85;yaw=pitch=roll=dock=align=cruise=thrust=settling=0
+ heading.set(0,0,-1);relative.copy(heading).multiplyScalar(world.radius*3.62)
+ approachQ.setFromUnitVectors(V(0,-1,0),heading)
+ transitVelocity.setScalar(0);orbitalVelocity.setScalar(0)
+ savePosition()
+}
+function restoreBody(id){
+ consumed.delete(id)
+ const a=indexByPlanet.get(id);delete a.consumed;saveBook()
+ if(target?.id===id)target=describe(id)
+ if(world.id===id){
+  nacre.dispose();world=describe(id);populate(world);nacre=planet(id)
+  ground=nacre.height;bank=nacre.water;skySetup(world,sky.uniforms)
+  updateDisplays(world);savePosition()
+ }
+ showDex(id)
+}
 function describe(id){
- const w=baseWorld(id),h=bridgeByWorld.get(id)
- return h?afterPassage(w,h):w
+ const body=intactBody(id)
+ return consumed.has(id)?remains(body):body
+}
+function intactBody(id){
+ const w=baseWorld(id),h=bridgeByWorld.get(id),o=adminWorlds.get(id)
+ if(o&&o.calamity!=null)w.adminCalamity=o.calamity
+ const dead=!h&&(lostWorlds.has(id)||!!(o&&o.dead))
+ return applyAdmin(h?afterPassage(w,h):dead?deadPlanet(w):w,o)
 }
 function baseWorld(id){
 const spec=fifthIds.has(id)||frontierIds.has(id)?blueprint(id):null
@@ -1732,7 +2130,7 @@ if(w.realm===4)ringStyle=4
 if(w.biome){hue=w.palette[3];hill.copy(C(w.palette[2]))}
 let ringName=['Dense ice bands','Thread rings','Divided arcs','Dust veil','Rocky debris'][ringStyle]
 let slope=(r()-.5)*1.69,plane=V(slope,.11+.65*r(),1).normalize()
-let mcount=home?1:choose([0,0,1,1,1,2,2,3,3,4,5,6,7,8])
+let mcount=home?1:choose([0,0,1,1,1,2,2,3,3,4,5,6,7,8]);if(!home&&w.adminMoons!=null)mcount=w.adminMoons
 let moons=[],phase=angle()
 for(let i=0;i<mcount;i++){
 let type=Math.floor(5*r()),radius=(i===0?.12+.17*r():.052+.11*r()),distance=2.92+i*.63+.26*r()
@@ -1747,8 +2145,9 @@ function skySetup(w,u){
 let o=orbitalTraits(w),home=w.id===origin
 for(let k of ['plates','pole','feature','deep','highland','ocean','rimTint','ringA','ringB','beltPlane','offset','tect','basin','climate','halo'])u[k].value=o[k]
 u.aberration.value=w.bridge?w.bridge.kind+1:0;u.vista.value=renewed(w)?1:0;u.realm.value=w.realm||0;u.storm.value=u.belt.value=0;u.soilTint.value=o.soil;u.skyTint.value.set(home?'#65b4ff':w.palette[4])
-u.cities.value=w.civ;u.belts.value=w.rings;u.sats.value=o.moons.length
-u.binary.value=!home&&hash2(w.id,1,1751)<.22?1:0;u.dusk.value=!home&&w.sunset?1:0
+u.ruin.value=w.dead?.kind||0;u.ember.value.set(w.dead?.accent||'#000000')
+u.cities.value=w.civ;u.belts.value=w.rings;u.sats.value=w.dead?0:o.moons.length
+u.binary.value=!w.dead&&!home&&hash2(w.id,1,1751)<.22?1:0;u.dusk.value=!home&&w.sunset?1:0
 u.variant.value=home?0:1+w.id%971;u.radius.value=w.radius*1000
 o.moons.forEach((m,i)=>{let c=m.color;u.mineral.value[i].set(c.r,c.g,c.b,m.type);moonPosition(m,0,u.satellites.value[i])})}
 
@@ -1758,20 +2157,298 @@ skySetup(world,sky.uniforms)
 // Old records were written only at touchdown. Sightings now have an explicit pending state.
 const indexByPlanet=new Map(book.map(a=>[a.id,a]))
 const landed=w=>indexByPlanet.has(w.id)&&indexByPlanet.get(w.id).landed!==false
-const planetLabel=w=>landed(w)?w.name:indexByPlanet.has(w.id)?'Unknown '+String(book.findIndex(a=>a.id===w.id)+1).padStart(3,'0'):'Uncharted'
+const identified=w=>w.consumed||landed(w)||!!(w.dead&&indexByPlanet.get(w.id)?.scanned)
+const planetLabel=w=>identified(w)?w.name:indexByPlanet.has(w.id)?'Unknown '+String(book.findIndex(a=>a.id===w.id)+1).padStart(3,'0'):'Uncharted'
 function saveBook(){
  try{localStorage.setItem('stillwater.planetdex.1',JSON.stringify(book))}catch{saved=false}
 }
 function logWorld(touchdown=true){
  let a=indexByPlanet.get(world.id)
  if(!a){
-  a={id:world.id,gen:world.gen||3,hunterModels:world.gen>=9,predators:world.gen>=9,date:new Date().toLocaleDateString(),landed:false}
+  a={id:world.id,dead:!!world.dead,gen:world.gen||3,hunterModels:world.gen>=9,predators:world.gen>=9,date:new Date().toLocaleDateString(),landed:false}
   book.push(a);indexByPlanet.set(a.id,a);saveBook()
  }
- if(!touchdown||landed(world))return
+ if(world.dead||!touchdown||landed(world))return
  a.landed=true;saveBook()
  if(world.id!==origin)notify(world.name+' · Landing survey complete · J for field samples',6)
 }
+// A surviving inscription records a past lineage independently of the living biosphere.
+function hasStele(w){if(w.adminStele!=null)return w.adminStele;return !w.dead&&w.id!==origin&&w.life<4&&hash2(w.id,853,74193)<.10}
+function testament(w){
+ let n=0,r=()=>hash2(w.id,++n,64199),pick=a=>a[Math.floor(r()*a.length)]
+ const word=()=>pick('Va Oro Ith Ke Am Zha Uru Pel Sa Nem Kho Rai Tho En Es Ol'.split(' '))+pick('lu sha kai vi et ora um ner ila oth ar an'.split(' '))+pick('i n a u m es eth ai'.split(' '))
+ const name=word(),person=word(),place=word(),count=7+Math.floor(r()*81)
+ const [order,text,vow,object,use,achievement,role,deed]=pick([
+ ['Keepers of the Flood','The Lower Bank','Build the first stair for the child who comes after the water.','Tide comb','Its teeth marked the height of each flood.','cut spillways through the crater walls','Sluice keeper','opened the royal cisterns to the outer wards'],
+ ['Houses of the Echo','The Hollow Canon','A name has two owners. The second is the wall that answers.','Split bell','Each half was buried in a different valley.','tuned a chain of caverns to carry speech','Listener','mapped the underground passes by their echoes'],
+ ['Assembly of Shadows','Tables of Noon','Our dead stand beside us when the shadows are longest.','Pierced disc','A pinhole cast the date onto a mourner’s hand.','synchronized calendars across the polar settlements','Timekeeper','predicted the eclipse that ended the succession wars'],
+ ['The Unrooted','Roads of Dust','Leave a bowl at every crossing. Even the lost belong somewhere.','Folding hearth','A common flame travelled with the youngest caravan.','joined scattered winter camps with heated roads','Pathfinder','led the first migration without a hereditary guide'],
+ ['Choir of the Molt','The Second Skin','When you change your shape, remember who held the old one.','Shell mask','It bore the face of the wearer before their last change.','raised communal nurseries inside dormant vents','Fosterer','won a name for every unclaimed hatchling'],
+ ['Stewards of the Deep','The Weight of Sleep','A mountain is a promise made slowly.','Plumb stone','Judges held it still before passing sentence.','suspended inhabited galleries over active faults','Mason','built the first joint that could bend with a quake'],
+ ['The Open Loom','A Thread for Strangers','Tie the end loosely. Another hand will need it.','Treaty shuttle','Rivals wove their obligations into a shared cloth.','encoded the public archives in self-correcting knots','Weaver','unravelled a false treaty before the assembled houses'],
+ ['Parliament of Seeds','The Unopened Garden','What we eat today must still have a name tomorrow.','Hollow bead','Each councillor carried a seed from a distant province.','kept entire forests dormant through a long winter','Gardener','germinated the last tree of the copper orchards'],
+ ['Pilots of the Dark','The Unlit Sea','We lend our eyes to those who sail after us.','Obsidian lens','It was turned to the sky at every birth.','put a string of reflecting beacons into orbit','Navigator','returned alive from the first crossing of the upper dark'],
+ ['The Common Breath','Verses for Two Mouths','Take only half a breath until your neighbour wakes.','Paired vessels','Air passed between them during adoption rites.','sealed whole districts beneath transparent vaults','Air tender','gave the last private oxygen reserve to the public halls'],
+ ['Scribes of Ash','The Book of Cooling','Read what the fire spared aloud.','Kiln tablet','Every household pressed a memory into wet clay.','fired a library that survived the burning of the capital','Archivist','restored the forbidden names to the rolls of kin'],
+ ['Council of the Returning Light','Songs for the Blind','At dusk each of us must become a little sun.','Mirror fan','Polished leaves flashed the names of absent friends.','connected the high settlements with optical relays','Signal keeper','sent the first message across the night hemisphere']
+ ])
+ const [body,speech]=pick([['six-limbed burrowers','jaw taps conducted through stone'],['sail-backed grazers','overlapping throat chords'],['colonial reef walkers','ripples of colour across a shared skin'],['hollow-boned gliders','wing whistles and foot signs'],['armoured bipeds','clicks punctuated by long silences'],['radial soft bodies','braided gestures of five arms'],['symbiotic pairs','alternating pulses of light'],['antlered climbers','resonant calls amplified by bone'],['many-eyed dune runners','synchronized eyelid patterns'],['long-lived fungal colonies','electrical pulses in root fibres']])
+ const age=Math.round(12*pow(1400,r()))*1000
+ const fate=pick(['A band of ash seals the last occupation layer.','The final dates coincide with a rapid fall in atmospheric pressure.','The last names are all juveniles. The adult line ends a generation earlier.','The final inscription describes a sky that stayed dark for nine harvests.','The carvings stop mid-sentence. No younger remains have been found.','A mass burial lies beneath a layer of impact glass.','Successive lists of households dwindle to a single name.','A mineral crust records a prolonged planetary freeze.'])
+ return {name,person,place,count,order,text,vow,object,use,achievement,role,deed,body,speech,age,fate,
+  script:pick(['radial','knotted','forked','mirrored','stepped','nested']),metal:pick(['#ebbd79','#76e5d6','#f4ac87','#cbbeff','#e1dfad']),stone:pick(['#263542','#352c37','#193b3c','#473633','#273041']),rays:3+Math.floor(r()*8),height:9+4*r(),width:3.3+1.6*r()}
+}
+// One engraved plate supplies the surface relief and the rubbing in the field record.
+function rubbing(w,a){
+ const cv=document.createElement('canvas');cv.width=480;cv.height=1024
+ const g=cv.getContext('2d')
+ const rand=k=>hash2(w.id,k,96201)
+ g.fillStyle=a.stone;g.fillRect(0,0,480,1024)
+ for(let i=0;i<110;i++){
+  g.fillStyle=i%2?'#ffffff06':'#00000012';g.beginPath()
+  let x=rand(i)*480,y=rand(i+800)*1024
+  g.moveTo(x,y);g.lineTo(x+rand(i+10)*156,y-116);g.lineTo(x-72,y+120);g.fill()
+ }
+ g.strokeStyle=a.metal;g.fillStyle=a.metal;g.lineWidth=4;g.shadowColor='#03070a';g.shadowOffsetY=-4
+ for(let k of [14,26])g.strokeRect(k,k,480-2*k,1024-2*k)
+ function ring(r){g.beginPath();g.arc(0,0,r,0,pi*2);g.stroke()}
+ g.save();g.translate(240,265)
+ for(let r of [45,68,158,174])ring(r)
+ for(let k=0;k<a.rays;k++){
+  g.rotate(2*pi/a.rays);g.beginPath();g.moveTo(-26,85);g.lineTo(0,150);g.lineTo(26,85);g.lineTo(0,61);g.closePath();g.stroke()
+  g.fillRect(-5,99,10,19)
+ }
+ for(let k=0;k<64;k++){g.rotate(pi/32);g.fillRect(-2,178,4,k%4?7:15)}
+ g.beginPath();g.arc(0,0,26,0,2*pi);g.fill();g.restore()
+ for(let y of [489,504,913,928])g.fillRect(48,y,384,3)
+ g.lineCap='round';g.lineJoin='round'
+ const alphabet=8+Math.floor(rand(331)*16)
+ for(let i=0;i<56;i++){
+  const key=Math.floor(rand(i+998)*alphabet)*29
+  g.save();g.translate(66+i%8*50,537+Math.floor(i/8)*55)
+  g.beginPath();g.moveTo(0,0);g.lineTo(0,31)
+  for(let k=0;k<4;k++){
+   let x=rand(key+k)>.5?14:-14,y=10*k
+   const end=rand(key+k+10)>.5?y:30-y
+   g.moveTo(0,y)
+   if(a.script==='knotted')g.bezierCurveTo(x*2,y-9,x*2,y+9,0,end)
+   else if(a.script==='stepped'){g.lineTo(x,y);g.lineTo(x,end)}
+   else if(a.script==='nested')g.quadraticCurveTo(x*2,y,0,end)
+   else if(a.script==='mirrored'){g.moveTo(-x,end);g.lineTo(0,y);g.lineTo(x,end)}
+   else if(a.script==='forked'){g.lineTo(x,y-8);g.lineTo(x,y+3)}
+   else g.lineTo(x,end)
+  }
+  g.stroke();if(rand(key+6)>.5)g.fillRect(9,-4,6,6);g.restore()
+ }
+ for(let k=0;k<a.rays;k++)g.fillRect(240+(k-(a.rays-1)/2)*28-6,950,12,22)
+ grain(g,480,1024,23);return cv
+}
+function steleRecord(w){
+ if(!hasStele(w))return ''
+ const a=testament(w),known=samples(w).stele
+ const location=siteList(w).find(s=>s.id==='stele'),site=siteEntry(w,location)
+ return '<article id="archiveStone"><small>Civilization　 /　Archaeology</small>'+(known?`
+ <h2>The ${a.name}　<span>Extinct</span></h2>
+ <div class="stoneCopy"><img alt="Rubbing of the carved monolith" src="${rubbing(w,a).toDataURL('image/jpeg',.91)}">
+ <div><small>${a.order}　 ·　${a.age.toLocaleString('en-US')} years ago</small>
+ <p>${dexCase(a.body)}. They spoke through ${a.speech}. Their ${a.script} script survives on a single ${w.p[1]} monolith.</p>
+ <blockquote>“${a.vow}”<cite>${a.text}　 /　Sacred verse</cite></blockquote>
+ <p><b>${a.object}</b>　${a.use}</p>
+ <p><b>Great work</b>　The ${a.count} houses of ${a.place} ${a.achievement}.</p>
+ <p><b>${a.role} ${a.person}</b>　${a.person} ${a.deed}.</p>
+ <p><b>Last trace</b>　${a.fate}</p><p><b>Weathering</b>　${steleClimate(w,location)[1]}</p></div></div>`:'<h2>Untranslated carvings</h2>')+site+'</article>'
+}
+let stoneScan=null
+// Exposed deposits reflect the present-day habitat, independent of the lost builders.
+function steleClimate(w,site){
+ const r=w.realm,side=r===6?terminator(site.x,site.z):0
+ if(r===4)return ['impact','Small impacts have pitted the upper stone. Sharp fragments still lie at its foot.']
+ if(r===16)return ['lift','Fragments torn from the crown hang in the local gravity well.']
+ if(side<-.85||r===7||w.climate==='Snow')return ['ice','Ice has wedged open old tool marks. The broken pillars collect drifts of frost.']
+ if(side>.85||r===15||w.climate==='Ash')return ['ash','Repeated heating has split the outer stone. Dark deposits fill the fractures.']
+ if(r===3||r===8)return ['salt',r===3?'A band of salt crosses the inscription, tracing an earlier shoreline.':'Successive mineral crusts preserve the former levels of a hot spring.']
+ if(w.climate==='Dust'||w.thermal>42)return ['sand','Wind has scoured the exposed face. The lowest lines disappear beneath drifted grit.']
+ if(w.life>=2)return ['growth','Local growth has taken hold in cracks where water collects. The oldest patches spill over the carved edges.']
+ if(w.thermal<0)return ['ice','A pale crust of frost follows the fractures in the stone.']
+ return ['vein','Mineral veins continue through the broken base into fragments of the surrounding bedrock.']
+}
+function raiseStele(w,site,y,groundPigment,groundAt){
+ const a=testament(w),root=group(land,site.x,y,site.z),h=a.height,b=a.width
+ let seed=0
+ const chance=()=>hash2(w.id,++seed,57319)
+ // Keep the decoded rubbing clean. Only the exposed stone has lost its surface.
+ const [mode]=steleClimate(w,site)
+ const wear=.32+.68*S(4,7.2,Math.log10(a.age))
+ const local=C(groundPigment(site.x,site.z,y))
+ for(let i=0;i<8;i++){
+  const x=site.x+Math.round(6*sin(i*pi/4)),z=site.z+Math.round(6*cos(i*pi/4))
+  local.lerp(C(groundPigment(x,z,groundAt(x,z))),1/(i+2))
+ }
+ const hex=c=>'#'+c.getHexString()
+ const mineral=C(w.strata?.tint||w.palette[2])
+ const rockTone=local.clone().lerp(C(w.palette[2]),.24).lerp(mineral,.07)
+ const surface=rockTone.clone().multiplyScalar(mode==='ash'?.36:.82)
+ const deposit={ice:'#d8f6ff',salt:'#fff3cd',ash:'#382c33',growth:w.canopy||w.palette[2],lift:w.palette[3],vein:hex(mineral)}[mode]
+ const wash=hex(deposit?local.clone().lerp(C(deposit),mode==='growth'?.83:.79):local)
+ a.stone=hex(surface)
+ a.metal=hex(C(a.metal).lerp(mineral,.31).lerp(C('#fff3d4'),.31))
+ const plate=rubbing(w,a),g=plate.getContext('2d')
+ for(let i=0;i<360;i++){
+  const x=chance()*480,v=chance()**2*1024
+  g.fillStyle=chance()<.5?'#1515141c':'#d7c29912'
+  g.fillRect(x,v,1+chance()*6,10+chance()*260)
+ }
+ for(let i=0;i<340+420*wear;i++){
+  let x=chance()*480,v=chance()*1024
+  const edge=Math.min(x,480-x,v,1024-v)
+  const r=(.2+chance())*(edge<45?46:17)
+  const stain=g.createRadialGradient(x,v,0,x,v,r)
+  stain.addColorStop(0,chance()<.46?a.stone:wash);stain.addColorStop(1,'transparent')
+  g.fillStyle=stain;g.fillRect(x-r,v-r,2*r,2*r)
+ }
+ g.fillStyle=a.stone+'21';g.fillRect(0,0,480,1024)
+ function fracture(x,v,angle,len,width){
+  for(let i=0;i<len;i++){
+   const k=angle+1.35*(chance()-.5),u=x+cos(k)*15,z=v+sin(k)*15
+   for(let j=1;j>=0;j--){
+    g.strokeStyle=j?'#bfaf8d85':'#0e1012';g.lineWidth=width*(1-i/len)+.6
+    g.beginPath();g.moveTo(x+j*1.6,v+j*2);g.lineTo(u+j*1.6,z+j*2);g.stroke()
+   }
+   if(width>3&&chance()<.23)fracture(u,z,k+(chance()<.5?-1:1),4+chance()*6,2)
+   x=u;v=z
+  }
+ }
+ fracture(95+chance()*290,0,pi*.55,22,6)
+ for(let i=0;i<2+6*wear;i++)fracture(i%2?480:0,80+chance()*860,(i%2?pi:0)+chance()-.5,6+chance()*12,4)
+ // Sedimentary bands, wind abrasion and jointing follow the planet's rock history.
+ const dip=w.strata?.terrain===3?1.52:mode==='sand'?.035:(chance()-.5)*.51
+ g.save()
+ for(let i=0;i<32;i++){
+  const v=chance()*1024
+  g.strokeStyle=(i%2?wash:a.stone)+(mode==='sand'?'64':'32')
+  g.lineWidth=1+chance()*(mode==='sand'?11:5);g.beginPath()
+  for(let x=0;x<=480;x+=12)g.lineTo(x,v+(x-240)*dip+6*sin(x*.02+i))
+  g.stroke()
+ }
+ if(mode==='impact'){
+  for(let i=0;i<95*wear;i++){
+   const x=chance()*480,v=chance()*1024,r=2+chance()**4*20
+   for(let j=1;j>=0;j--){
+    g.fillStyle=j?wash+'94':'#10152699';g.beginPath();g.arc(x,v+j*r*.23,r,0,2*pi);g.fill()
+   }
+  }
+ }
+ if(mode==='salt'||mode==='sand'){
+  for(let k=0;k<8;k++){
+   const v=(mode==='salt'?688:899)+k*18
+   g.beginPath();g.moveTo(0,1024)
+   for(let x=0;x<=480;x+=8)g.lineTo(x,v+12*sin(x*.02)+6*chance()+dip*.6*x)
+   g.lineTo(480,1024);g.fillStyle=wash+'38';g.fill()
+  }
+ }
+ g.restore()
+ grain(g,480,1024,26)
+ const texture=new T.CanvasTexture(plate);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
+ const relief=new T.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.21,roughness:.96,emissiveMap:texture,emissive:0xffffff,emissiveIntensity:0})
+ const stoneColor=rockTone
+ const basalt=new T.MeshStandardMaterial({color:stoneColor,roughness:1,flatShading:true})
+ const crust=new T.MeshStandardMaterial({color:stoneColor.clone().lerp(C(wash),.45),flatShading:true})
+ const beam=new T.MeshBasicMaterial({color:0xbffff7})
+ // A broken crown and chipped edges cut through the engraved border.
+ const slab=group(root,0,.48,0),shape=new T.Shape()
+ slab.rotation.z=(chance()-.5)*.14*wear
+ const burial=wear*(mode==='sand'?1.68:mode==='ash'?.92:.34)
+ slab.position.y-=burial
+ shape.moveTo(-b/2,0)
+ for(let i=1;i<=16;i++)shape.lineTo(-b/2+chance()**4*.28,h*i/18)
+ shape.lineTo(-b*.41,h*.958);shape.lineTo(-b*.23,h*.967)
+ shape.lineTo(-b*.18,h*.991);shape.lineTo(b*.24,h)
+ shape.lineTo(b*.28,h*.969);shape.lineTo(b*.42,h*.962)
+ for(let i=16;i>=1;i--)shape.lineTo(b/2-chance()**5*.33,h*i/18)
+ shape.lineTo(b/2,0);shape.closePath()
+ const face=new T.ExtrudeGeometry(shape,{depth:1.44,bevelSegments:1,bevelSize:.096,bevelThickness:.11})
+ const {position,uv}=face.attributes
+ for(let i=0;i<position.count;i++)uv.setXY(i,.5+position.getX(i)/b*(position.getZ(i)<0?-1:1),position.getY(i)/h)
+ mesh(slab,face,[relief,basalt],0,0,-.72)
+ for(let i=0;i<2;i++)box(root,basalt,0,.12+i*.26,0,b+2.4-i*.96,.3,3.8-i*.81).rotation.y=(chance()-.5)*.09
+ // Weather collects on ledges and spills onto the local terrain.
+ const deposits=new T.MeshStandardMaterial({color:wash,flatShading:true,roughness:mode==='ice'?.42:.94})
+ const bloom=new T.MeshStandardMaterial({color:w.petals||w.palette[3],flatShading:true})
+ if(w.realm===10){bloom.emissive.copy(bloom.color);bloom.emissiveIntensity=.56}
+ const caps=mode==='ice'||mode==='growth'||mode==='salt'
+ for(let j of [-1,1])for(let i=0;i<3;i++){
+  const k=h*(.52-.128*i)*(.78+.36*chance()-.36*wear)*(mode==='ice'?1.26:mode==='sand'?.73:1),x=j*(b/2+.63+i*.8)
+  const pier=group(root,x,0,0);pier.rotation.z=-j*chance()*(mode==='sand'?.31:.12)
+  if(mode==='salt')for(let t=0;t<3;t++)rock(pier,deposits,0,k*(.61+.083*t),0,.49,.115,.77)
+  box(pier,basalt,0,k/2,0,.67,k,1.25)
+  rock(pier,basalt,0,k,0,.42,.12+chance()*.4,.73)
+  if(caps)rock(pier,deposits,0,k+.22,0,.49,.24,.82)
+  if(chance()>.46)box(pier,crust,0,k-.39,0,.7,.095,1.27)
+ }
+ for(let i=0;i<65;i++){
+  const size=.07+.85*chance()**3,x=(chance()-.5)*(b+5),z=(chance()-.5)*5.6
+  const chip=rock(root,chance()<.62?basalt:crust,x,(abs(x)<b/2+.6&&abs(z)<1.44?.45:0)+size*.14,z,size,size*.62,size*.79)
+  chip.rotation.set(chance(),chance()*pi,chance());chip.castShadow=true
+ }
+ if(caps){
+  for(let j=0;j<20;j++){
+   const u=chance()-.5,x=u*b*.85,top=h*(u<-.23?.956:u>.27?.963:.993)
+   const mass=.12+chance()*.27*wear
+   rock(slab,deposits,x,top,.05,mass*1.6,mass,.98)
+   if(mode==='salt')continue
+   for(let side of [-1,1]){
+    let len=(.09+chance()**3*1.95)*wear
+    if(mode==='ice')rock(slab,deposits,x,top-len*.38,side*.84,mass*.41,len*.67,.12)
+    else for(let v=0;v<len;v+=.19){
+     const u=x+.09*sin(v*5+j)
+     ball(slab,deposits,u,top-v,side*.86,.115,.18,.099).rotation.z=sin(j+v*3)*.65
+     if(chance()<.13)ball(slab,bloom,u+.06,top-v,side*.94,.067,.071,.068)
+    }
+   }
+  }
+ }
+ for(let j of [-1,1]){
+  const drift=mode==='sand'||mode==='ash'||mode==='ice'
+  for(let i=0;i<18;i++){
+   const x=(chance()-.5)*(b+4),z=j*(.97+chance()*2.2),r=.21+chance()*.55
+   const baseY=groundAt(site.x+x,site.z+z)-y
+   if(drift)rock(root,deposits,x,baseY,z,r*1.72,r*(mode==='sand'?.96:.63),r*1.4)
+   if(mode==='growth'){
+    for(let k=0;k<5;k++)ball(root,deposits,x,baseY+.22,z,.084,.22+r*chance(),.122).rotation.z=(chance()-.5)*1.6
+    if(i%2)ball(root,bloom,x,baseY+.52,z,.094,.15,.092)
+   }
+   if(mode==='salt'||mode==='vein')rock(root,deposits,x,baseY+.08,z,r*.38,r*1.37,r*.42).rotation.z=chance()-.5
+   if(mode==='lift'&&i<6)rock(root,basalt,j*(b*.5+chance()*3),h*(.35+chance()*.83),z,r*.63,r,r*.49).rotation.z=i
+  }
+ }
+ combine(slab);combine(root)
+ root.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
+ const line=box(slab,beam,0,0,0,b+.25,.045,1.77);line.visible=false
+ return {line,relief,h,halfWidth:b/2+2.75,dispose(){
+  land.remove(root);root.traverse(m=>{if(m.isInstancedMesh)m.dispose()});for(const t of [texture,relief,basalt,crust,deposits,bloom,beam,face])t.dispose()
+  stoneScan=null
+ }}
+}
+function readStone(){
+ showDex(world.id)
+ $('#infoView').click();$('#archiveStone').scrollIntoView({block:'start'})
+}
+function translateStone(here){
+ const m=nacre.monument
+ if(!m)return
+ if(here?.id!=='stele')stoneScan=null
+ const t=stoneScan?cl((clock-stoneScan.start)/2.5):0
+ m.line.visible=!!stoneScan
+ m.line.position.y=t*m.h
+ m.relief.emissiveIntensity=1.48*sin(pi*t)
+ if(t===1){
+  stoneScan=null;m.line.visible=false
+  collect('stele','Monolith')
+  notify('Translated · The '+testament(world).name+'　 /　V Read civilization record',6)
+  if(audio&&!muted)voice()(216,648,.7,.07)
+ }
+}
+
 const coreDepth=3
 function samples(w){return indexByPlanet.get(w.id)?.samples||{}}
 function collect(key,label){
@@ -1789,7 +2466,7 @@ function surveyData(w){
  const plants=w.life>=2||w.id===origin
  const flora=plants?!!d.plant:!!d.core
  const fauna=species.length?found===species.length:!!d.core
- const bio=flora&&fauna,complete=!!(bio&&d.core&&d.air&&rocks===3)
+ const bio=flora&&fauna,complete=!!(bio&&d.core&&d.air&&rocks===3&&(!hasStele(w)||d.stele))
  return {d,species,found,rocks,plants,flora,fauna,bio,complete}
 }
 function samplePanel(w,locked=false){
@@ -1800,8 +2477,9 @@ function samplePanel(w,locked=false){
  ['Plants',flora,'Shoot a tree or plant. A core can confirm absence.',plants?'Flora logged':'None detected'],
  ['Animals',fauna,found?found+' / '+species.length+' seen. Look for new species.':'Watch wildlife. A core can confirm absence.',species.length?found+' species':'None detected'],
  ['Rock types',rocks===3,rocks+' / 3 logged. Shoot separate boulders.','3 types logged']]
+ if(hasStele(w)&&!locked)rows.push(['Civilization',d.stele,'Track the monolith. Press V nearby.','Inscription translated'])
  const n=rows.filter(r=>r[1]).length
- return '<div class="fieldKit"><div><b>Field samples</b><small>'+(locked?'Awaiting landing':n+' / 5 complete')+'</small></div><div class="sampleGrid">'+rows.map(([title,ok,hint,result])=>'<div class="'+(ok?'collected':'pending')+'"><strong>'+(ok?'✓ ':'◇ ')+title+'</strong><span>'+(locked?'Locked':ok?result:hint)+'</span></div>').join('')+'</div><p>'+(locked?'Touch down to begin the survey.':complete?'Survey complete':'Collect samples to fill in this record.')+'</p></div>'
+ return '<div class="fieldKit"><div><b>Field samples</b><small>'+(locked?'Awaiting landing':n+' / '+rows.length+' complete')+'</small></div><div class="sampleGrid">'+rows.map(([title,ok,hint,result])=>'<div class="'+(ok?'collected':'pending')+'"><strong>'+(ok?'✓ ':'◇ ')+title+'</strong><span>'+(locked?'Locked':ok?result:hint)+'</span></div>').join('')+'</div><p>'+(locked?'Touch down to begin the survey.':complete?'Survey complete':'Collect samples to fill in this record.')+'</p></div>'
 }
 function publicSite(w,s){
  if(s?.id==='ship')return {...s,title:escapedName()}
@@ -1835,10 +2513,10 @@ const previewTarget=new T.WebGLRenderTarget(440,440,{depthBuffer:false})
 previewTarget.texture.colorSpace=T.SRGBColorSpace
 mesh(previewScene,globe.geometry,previewSky,0,0,0)
 previewCam.rotation.x=-pi/2
-function portrait(w){
-let cv=$('#portrait'),ct=cv.getContext('2d'),img=ct.createImageData(440,440)
+function portrait(w,cv=$('#portrait')){
+let ct=cv.getContext('2d'),img=ct.createImageData(440,440)
 let u=previewSky.uniforms,o=orbitalTraits(w)
-skySetup(w,u);u.thumbnail.value=1;u.alt.value=u.radius.value*(w.rings?max(3.9,(o.halo.x+o.halo.y)*3.3-1):2.43)
+skySetup(w,u);u.thumbnail.value=w.dead?0:1;u.alt.value=u.radius.value*(w.dead?3.65:w.rings?max(3.9,(o.halo.x+o.halo.y)*3.3-1):2.43)
 let old=ren.getRenderTarget()
 ren.setRenderTarget(previewTarget);ren.render(previewScene,previewCam)
 let pixels=new Uint8Array(440*440*4)
@@ -2200,7 +2878,7 @@ ${w.realm?'<p>'+w.fieldGuide+'</p>':''}
 ${samplePanel(w)}
 ${w.biome?'<div class="fieldKit"><div><b>'+w.biome.site+'</b><small>'+(d.wonder?'Recorded':'Field recording')+'</small></div><p>'+(d.wonder?w.biome.note:'Press G to track the site. Press V there to record its signature.')+'</p></div>':''}
 ${w.realm===5?'<h3>Resonance samples · '+[1,2,3].filter(i=>d['echo'+i]).length+' / 3</h3>'+['Bass','Harmonic','Overtone'].map((name,i)=>'<span class="mineral '+(d['echo'+(i+1)]?'':'pending')+'">'+(d['echo'+(i+1)]?name+' · '+Math.round((110+i*110)*(.8+w.g))+' Hz':'◇ Pulse crystal tip')+'</span>').join(''):w.realm===3?'<h3>Deep water</h3>'+(d.deep?'A cold current feeds a second ecosystem below the reef.':'<span class="pending">◇ Observe a fish below 6 m.</span>'):''}
-<div class="links">${cultureReady?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}${species.length?'<button id="animalsLink">Wildlife records　↓</button>':''}</div>
+<div class="links">${hasStele(w)?'<button id="stoneLink">Civilization　↓</button>':''}${cultureReady?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}${species.length?'<button id="animalsLink">Wildlife records　↓</button>':''}</div>
 <div class="stats">${stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominantReady?dexCase(dominant):locked)+stat('Weather',d.air?w.climate:locked)+stat('Rings',w.rings?orb.ringName:'None')}</div>
 <div class="columns"><div><h3>Surface sample</h3>${d.core?'<div class="sample">'+svg(74,105,core)+'<div>'+pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+(d['rock'+k]?dexCase(w.p[k+1]):'Unknown mineral '+(k+1))+'</p>').join('')+'</div></div>':locked}</div>
 <div><h3>Atmosphere</h3>${d.air?gas:locked}</div></div>
@@ -2214,23 +2892,25 @@ ${bio&&d.core&&d.air&&rocks===3?'<div class="bio">'+svg(110,110,specimen)+'<div>
 
 <h3 id="faunaTitle">Animals　 /　${species.length?found+' of '+species.length+' sampled':d.core?'None detected':'Unconfirmed'}</h3>
 ${species.length?'<div id="plates"></div>':d.core?'No animal life detected.':locked}
-${cultureReady?culture:''}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}<p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
+${cultureReady?culture:''}${steleRecord(w)}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}<p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
 return {infoHTML,atlas}}
 
 // Planetdex filters and sorts, always shown. Filter groups: chips within a group are OR-ed, groups are AND-ed. Sorts: one at a time, click to ascend, again to descend, again to clear.
 const DEX_FILTERS=[
-{group:'Biosphere',chips:[['life0','No life'],['life1','Microbial'],['life2','Flora'],['life3','Fauna'],['life4','Civilized']]},
+{group:'Biosphere',chips:[['life0','No life'],['life1','Microbial'],['life2','Flora'],['life3','Fauna'],['life4','Civilized'],['dead','Dead']]},
 {group:'Rings',chips:[['rings','Ringed']]}]
 const DEX_SORTS=[['g','Gravity',w=>w.g],['thermal','Surface temperature',w=>w.thermal],['day','Local day',w=>w.day],['age','Age',w=>+w.age],['radius','Radius',w=>w.radius],['color','Color',w=>C(w.palette[1]).getHSL({h:0,s:0,l:0}).h]]
 const dexFilterTests={
-life0:w=>w.life===0,life1:w=>w.life===1,life2:w=>w.life===2,life3:w=>w.life===3,life4:w=>w.life===4,
+dead:w=>!!w.dead,life0:w=>!w.dead&&w.life===0,life1:w=>w.life===1,life2:w=>w.life===2,life3:w=>w.life===3,life4:w=>w.life===4,
 rings:w=>w.rings>0}
 let dexFilter={on:true,type:"planet",picked:new Set(),sort:null,dir:1},dexId=world.id
 function dexPasses(w){
-if(!landed(w))return false
-if(DEX_FILTERS[0].chips.some(([k])=>dexFilter.picked.has(k))&&!surveyData(w).bio)return false
+if(!landed(w)&&!w.dead)return false
+if(!w.dead&&DEX_FILTERS[0].chips.some(([k])=>dexFilter.picked.has(k))&&!surveyData(w).bio)return false
 return DEX_FILTERS.every(g=>{let on=g.chips.filter(([k])=>dexFilter.picked.has(k)).map(([k])=>dexFilterTests[k]);return !on.length||on.some(t=>t(w))})}
 const holeSizes=['Stellar','Intermediate','Supermassive']
+const holeRings=['#7fd8ff','#b99cff','#ff6f8a']
+const holeGradient=t=>`radial-gradient(circle,#030512 40%,${holeRings[t]} 56%,${holeRings[t]}66 75%,#140713)`
 const holeSorts=[['mass','Mass'],['age','Age'],['distance','Distance']].map(([key,title])=>[key,title,h=>h[key]])
 function showCrossing(h){
  const exit=describe(h.exit)
@@ -2267,7 +2947,7 @@ function renderEntries(){
  const sorts=holes?holeSorts:DEX_SORTS
  if(dexFilter.on&&dexFilter.sort){
   const get=sorts.find(s=>s[0]===dexFilter.sort)[2]
-  shown.sort((x,y)=>holes||landed(x.b)&&landed(y.b)?(get(x.b)-get(y.b))*dexFilter.dir:Number(landed(y.b))-Number(landed(x.b)))}
+  shown.sort((x,y)=>holes||identified(x.b)&&identified(y.b)?(get(x.b)-get(y.b))*dexFilter.dir:Number(identified(y.b))-Number(identified(x.b)))}
  const chip=(type,key,text,on)=>'<button class="chip'+(on?' on':'')+'" data-'+type+'="'+key+'" aria-pressed="'+on+'">'+text+'</button>'
  const group=(title,chips)=>'<h3>'+title+'</h3><div class="chips">'+chips.join('')+'</div>'
  const groups=holes?[{group:'Mass class',chips:holeSizes.map((v,i)=>['m'+i,v])}]:DEX_FILTERS
@@ -2276,7 +2956,7 @@ function renderEntries(){
  groups.map(g=>group(g.group,g.chips.map(([k,l])=>chip('filter',k,l,dexFilter.picked.has(k))))).join('')+
  group('Sort',sorts.map(([k,l])=>chip('sort',k,l+(dexFilter.sort===k?(dexFilter.dir>0?' ↑':' ↓'):''),dexFilter.sort===k)))+
  '<p><small>'+shown.length+' of '+(holes?crossings.length:entries.length)+' shown</small><button class="chip" id="clearFilters">Clear</button></p></div>'
- $('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+(a.id<0?'radial-gradient(circle,#030512 40%,#ffc587 56%,#8c3647 75%,#140713)':b.palette[1])+'"></i>'+(a.id<0?b.name:planetLabel(b))+'</button>').join(''):'<p class="empty">'+(holes&&!crossings.length?'No completed crossings.':'No matches.')+'</p>')
+ $('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+(a.id<0?holeGradient(b.tier):b.palette[1])+'"></i>'+(a.id<0?b.name:planetLabel(b))+'</button>').join(''):'<p class="empty">'+(holes&&!crossings.length?'No completed crossings.':'No matches.')+'</p>')
 }
 function toggleFilters(){
 dexFilter.on=!dexFilter.on
@@ -2312,7 +2992,7 @@ $('#entry').classList.remove('mapping')
 dexId=id;renderEntries()
 closeLife()
 if(id<0){showCrossing(w);return}
-let record=recordHTML(w,index)
+let record=w.dead?deadReport(w,index):recordHTML(w,index)
 let info=record.infoHTML||('<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Visual contact</small><h1>'+planetLabel(w)+'</h1><p>Land to identify this planet and download the ship survey.</p></div></div><div class="stats pending">'+['Name','Age','Gravity','Temperature','Local day'].map(k=>'<div><small>'+k+'</small><b>—</b></div>').join('')+'</div>'+samplePanel(w,true)+'<button id="returnContact">'+(selected===id?'Clear course':'Plot course')+'</button>')
 $('#entry').innerHTML=`<div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><div id="atlas" hidden></div><div id="info">${info}</div>`
 function switchView(map){
@@ -2372,10 +3052,12 @@ let site=siteList(w).find(s=>s.id===(warp||pin))
 if(!site)return
 if(warp)teleport(w,site)
 else if(w.id===world.id&&nearGround()){closeDex();pinSite(site);help=true}}
+if($('#stoneLink'))$('#stoneLink').onclick=()=>$('#archiveStone').scrollIntoView({block:'start'})
 if($('#peopleLink'))$('#peopleLink').onclick=()=>$('#society').scrollIntoView({block:'start'})
+if($('#undoEater'))$('#undoEater').onclick=()=>restoreBody(id)
 if($('#returnContact'))$('#returnContact').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+planetLabel(w):'Course cleared')}
-else $('#plot').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+w.name+' · Use W + O in space':'Course cleared')}
-portrait(w);illustrate(w);if(useAtlas)switchView(true);$('#entry').scrollTop=0;$('#entries .active')?.scrollIntoView({block:'nearest'})}
+else $('#plot').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+planetLabel(w)+' · Use W + O in space':'Course cleared')}
+portrait(w);if(!w.dead)illustrate(w);if(useAtlas)switchView(true);$('#entry').scrollTop=0;$('#entries .active')?.scrollIntoView({block:'nearest'})}
 function closeDex(){$('#entry').classList.remove('mapping');reading=false;$('#dex').hidden=true;clearInput();closeLife()}
 let lifeOpen=null
 const lifeIcons={habit:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',behaviour:'<svg viewBox="0 0 24 24"><path d="M2.5 12H7l2-5 3.5 10 2.5-6.5 1.5 1.5h5"/></svg>',goal:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>',habitat:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',seen:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',unseen:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>'}
@@ -2801,7 +3483,21 @@ wet+=world.strata?.water||0;return max(min(channel,(noise(x,z,88)-wet)*132),bank
 let j=Math.round(x/370),u=x-j*370
 let main=river(z)+S(40,150,abs(z)+abs(j)*160)*120*(noise(j*610,z,143)-.5)
 return max(bankFloor,min(abs(u-main)-2.3-.45*sin(.47*z),x<-6?abs(z-creek(x)-S(55,180,-x)*95*(noise(x,0,85)-.5))-1:100))}
+const monumentSite=landmarksById.stele
+let foundation
 function height(x,z){
+ if(monumentSite){
+  const d=dist(monumentSite,x,z)
+  if(d<26){
+   foundation??=max(1.3,rawHeight(monumentSite.x,monumentSite.z))
+   if(world.realm===3)return mix(foundation,rawHeight(x,z),S(16,26,d))
+   if(d<5)return foundation
+   return mix(foundation,rawHeight(x,z),S(5,19,d))
+  }
+ }
+ return rawHeight(x,z)
+}
+function rawHeight(x,z){
 if(world.realm){
  const b=world.realm,k=world.district,r=hypot(x-5,z),site=nearest(x,z),d=dist(site,x,z)
  const a=noise(x,z,107),m=noise(x,z,37),f=noise(x,z,9),u=x/world.scale,v=z/world.scale
@@ -2881,23 +3577,7 @@ return -.38+S(-1,2,b)*(.98+roll*S(5,11,hypot(x-5,z)))+mix(near,far,wild)*S(0,2+w
 const tiles=new Map(),surface=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),plants=new T.MeshStandardMaterial({flatShading:true}),cone=new T.CylinderGeometry(0,1,1,7),trunk=new T.CylinderGeometry(.6,1,1,6)
 if(world.realm===5)reactivePlants(plants)
 const sea=world.realm===3?oceanSurface(world):box(land,seedValue===origin?'#36c7c7':world.palette[0],0,-.1,0,1800,.2,1800)
-function build(i,j,lod){
-let features=[]
-let x0=i*64,z0=j*64,g=group(land,x0,0,z0),step=[1,2,4,8][lod],points=[],colors=[],trees=[],sets=new Map(),rng=hash2(i,j,seedValue)*4294967296
-function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
-let treeRoot=null,structureRoot=null,kindTag='rock',resource=null
-function add(geo,c,x,y,z,w,h,d,rotation){
-const id=treeRoot||structureRoot||propKey(x,z)
-if(damage.gone.has(id))return
-if(!sets.has(geo))sets.set(geo,[])
-sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot,structureRoot||geo===cube?'':treeRoot?'plant':kindTag,rotation,resource||(structureRoot?'scrap':null)])}
-let row=[]
-for(let a=0;a<=64;a+=step){
-let next=[]
-for(let b=0;b<=64;b+=step){
-let x=x0+a,z=z0+b,y=height(x,z),pt=[a,y+cutAt(x,z),b],k=b/step
-next.push(pt)
-if(!a||!b)continue
+function groundPigment(x,z,y){
 let tint=y<.29?'#c5ad79':y>92?'#e7f2ff':y>62?'#737f88':y>7?'#427863':sin(x*.44)+cos(z*.52)>.7?'#9ebd54':'#79a94e'
 if(seedValue!==origin){let p=world.palette,belt=verdure(x,z);tint=y<.31?p[3]:y>66?p[4]:belt<.23?p[3]:noise(x,z,39)+belt*.52>.79?p[2]:p[1]}
 if(world.strata&&y>.3){
@@ -2913,6 +3593,29 @@ if(world.realm===6){
 }
 if(world.biome&&y>0)tint=terrainPigment(world,x,z,y,verdure(x,z))
 if(upgraded&&world.realm===15&&tint==='#ff5520')tint='#512439'
+return tint}
+function build(i,j,lod){
+let features=[]
+let x0=i*64,z0=j*64,g=group(land,x0,0,z0),step=[1,2,4,8][lod],points=[],colors=[],trees=[],sets=new Map(),rng=hash2(i,j,seedValue)*4294967296
+function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
+let treeRoot=null,structureRoot=null,kindTag='rock',resource=null
+function add(geo,c,x,y,z,w,h,d,rotation){
+if(monumentSite){
+ const dx=abs(x-monumentSite.x),dz=abs(z-monumentSite.z)
+ if(dx<max(5.4,w*.6+3)&&dz<max(3.6,d*.6+2)||h>1&&dx<2.1+w*.65&&dz<16)return
+}
+const id=treeRoot||structureRoot||propKey(x,z)
+if(damage.gone.has(id))return
+if(!sets.has(geo))sets.set(geo,[])
+sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot,structureRoot||geo===cube?'':treeRoot?'plant':kindTag,rotation,resource||(structureRoot?'scrap':null)])}
+let row=[]
+for(let a=0;a<=64;a+=step){
+let next=[]
+for(let b=0;b<=64;b+=step){
+let x=x0+a,z=z0+b,y=height(x,z),pt=[a,y+cutAt(x,z),b],k=b/step
+next.push(pt)
+if(!a||!b)continue
+let tint=groundPigment(x,z,y)
 function face(A,B,D,c){
 points.push(...A,...B,...D)
 let v=C(c).multiplyScalar(.82+hash2(x,z,points.length)*.29)
@@ -3270,13 +3973,15 @@ function load(){let {i,j,k,lod}=queue.shift();if(tiles.has(k))discard(tiles.get(
 for(let n=0;queue.length&&(n<3||queue[0].d<=1);n++)load()
 if(hypot(x-sx,z-sz)>11){
 sx=x;sz=z;sun.target.position.set(x,height(x,z),z);sun.position.copy(sun.target.position).add(world.realm===6?V(51,9+36*S(-1,1,terminator(x,z)),-13):V(-37,44,-32));ren.shadowMap.needsUpdate=true}}
+const monument=monumentSite?raiseStele(world,monumentSite,height(monumentSite.x,monumentSite.z),groundPigment,height):null
 function clear(x,z){
+if(monumentSite&&abs(x-monumentSite.x)<monument.halfWidth&&abs(z-monumentSite.z)<1.9)return false
 let a=Math.floor(x/64),b=Math.floor(z/64)
 for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
 let t=tiles.get(i+','+j);if(t&&t.trees.some(([u,v,w])=>hypot(u-x,v-z)<w+.19&&!damage.gone.has(propKey(u,v))&&(!clearing||hypot(u-clearing.x,v-clearing.z)>9)))return false}
 return seedValue!==origin||!(z<-26&&z>-44&&abs(x-14)<6.4&&(abs(x-14)>1.56||z<-39)&&!damage.gone.has('cave'+(z<-39?'end':Math.sign(x-14)+','+Math.round((-28-z)/1.6))))}
-function dispose(){for(let t of tiles.values())discard(t);tiles.clear();land.remove(sea);if(sea.material.isShaderMaterial){sea.geometry.dispose();sea.material.dispose()}surface.dispose();plants.dispose();cone.dispose();trunk.dispose()}
-return {height:surfaceHeight,water,stream,clear,clearLanding,dispose,tiles,damage,carve,trunk,cone,sea,plants,surface}}
+function dispose(){monument?.dispose();for(let t of tiles.values())discard(t);tiles.clear();land.remove(sea);if(sea.material.isShaderMaterial){sea.geometry.dispose();sea.material.dispose()}surface.dispose();plants.dispose();cone.dispose();trunk.dispose()}
+return {monument,height:surfaceHeight,water,stream,clear,clearLanding,dispose,tiles,damage,carve,trunk,cone,sea,plants,surface}}
 let nacre=planet(475),ground=nacre.height,bank=nacre.water
 let ripples=group(land)
 const batch=group(land)
@@ -3558,6 +4263,25 @@ for(let i=0;i<4;i++){
 }
 box(aftMarkers,carbon,0,0,.14,5.24,1.8,.34)
 box(aftMarkers,aftLens,0,0,.32,4.34,1.32,.04)
+// Easter egg: a small aft plate with a generated agency mark and the GON-Z name, drawn in black.
+const gonzPlate=stationMap(512,190,(g,w,h)=>{
+ g.fillStyle='#f4f5f0';g.fillRect(0,0,w,h)
+ g.fillStyle='#000';g.strokeStyle='#000';g.lineWidth=7
+ let seed=77
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const cx=118,cy=92
+ g.beginPath();g.arc(cx,cy,64,0,Math.PI*2);g.stroke()
+ g.save();g.translate(cx,cy);g.rotate(-.42);g.lineWidth=5;g.beginPath();g.ellipse(0,0,88,30,0,0,Math.PI*2);g.stroke();g.restore()
+ g.beginPath();g.arc(cx,cy,20,0,Math.PI*2);g.fill()
+ const a=-.42+Math.PI*(.2+rnd()*.6),ox=Math.cos(a)*88,oy=Math.sin(a)*30
+ const px=cx+ox*Math.cos(-.42)-oy*Math.sin(-.42),py=cy+ox*Math.sin(-.42)+oy*Math.cos(-.42)
+ g.beginPath();g.arc(px,py,8,0,Math.PI*2);g.fill()
+ for(let i=0;i<3;i++){const sa=rnd()*Math.PI*2,sd=30+rnd()*32;g.beginPath();g.arc(cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,3.5,0,Math.PI*2);g.fill()}
+ g.textBaseline='middle';g.font='bold 96px Arial';g.fillText('GON-Z',210,80)
+})
+const gonzMark=new T.Mesh(new T.PlaneGeometry(1.9,.7),new T.MeshBasicMaterial({map:gonzPlate}))
+gonzMark.position.set(0,-1.35,.33)
+aftMarkers.add(gonzMark)
 space.remove(wheel);stationInstances(space);space.add(wheel)
 // The orbital pass shares depth with the cockpit, but has its own lights and shadow maps.
 const orbitScene=new T.Scene(),bounce=new T.HemisphereLight(0xffffff,0x151b26,1)
@@ -3731,7 +4455,7 @@ function drawInstruments(alt,kmh,progress){
  const inSpace=alt>=100000
  const planet=warp?target:world
  const value=rift?(jump>=35?'—':jump<11?'SIGNAL LOST':rift.name.toUpperCase()):warp||inSpace?planetLabel(planet).toUpperCase():alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M'
- const detail=rift?(jump>=35?(jump>60?'REACQUIRING':'NO TELEMETRY'):inFall()?((1+10*(1-(jump-11)/24)**2).toFixed(2)+' Rₛ'):'LENSING'):warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?(landed(planet)?planet.p[0].toUpperCase():'VISUAL ONLY'):''
+ const detail=rift?(jump>=35?(jump>60?'REACQUIRING':'NO TELEMETRY'):inFall()?((1+10*(1-(jump-11)/24)**2).toFixed(2)+' Rₛ'):'LENSING'):warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?(planet.dead?'DEAD  /  NO ENTRY':landed(planet)?planet.p[0].toUpperCase():'VISUAL ONLY'):''
  const speed=inFall()?(1/(.012+1-((jump-11)/24)**2)).toFixed(2)+'×':warp?'—':Math.round(kmh).toLocaleString('en-US')
  const heading=(Math.round(-yaw*180/pi)%360+360)%360,bank=Math.round(roll*180/pi),tilt=Math.round(pitch*180/pi)
  const powered=keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.Space||keys.KeyQ
@@ -4213,7 +4937,7 @@ smokeUpdate(dt)}
 // Observation-deck planet scan: a cheat-style full survey of the current world. The scan spot is the rim nearest the planet window, the point the player faces on arrival.
 const scanSpot={x:0,z:-6.9},TAU=pi*2
 const nearScan=()=>state==='room'&&hypot(px-scanSpot.x,pz-scanSpot.z)<1.5
-const planetScanned=()=>!!indexByPlanet.get(world.id)?.scanned
+const planetScanned=()=>world.consumed||!!indexByPlanet.get(world.id)?.scanned
 const scanMark=mesh(room,new T.RingGeometry(.3,.4,64),new T.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:.6,depthWrite:false}),scanSpot.x,.02,scanSpot.z).rotateX(-pi/2)
 mesh(room,new T.CircleGeometry(.12,32),new T.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:.35,depthWrite:false}),scanSpot.x,.021,scanSpot.z).rotateX(-pi/2)
 const SCAN_TIME=5.4,SCAN_END=1.7
@@ -4233,6 +4957,8 @@ function drawScan(w,t,hits){
  sc.setLineDash([])
  for(let k=0;k<72;k++){let a=k*TAU/72,r0=R*1.66,r1=r0+(k%6?5:13);sc.beginPath();sc.moveTo(C+cos(a)*r0,C+sin(a)*r0);sc.lineTo(C+cos(a)*r1,C+sin(a)*r1);sc.strokeStyle='rgba(127,243,255,.45)';sc.stroke()}
  for(let k=0;k<22;k++){let a0=t*1.5-k*.045,a1=a0-.045;sc.beginPath();sc.moveTo(C,C);sc.arc(C,C,R*1.6,a1,a0);sc.closePath();sc.fillStyle='rgba(127,243,255,'+(.05*(1-k/22))+')';sc.fill()}
+ if(scanning.image)sc.drawImage(scanning.image,C-R*1.17,C-R*1.17,R*2.34,R*2.34)
+ else{
  let g=sc.createRadialGradient(C-R*.38,C-R*.42,R*.05,C,C,R)
  g.addColorStop(0,c1);g.addColorStop(.6,c0);g.addColorStop(1,c2)
  sc.beginPath();sc.arc(C,C,R,0,TAU);sc.fillStyle=g;sc.fill()
@@ -4247,6 +4973,7 @@ function drawScan(w,t,hits){
  shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(2,7,13,.88)')
  sc.beginPath();sc.arc(C,C,R,0,TAU);sc.fillStyle=shade;sc.fill()
  if(w.rings){sc.beginPath();sc.ellipse(C,C,R*1.7,R*.42,-.3,0,TAU);sc.strokeStyle=c4;sc.globalAlpha=.4;sc.lineWidth=R*.07;sc.stroke();sc.globalAlpha=1}
+ }
  sc.save();sc.beginPath();sc.arc(C,C,R,0,TAU);sc.clip()
  let y=C-R+2*R*((t*.42)%1),bg=sc.createLinearGradient(0,y-34,0,y+4)
  bg.addColorStop(0,'rgba(127,243,255,0)');bg.addColorStop(1,'rgba(127,243,255,.5)')
@@ -4260,15 +4987,16 @@ function drawScan(w,t,hits){
   sc.beginPath();sc.arc(px2,py2,4,0,TAU);sc.fillStyle='#ffd29c';sc.fill()}
 }
 function unlockPlanet(w){
- // Everything the Planetdex can show for a world, set as if every field sample, site and survey step had been completed.
+ // Carvings need a close-range reading on the ground.
  logWorld(false)
  const a=indexByPlanet.get(w.id)
+ if(w.dead){if(state!=='room'||!scanning||scanning.w!==w)return;a.scanned=true;saveBook();updateDisplays(w);return}
  a.landed=true
  const d=a.samples??={}
  for(const k of ['core','air','plant','rock0','rock1','rock2'])d[k]=true
  for(const s of catalog(w))if(s.type!=='people')d['animal_'+s.type]=true
  const notes=records(w)
- for(const s of siteList(w))notes[s.id]??={x:s.x,z:s.z}
+ for(const s of siteList(w))if(s.id!=='stele')notes[s.id]??={x:s.x,z:s.z}
  if(w.biome)d.wonder=true
  if(w.realm===5)d.echo1=d.echo2=d.echo3=true
  if(w.realm===3)d.deep=true
@@ -4278,15 +5006,16 @@ function unlockPlanet(w){
 }
 function scanStart(){
  if(scanning||!nearScan())return
- if(planetScanned()){notify('This planet is already fully surveyed',3);return}
+ if(planetScanned()){notify(hasStele(world)&&!samples(world).stele?'Orbital survey complete · Monolith requires a surface scan':'This planet is already fully surveyed',3);return}
  const w=world
  logWorld(false)
  clearInput();document.exitPointerLock?.()
- scanning={w,t0:performance.now(),lit:[],hits:[],lines:[],logAt:0,status:'',end:0}
+ scanning={w,stages:w.dead?deathStages:SCAN_STAGES,t0:performance.now(),lit:[],hits:[],lines:[],logAt:0,status:'',end:0}
+ if(w.dead){scanning.image=document.createElement('canvas');portrait(w,scanning.image)}
  $('#scanCode').textContent='Deep survey · link 680 km · '+planetLabel(w)
  $('#scanTitle').textContent='Scanning'
  $('#scanOverlay').classList.remove('identified')
- $('#scanList').innerHTML=SCAN_STAGES.map(s=>'<li><b>'+s.title+'</b><span>Awaiting return</span></li>').join('')
+ $('#scanList').innerHTML=scanning.stages.map(s=>'<li><b>'+s.title+'</b><span>Awaiting return</span></li>').join('')
  $('#scanFill').style.width='0%';$('#scanPct').textContent='0%'
  $('#scanOverlay').hidden=false
  requestAnimationFrame(scanTick)
@@ -4295,14 +5024,14 @@ function scanTick(now){
  const s=scanning;if(!s)return
  const w=s.w,t=(now-s.t0)/1000,p=min(1,t/SCAN_TIME)
  if(!s.end){
-  SCAN_STAGES.forEach((st,i)=>{
+  s.stages.forEach((st,i)=>{
    if(s.lit[i]||p<st.at)return
    s.lit[i]=1
    const li=$('#scanList').children[i]
    li.classList.add('on');li.querySelector('span').textContent=st.read(w)
    s.hits.push({a:Math.random()*TAU,born:t})})
-  const cur=SCAN_STAGES.findIndex((st,i)=>!s.lit[i])
-  const status=cur>=0?SCAN_STAGES[cur].busy+'…':'Survey complete'
+  const cur=s.stages.findIndex((st,i)=>!s.lit[i])
+  const status=cur>=0?s.stages[cur].busy+'…':'Survey complete'
   if(status!==s.status){s.status=status;$('#scanStatus').textContent=status}
   $('#scanFill').style.width=(p*100)+'%';$('#scanPct').textContent=Math.floor(p*100)+'%'
   if(p>=1){
@@ -4311,7 +5040,7 @@ function scanTick(now){
    unlockPlanet(w)
    $('#scanTitle').textContent='Identified · '+planetLabel(w)
    $('#scanOverlay').classList.add('identified')
-   $('#scanStatus').textContent='Planetdex fully unlocked'}
+   $('#scanStatus').textContent=hasStele(w)&&!samples(w).stele?'Monolith located · Surface scan required':'Planetdex fully unlocked'}
  }
  drawScan(w,t,s.hits)
  if(!s.end||t<s.end-SCAN_END+.5){
@@ -4320,7 +5049,7 @@ function scanTick(now){
    s.lines=s.lines.slice(-9);$('#scanLog').textContent=s.lines.join('\n')}}
  if(s.end&&t>=s.end){
   $('#scanOverlay').hidden=true;scanning=null
-  notify(planetLabel(w)+' · Planetdex fully unlocked · J to view',5)
+  notify(planetLabel(w)+(hasStele(w)&&!samples(w).stele?' · Monolith located · J to track':' · Planetdex fully unlocked · J to view'),5)
   return}
  requestAnimationFrame(scanTick)
 }
@@ -4395,6 +5124,29 @@ const bolt=group(scene),flare=ball(gun,ion,0,0,-.46,.08,.08,.11)
 box(bolt,ion,0,0,0,1,1,1)
 const halo=new T.MeshBasicMaterial({transparent:true,opacity:.23,depthWrite:false,blending:T.AdditiveBlending})
 box(bolt,halo,0,0,0,4,4,1)
+// Flashlight: a wide, soft-edged flood. A broad spotlight with fading falloff lights surfaces, and layered glow puffs give the haze in vacuum.
+let flashOn=false
+function flashlightRig(parent,x,y,z,len){
+ const rig=group(parent,x,y,z)
+ const spot=new T.SpotLight(0xf2fbff,0,len,.9,1,1)
+ const target=new T.Object3D();target.position.set(0,0,-len);rig.add(target)
+ spot.target=target;rig.add(spot)
+ const haze=[]
+ for(const d of [2.5,6,12,20,32,48]){
+  const size=1.6+d*.75
+  haze.push(aura(rig,0,0,-d,size,size,0xe6f8ff,0))
+ }
+ return {spot,haze}
+}
+const gunFlash=flashlightRig(gun,0,0,-.46,60),shipFlash=flashlightRig(cab,0,-.7,-1.35,90)
+function setFlood(f,on,power,haze){
+ f.spot.intensity=on?power:0
+ for(const h of f.haze)h.material.opacity=on?haze:0
+}
+function updateFlashlights(){
+ setFlood(gunFlash,flashOn&&grip.visible,16,.045)
+ setFlood(shipFlash,flashOn&&cab.visible,24,.03)
+}
 const rubble=group(land),debris=[],probe=new T.Mesh(),shotRay=new T.Raycaster(),chipMats=new Map()
 function chipMaterial(color){
  const hex=color.getHex()
@@ -4661,6 +5413,7 @@ function showCargo(){
 $('#cargoClose').onclick=()=>cargo.close()
 cargo.onclose=()=>{clearInput();last=performance.now()}
 window.addEventListener('keydown',e=>{
+ if(hunger)return
  if(!cargo.open&&(e.code!=='KeyI'||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,[contenteditable=true]')))return
  e.stopImmediatePropagation()
  if(e.code==='KeyI'||e.code==='Escape'){
@@ -5382,6 +6135,7 @@ rumble=channel(120,0);tone=channel(53,0,true)
 let state='walk',px=0,pz=11.5,yaw=0,pitch=-.085,flight=0,dock=0,clock=0,steps=0,keys={},drag=false,muted=false,help=true,hideRow=false,fade=0
 let lastLook=-10
 function look(dx,dy){
+if(hunger)return
 if(warpAdmin.open||doorDialog.open||doorTrip)return
 if(inFall()){rift.x=clampView(rift.x-dx*.0019);rift.y=clampView(rift.y+dy*.0019);return}
 if(rename.open||toyDialog.open||reading||state==='warp'||detoxFrom>0)return;if(dx||dy){lastLook=clock;settling=0}yaw-=dx*.0023;pitch=max(-pi/2,min(pi/2,pitch-dy*.0023))}
@@ -5391,7 +6145,7 @@ function placeDoorHere(){
  editDoor()
 }
 $('footer').onclick=e=>{if(e.target.closest('#placeDoor')){placeDoorHere();return}if(e.target.closest('#beacon')){beacon();e.target.blur()}}
-onmousedown=e=>{if(warpAdmin.open||workshop.open||cargo.open||doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if((state==='walk'||state==='raid')&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
+onmousedown=e=>{if(hunger||warpAdmin.open||workshop.open||cargo.open||doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if((state==='walk'||state==='raid')&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
 onmouseup=()=>{drag=trigger=shipTrigger=false}
 onmousemove=e=>{if(document.pointerLockElement||drag)look(e.movementX,e.movementY)}
 function clearInput(){keys={};shipTrigger=shipTap=false;drag=trigger=queuedShot=false}
@@ -5409,7 +6163,7 @@ let q=(t-65)/20,a=204.48*exp(53*.135)
 return mix(a,680000,S(0,1,q))+a*.135*20*q*(1-q)**2}
 function range(){return station?hypot(sx-station.x,sz-station.z,elevation(flight)-station.y):Infinity}
 let distance=()=>hypot(px-sx,pz-sz),nearDoor=()=>hypot(px,pz-6)<3
-function enter(mode){if(guide?.id==='ship')guide=null;arrived='';jumpHeight=jumpSpeed=0;state=mode;yaw=pitch=0;fade=1;auto=false;cruise=thrust=roll=0
+function enter(mode){if(world.dead&&(mode==='walk'||mode==='seat')){notify('Dead planet · No surface access');return}if(guide?.id==='ship')guide=null;arrived='';jumpHeight=jumpSpeed=0;state=mode;yaw=pitch=0;fade=1;auto=false;cruise=thrust=roll=0
 if(mode=='room'){px=0;pz=3.45;pitch=-.095;updateDisplays(world)}
 if(mode=='seat'){yaw=ship.rotation.y;pitch=0}
 if(mode=='walk'){
@@ -5629,7 +6383,7 @@ function saveJournal(){try{localStorage.setItem(journalKey,JSON.stringify(journa
 function distribute(w,list){
 let fixed=w.id===origin?['grove','cave','stream','creek']:[]
 let placed=list.filter(s=>fixed.includes(s.id))
-let bands={local9:[73,134],local10:[96,171],local11:[132,210],local12:[166,283],local13:[215,315],local8:[98,172],wonder:[42,70],twin:[260,420],abyss:[94,148],ruin:[72,126],prism:[78,132],bed:[78,138],rock:[110,245],ridge:[175,365],town:[270,485],rite:[108,177],sky:[390,620],pool:[125,285],spire:[290,520],den:[95,215],sun:[235,405],veil:[300,550]}
+let bands={stele:[148,355],local9:[73,134],local10:[96,171],local11:[132,210],local12:[166,283],local13:[215,315],local8:[98,172],wonder:[42,70],twin:[260,420],abyss:[94,148],ruin:[72,126],prism:[78,132],bed:[78,138],rock:[110,245],ridge:[175,365],town:[270,485],rite:[108,177],sky:[390,620],pool:[125,285],spire:[290,520],den:[95,215],sun:[235,405],veil:[300,550]}
 for(let s of list){
 if(fixed.includes(s.id))continue
 let [inner,outer]=bands[s.id]||[112,480],city=placed.find(a=>a.id==='town')
@@ -5656,6 +6410,7 @@ function habitat(w,type){return siteList(w).find(s=>s.id===(w.id===origin&&type=
 function metres(d){return d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m'}
 function worldFeature(w,prefix){return w.strata?.feature||prefix+' '+w.niche[2]}
 function siteList(w){
+if(w.dead)return []
 if(sitesCache.has(w))return sitesCache.get(w)
 let list=[],fa=Object.fromEntries(catalog(w).map(s=>[s.type,s])),pick=(k,options)=>options[Math.floor(hash2(w.id,k,784)*options.length)]
 siteSpecies.set(w,new Set(Object.keys(fa)))
@@ -5710,6 +6465,7 @@ if(w.biome){
  add('wonder',0,0,w.biome.site,w.fieldGuide,w.biome.note,10)
  if(w.realm===13)add('twin',0,0,'Return gate',w.fieldGuide,w.biome.note,10)
 }
+if(hasStele(w))add('stele',0,0,'Carved monolith','Follow the marker and press V within 16 m.','Press V beside the carving to scan or read it.',16)
 distribute(w,list)
 list.sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))
 if(w.biome)list.sort((a,b)=>Number(b.id==='wonder')-Number(a.id==='wonder'))
@@ -5849,7 +6605,8 @@ function doorCatalog(id){
   button.onclick=()=>{
    active?.button.setAttribute('aria-pressed','false')
    active={d,button};button.setAttribute('aria-pressed','true')
-   $('#doorStatus').textContent=doorLocation(d)
+   $('#doorGo').disabled=consumed.has(d.planet)
+   $('#doorStatus').textContent=consumed.has(d.planet)?'Planet devoured · Door offline':doorLocation(d)
   }
   if(!active||id===d.id)button.click()
  }
@@ -5941,6 +6698,7 @@ const viewTexture=new T.CanvasTexture(doorView);viewTexture.colorSpace=T.SRGBCol
 const windowPane=mesh(master,new T.PlaneGeometry(1.86,2.96),new T.MeshBasicMaterial({map:viewTexture}),0,1.5,-.05)
 windowPane.visible=false
 function startDoor(d,img){
+ if(consumed.has(d.planet)||lostWorlds.has(d.planet))return
  const c=doorView.getContext('2d'),p=describe(d.planet).palette
  let bg=c.createLinearGradient(0,0,0,360)
  bg.addColorStop(0,p[4]);bg.addColorStop(.63,p[3]);bg.addColorStop(1,p[0])
@@ -6087,6 +6845,14 @@ function survey(){
 let site=currentSite()
 if(!site){notify('Press G to choose a field site');return}
 discovery(site)
+if(site.id==='stele'){
+ if(samples(world).stele){readStone();return}
+ if(!stoneScan){
+  stoneScan={start:clock};notify('Scanning carvings · Stay near the monolith',2.5)
+  if(audio&&!muted)voice()(92,368,2.4,.046)
+ }
+ return
+}
 if(world.biome&&(site.id==='wonder'||site.id==='twin')){
  collect('wonder',world.biome.site)
  if(world.realm===13){
@@ -6116,6 +6882,7 @@ function siteGroup(w,title,test){
 let list=siteList(w).filter(test)
 return list.length?'<div class="siteGroup sub"><small>'+title+'</small>'+list.map(s=>siteEntry(w,s)).join('')+'</div>':''}
 function teleport(w,site){
+if(w.dead)return
 let point=records(w)[site.id]?site:null
 if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.z))return
 let bring=w.id!==world.id||!'seat'.includes(state)
@@ -6134,13 +6901,14 @@ if(!nacre.clear(u,v)||hypot(u-sx,v-sz)<3.6)continue
 let score=(ground(u,v)>.09?10:0)+cos(a)-.01*i
 if(score>best){best=score;px=u;pz=v}}
 if(best===-Infinity){px=x;pz=z}
-yaw=Math.atan2(px-x,pz-z);pitch=site.id==='town'?.28:-.06;fade=1;help=true
+yaw=Math.atan2(px-x,pz-z);pitch=site.id==='stele'?.38:site.id==='town'?.28:-.06;fade=1;help=true
 notify(world.name+'　 /　'+publicSite(world,site).title,3)}
 const fauna=group(land),animals=[],weatherGeo=new T.BufferGeometry(),weatherPos=new Float32Array(400*3)
 weatherGeo.setAttribute('position',new T.BufferAttribute(weatherPos,3))
 const motes=new T.Points(weatherGeo,new T.PointsMaterial({color:0xffffff,size:.065,transparent:true,opacity:.74,depthWrite:false}))
 motes.frustumCulled=false;land.add(motes)
 function catalog(w){
+ if(w.dead)return []
  const list=localSpecies(w)
  if(!indexByPlanet.get(w.id)?.hunterModels)return list
  return list.map(s=>{
@@ -7278,6 +8046,7 @@ function warpArrival(w){
  const prior=requests[w.id]
  let encounter=transitEvent
  transitEvent='off'
+ if(w.dead)return
  if(encounter==='off'&&first){
   const chance=Math.random()
   encounter=chance<.10?'courier':chance<.20?'freighter':'off'
@@ -7405,8 +8174,9 @@ if(!escaping){
  try{localStorage.setItem(warpPrefs,'off')}catch{}
 }else transitEvent='off'
 const intercept=!escaping&&(transitEvent==='hole'||transitEvent==='off'&&Math.random()<1/30)
-let id=intercept?null:selected
+let id=intercept||transitEvent==='dead'?null:selected
 if(escaping){id=rift.course;rift=null;clearInput();fade=.54}
+if(!escaping&&adminQueue&&adminQueue.id!=null){id=adminQueue.id;if(transitEvent==='dead')lostWorlds.add(id)}
 if(!id){
 // One of each family per expedition cycle. Start with three unfamiliar worlds.
 const prior=book.filter(a=>a.gen===6||a.gen===7||a.gen>=8),used=prior.length%16
@@ -7418,8 +8188,11 @@ do{
  id=1+Math.floor(hash2(Math.round(heading.x*10000)+world.id,Math.round(heading.y*10000+heading.z*8000),book.length+serial++)*2147483645)
 tries++
 }while(id===origin||id===world.id||indexByPlanet.has(id)||bridgeByWorld.has(id)||journal['world-'+id]||legacy[id]||(!intercept&&avoid.has(newRealm(id)))||(seekCity&&tries<48&&newRealm(id)!==13))
-registerNinth(id)}
+registerNinth(id)
+if(!intercept&&(transitEvent==='dead'||transitEvent==='off'&&Math.random()<.10))lostWorlds.add(id)}
+if(!escaping&&adminQueue&&adminQueue.spec)adminWorlds.set(id,adminQueue.spec)
 if(intercept){rift=newPassage(id);rift.course=selected;rift.attitude=globe.quaternion.toArray();rift.departureAlt=sky.uniforms.alt.value;clearInput()}
+if(!escaping)adminQueue=null
 selected=null;target=describe(id);state='warp';jump=0;align=0;auto=false;roll=cruise=thrust=0;station=null;expiry=0
 savePosition()
 if(audio&&!muted){
@@ -7446,7 +8219,7 @@ sun.color.set(u.dusk.value?'#ff9b67':'#ffe6bc');hemi.color.set(u.dusk.value?'#c3
 scene.fog.color.set(home?'#fff1cc':w.palette[4]).lerp(C('#ffffff'),home?0:.48)
 sx=5;sz=0;flight=85;dock=0;state='approach';relative.copy(heading).multiplyScalar(w.radius*4.8)
 yaw=Math.atan2(-heading.x,-heading.z);pitch=Math.asin(heading.y)
-notify(landed(w)?'Hold W to approach · F to boost':'Visual contact logged · J Planetdex · W to approach',4)}
+notify(w.dead?'Dead planet · Landing prohibited · E for Meridian':landed(w)?'Hold W to approach · F to boost':'Visual contact logged · J Planetdex · W to approach',4)}
 let inbound=false,settling=0
 function approach(dt,forward,side){
 let ray=vector(),right=V(cos(yaw),0,-sin(yaw)),up=right.clone().cross(ray),radius=world.radius
@@ -7464,6 +8237,15 @@ relative.addScaledVector(transitVelocity,-dt)
 let down=relative.clone().normalize()
 approachQ.setFromUnitVectors(V(0,-1,0),down)
 height=relative.length()-radius
+if(world.dead){
+ const floor=680
+ if(height<floor){
+  relative.copy(down).multiplyScalar(radius+floor)
+  transitVelocity.addScaledVector(down,-max(0,transitVelocity.dot(down)))
+  if(expiry<=clock)notify('Exclusion zone · E to rendezvous with Meridian',4)
+ }
+ return
+}
 if(height>500)return
 // Express the view in the planet's tangent frame without changing the image.
 let local=approachQ.clone().invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,0,'YXZ')))
@@ -7478,8 +8260,9 @@ thrust=entry.y/(slope*(entry.y<0?2.17:1))
 orbitalVelocity.set(entry.x,0,entry.z).clampLength(0,1800)
 transitVelocity.setScalar(0)
 cruise=0;expiry=0;lastLook=-10}
-function canLand(){return relative.length()<world.radius*1.68}
+function canLand(){return !world.dead&&relative.length()<world.radius*1.68}
 function landNow(){
+if(world.dead){notify("Dead planet · Scan from Meridian only");return}
 if(auto){auto=false;return}
 if(!canLand()){notify('Fly closer to enable automatic landing');return}
 auto=true;route=-1;expiry=0}
@@ -7494,7 +8277,7 @@ try{
 localStorage.setItem(resumeKey,JSON.stringify({
 planet:world.id,state,px,pz,sx,sz,recalling:!!recall,shipYaw:ship.rotation.y,yaw,pitch,roll,clock,lastLook,
 flight,auto,route,cruise,thrust,inbound,settling,station,dock,lockStart:lockStart?.toArray(),lockAngle,lockPitch,
-depthM,jetReserve,jumpHeight,jumpSpeed,jump,destination:target?.id,destinationGen:target?.gen,planetGen:world.gen,heading:heading.toArray(),relative:relative.toArray(),transitVelocity:transitVelocity.toArray(),orbitalVelocity:orbitalVelocity.toArray(),
+depthM,jetReserve,jumpHeight,jumpSpeed,jump,destination:target?.id,destinationDead:!!target?.dead&&!target?.consumed,planetDead:!!world.dead&&!world.consumed,destinationGen:target?.gen,planetGen:world.gen,heading:heading.toArray(),relative:relative.toArray(),transitVelocity:transitVelocity.toArray(),orbitalVelocity:orbitalVelocity.toArray(),
 selected,serial,guide,muted,help,rift,transitEvent,
 ...(renewed(world)&&state==='walk'?{iceVelocity:skid.toArray(),stormCharge:charge}:{})
 }))
@@ -7521,8 +8304,10 @@ for(const [id,gen] of [[data.planet,data.planetGen],[data.destination,data.desti
  if(gen===5&&validId(id)&&id!==origin&&!indexByPlanet.has(id))fifthIds.add(id)
  if(gen===4&&validId(id)&&id!==origin&&!indexByPlanet.has(id))frontierIds.add(id)
 }
+if(data.planetDead&&data.planet!==origin)lostWorlds.add(data.planet)
+if(data.state==='warp'&&data.destinationDead&&data.destination!==origin)lostWorlds.add(data.destination)
 heading.fromArray(data.heading)
-if(data.planet!==origin)changeWorld(describe(data.planet))
+if(data.planet!==origin||consumed.has(origin))changeWorld(describe(data.planet))
 if(world.realm===3&&data.state==='walk'&&Number.isFinite(data.depthM))depthM=max(0,min(65,data.depthM))
 if(world.realm===4&&Number.isFinite(data.jetReserve))jetReserve=cl(data.jetReserve)
 relative.fromArray(data.relative)
@@ -7544,20 +8329,32 @@ if(data.guide?.id==='ship')guide={id:'ship',x:sx,z:sz,title:escapedName()}
 else if(data.guide&&Number.isFinite(data.guide.x)&&Number.isFinite(data.guide.z)){
 let site=siteList(world).find(s=>s.id===data.guide.id)
 if(site)guide=site}
+if(world.dead&&['walk','seat'].includes(state)){state='approach';flight=85;auto=false;relative.copy(vector()).multiplyScalar(world.radius*4.8)}
 if(state==='room')updateDisplays(world)
 if(state==='walk'&&data.recalling)callShip()
 expiry=0
 }
+for(const a of book)if(a.consumed)consumed.add(a.id)
 restorePosition()
+if(consumed.has(world.id)&&!world.consumed){heading.set(0,0,-1);changeWorld(describe(world.id))}
 try{const choice=localStorage.getItem(warpPrefs);if(warpChoices.includes(choice))queuedWarp=choice}catch{}
 if(state==='walk'||state==='seat')logWorld()
 window.addEventListener('pagehide',savePosition)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition()})
 
 onkeydown=e=>{
+if(hunger){
+ if(e.code==='Escape')endHunger()
+ if(!e.repeat&&e.code==='KeyM'){muted=!muted;if(muted)audio?.suspend();else sound()}
+ return
+}
+if(warpAdmin.open)return
 if(workshop.open){if(e.code==='KeyE'&&!e.repeat)workshop.close();return}
 if(viewer.open||doorDialog.open||doorTrip)return
 if(scanning||rename.open||toyDialog.open||e.repeat)return
+if(!reading&&!rift&&canIntervene()&&(e.code==='Digit8'||e.code==='Numpad8'||e.key==='8')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+ e.preventDefault();beginHunger(true);return
+}
 if(state==='raid'){raidKey(e);return}
 if(detoxFrom>0&&!['KeyJ','KeyM','KeyH'].includes(e.code))return
 if(rift){
@@ -7577,6 +8374,9 @@ if(!reading&&e.code==='KeyN'){e.preventDefault();nameShip();return}
 if(e.code=='KeyJ'){if(reading)closeDex();else showDex();return}
 if(reading){if(e.code=='Escape')closeDex();return}
 if(state==='warp')return
+if((inOrbit()||state==='dock')&&((keys.KeyW&&e.code==='KeyB')||(keys.KeyB&&e.code==='KeyW'))){
+ e.preventDefault();beginHunger();return
+}
 if(radioKey(e.code)){e.preventDefault();return}
 // U: unstick. Puts the farmer back beside the ship, the same placement as leaving the seat.
 if(e.code==='KeyU'&&(state==='walk'||state==='room')){e.preventDefault();enter('walk');savePosition();return}
@@ -7609,9 +8409,11 @@ if(e.code==='KeyO'){engage();return}
 if(inbound&&state==='flight'&&e.code==='KeyL'){auto=!auto;route=-1;return}
 if(state==='approach'&&e.code==='KeyL'){landNow();return}
 if(state==='approach'&&e.code==='KeyR'){yaw=Math.atan2(-relative.x,-relative.z);pitch=Math.asin(relative.y/relative.length());return}
+if(e.code==='KeyK'&&!reading){flashOn=!flashOn;notify(flashOn?'Flashlight on':'Flashlight off',2);return}
 if(e.code=='KeyH'){if(!help){help=true;hideRow=false}else if(!hideRow)hideRow=true;else help=false}
 if(e.code=='KeyR'){pitch=0;settling=0}
 if(state==='approach'&&e.code==='KeyP'&&auto){auto=false;return}
+if(e.code==='KeyP'&&world.dead){notify('Dead planet · Automatic descent unavailable');return}
 if(e.code=='KeyP'&&'flight'.includes(state)){
 auto=!auto
 if(auto){route=inbound||flight>=84.95||thrust<-.1?-1:1;state='flight'}
@@ -7633,9 +8435,1063 @@ if(e.code=='Space'&&state=='seat')state='flight'
 }
 const key=k=>keys[k]?1:0,tag=(a,b)=>'<kbd>'+a+'</kbd>'+b
 let last=performance.now()
+// The Last Hunger. A separate stage uses the current sky seed, never a second save.
+function canIntervene(){return state==='flight'||state==='approach'||state==='dock'}
+let hunger=null,hungerStage,originalStage,interventionStage
+function makeHunger(){
+ const stage=new T.Scene(),eye=new T.PerspectiveCamera(67,1,.04,4600)
+ let seed=31872
+ const rand=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+ const ivory=new T.MeshStandardMaterial({color:0xd9cdb7,roughness:.55,flatShading:true})
+ const blind='!#010104',fire='!#a63a16',blood='#5c1218'
+ function link(m,a,b){
+  m.position.copy(a).lerp(b,.5)
+  m.scale.y=a.distanceTo(b)
+  m.quaternion.setFromUnitVectors(up,tmp.subVectors(b,a).normalize());return m
+ }
+ const up=V(0,1,0),tmp=V()
+ function key(color,str,x,y,z){const l=new T.DirectionalLight(color,str);l.position.set(x,y,z);stage.add(l);return l}
+ stage.add(new T.HemisphereLight(0x95889e,0x44112c,.55))
+ const main=key(0xffc28c,2.1,-6,9,5),back=key(0xa8c6df,5.2,6,3,-4)
+ key(0xfaa772,1.26,-3,-1,-3)
+ const furnace=new T.PointLight(0xff430b,0,13);stage.add(furnace)
+ // A continuous folded mantle around an oesophagus. The inner folds close
+ // independently and their roots travel with the mouth rather than the camera.
+ const god=group(stage),skull=group(god),maw=group(skull)
+ const hide=stationMap(1024,512,(g,w,h)=>{
+  const data=g.createImageData(w,h)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=4*(y*w+x),bend=field(x,y,69,117)*56+field(x,y,13,925)*7
+   const furrow=sin(.47*(x+bend)+.027*y),v=53+90*field(x,y,28,882)+36*field(x,y,5,34)+34*furrow+rand()*19
+   data.data[k]=v;data.data[k+1]=v;data.data[k+2]=v;data.data[k+3]=255
+  }
+  g.putImageData(data,0,0)
+ })
+ hide.wrapS=T.RepeatWrapping
+ const carapace=new T.MeshStandardMaterial({color:0x817d76,map:hide,bumpMap:hide,bumpScale:.21,roughness:.52,side:T.DoubleSide})
+ const muscle=new T.MeshStandardMaterial({color:0x61292a,map:hide,bumpMap:hide,bumpScale:.11,roughness:.39,side:T.DoubleSide})
+ function fold(parent,rings,material,phase,rough){
+  const pos=[],uv=[],idx=[],N=192
+  rings.forEach(([r,z],j)=>{
+   for(let i=0;i<=N;i++){
+    const a=2*pi*i/N,u=sin(7*a+phase)+.61*sin(17*a+phase)+.38*cos(41*a+j*.25)
+    const radius=r*(1+rough*u+.038*sin(3*a))
+    pos.push(radius*cos(a),radius*sin(a),z+u*r*rough*.58+.12*cos(59*a+phase))
+    uv.push(i/N,j/(rings.length-1))
+    let k=j*(N+1)+i
+    if(i&&j)idx.push(k-N-2,k-1,k,k-N-2,k,k-N-1)
+   }
+  })
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(idx);g.computeVertexNormals();return mesh(parent,g,material,0,0,0)
+ }
+ fold(skull,[[1,-4],[4,-2],[5.3,1],[6.4,1.33],[7.2,.26],[7.7,-2.4],[5,-5]],carapace,.3,.054)
+ ball(skull,blind,0,0,-2.1,6.2,5.1,1.3)
+ const gullet=aura(maw,0,0,.26,11,13,0xa61c08,.38)
+ const rows=[]
+ for(let j=0;j<4;j++){
+  const row=group(maw,0,0,4-j*1.35),r=4.88-j*.88
+  rows.push(row)
+  fold(row,[[r-.58,-1.7],[r-.61,-.2],[r-.36,.28],[r,.51],[r+.52,.16],[r+1.35,-.3],[r+2.6,-2.14]],j?muscle:carapace,j,.044)
+  const count=116-j*17,teeth=new T.InstancedMesh(new T.ConeGeometry(1,1,6),ivory,count*2)
+  row.add(teeth)
+  const tool=new T.Object3D()
+  for(let i=0;i<count;i++){
+   const a=2*pi*(i+.22*j)/count,k=r-.13+.17*sin(a*7+j),l=(.4+rand()**2*1.43)*(1-j*.119)
+   const start=V(cos(a)*k,sin(a)*k,.34),mid=V(cos(a+.024)*(k-l*.36),sin(a+.024)*(k-l*.36),.54+.35*l),tip=V(cos(a+.03)*(k-l),sin(a+.03)*(k-l),-.19*l)
+   for(let n=0;n<2;n++){
+    const width=n?.048:.069+rand()*.067
+    link(tool,n?mid:start,n?tip:mid);tool.scale.x=tool.scale.z=width;tool.updateMatrix()
+    teeth.setMatrixAt(2*i+n,tool.matrix)
+    teeth.setColorAt(2*i+n,C('#ddd3bb').multiplyScalar((.35+rand()*.79)*(1-.19*j)))
+   }
+  }
+ }
+ // Scalloped, translucent bell. Pulses travel from the apex to the skirt.
+ const tide={value:0}
+ const membrane=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+  uniforms:{t:tide},vertexShader:`
+  uniform float t; varying vec2 st;varying float side;
+  void main(){
+   st=uv;
+   float a=uv.x*6.283185,v=uv.y,b=t*1.04-2.6*v;
+   float radius=sin(v*1.88)*(8.3+.68*cos(8.*a)+.28*sin(17.*a+v*6.));
+   radius*=1.+.14*sin(b)+.09*v*sin(t*.71+a*3.);
+   float h=13.7-12.*pow(v,1.64)+1.15*cos(b)+v*v*(1.15*cos(8.*a)+.61*sin(a*5.+t));
+   vec3 q=vec3(radius*cos(a)+.11*h*sin(t*.43),h,radius*sin(a)-6.1-.27*h);
+   side=sin(a);gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
+  }`,fragmentShader:`
+  uniform float t; varying vec2 st;varying float side;
+  void main(){
+   float a=st.x*6.283185,v=st.y;
+   float wave=.5+.5*cos(t*1.04-v*2.6);
+   float vein=pow(.5+.5*cos(16.*a+1.6*v*sin(8.*a+v*4.)),17.);
+   float thread=pow(.5+.5*cos(112.*a+6.*sin(a*16.+v*6.+t*.4)),8.);
+   float rim=exp(-abs(v-.969)*100.);
+   float lum=vein*.37+thread*.15+rim+.17*wave+.36*pow(1.-abs(side),3.);
+   vec3 c=mix(vec3(.016,.023,.055),vec3(.16,.33,.41),lum)+vec3(.3,.095,.044)*rim;
+   gl_FragColor=vec4(c,.29+.47*lum);
+  }`})
+ const bell=mesh(god,new T.PlaneGeometry(1,1,192,48),membrane,0,0,0)
+ bell.frustumCulled=false
+ const eyes=[]
+ for(let s of [-1,1])for(let i=0;i<8;i++){
+  const r=i?.065+rand()*.1:.41,x=s*(4.2+i*.33),y=2.54+.38*sin(i*.69)
+  const socket=group(skull,x,y,2.4-i*.38)
+  ball(socket,blind,0,0,0,r*2,r*1.4,r)
+  const iris=group(socket,0,0,r*.88);eyes.push(iris)
+  ball(iris,'!#fff0c7',0,0,0,r*1.13,r*.72,r*.51)
+  if(!i){ball(iris,blind,0,0,r*.49,r*.77,r*.16,r*.16);aura(iris,0,0,r,2.6,1.74,0xffbc8c,.52)}
+ }
+ // Parallel transport keeps a sucker row on the inside of a bending arm.
+ const flesh=new T.MeshStandardMaterial({color:0x565466,map:hide,bumpMap:hide,bumpScale:.105,roughness:.43,side:T.DoubleSide})
+ const fringe=new T.MeshStandardMaterial({color:0x576879,roughness:.54,emissive:0x070d14})
+ const sucker=new T.MeshStandardMaterial({color:0x9b7363,roughness:.6,emissive:0x210b09})
+ const cupGeo=new T.TorusGeometry(1,.27,5,9),axis=V(0,0,1)
+ const wakes=Array.from({length:16},()=>new T.Vector3())
+ function tentacle(parent,width,N,thin=false){
+  const M=thin?5:12,g=new T.BufferGeometry(),idx=[],uv=[],p=new T.BufferAttribute(new Float32Array((N+1)*(M+1)*3),3)
+  const norm=new T.BufferAttribute(new Float32Array(p.array.length),3)
+  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+   uv.push(j/M,i/N)
+   const k=i*(M+1)+j
+   if(j&&i)idx.push(k-M-2,k,k-M-1,k-M-2,k-1,k)
+  }
+  g.setIndex(idx);g.setAttribute('position',p.setUsage(T.DynamicDrawUsage));g.setAttribute('normal',norm);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  const body=mesh(parent,g,thin?fringe:flesh,0,0,0);body.frustumCulled=false
+  const path=Array.from({length:N+1},()=>V()),dir=V(),lateral=V(),dorsal=V(),radial=V()
+  const tool=new T.Object3D(),cups=thin?null:new T.InstancedMesh(cupGeo,sucker,N*2)
+  if(cups){parent.add(cups);cups.frustumCulled=false}
+  function bend(t){
+   let count=0
+   dorsal.set(0,0,1)
+   for(let i=0;i<=N;i++){
+    const u=i/N,q=path[i],radius=width*pow(1.004-u,1.18)*(.94+.06*cos(24*u-t*2))
+    dir.subVectors(path[min(N,i+1)],path[max(0,i-1)]).normalize()
+    lateral.crossVectors(dir,dorsal).normalize();dorsal.crossVectors(lateral,dir).normalize()
+    for(let j=0;j<=M;j++){
+     const a=j*2*pi/M,k=i*(M+1)+j
+     radial.copy(lateral).multiplyScalar(cos(a)).addScaledVector(dorsal,sin(a))
+     norm.setXYZ(k,radial.x,radial.y,radial.z)
+     p.setXYZ(k,q.x+radial.x*radius,q.y+radial.y*radius,q.z+radial.z*radius)
+    }
+    if(cups&&u>.1&&u<.95&&(i%2===0||u>.62))for(let side of [-1,1]){
+     radial.copy(dorsal).multiplyScalar(.866).addScaledVector(lateral,side*.5)
+     tool.position.copy(q).addScaledVector(radial,radius*.98)
+     tool.quaternion.setFromUnitVectors(axis,radial);tool.scale.setScalar(radius*.227);tool.updateMatrix()
+     cups.setMatrixAt(count++,tool.matrix)
+    }
+   }
+   if(cups){cups.count=count;cups.instanceMatrix.needsUpdate=true}
+   norm.needsUpdate=p.needsUpdate=true
+  }
+  return {path,bend}
+ }
+ const swimmers=[]
+ for(let i=0;i<32;i++){
+  const a=(i%8)*pi/4+.34+Math.floor(i/8)*.081
+  swimmers.push({...tentacle(god,i<8?1.32+rand()*.54:.026+rand()*.097,i<8?68:42,i>=8),a,len:26+rand()*19,phi:i*2.39})
+ }
+ const hunters=[-1,1].map(s=>{
+  const limb=tentacle(god,1.04,84)
+  const control=Array.from({length:12},()=>V())
+  return {...limb,s,control,curve:new T.CatmullRomCurve3(control)}
+ })
+ // The bell leads the bank. Each section of arm inherits the turn a little later.
+ const bank=new T.Euler(),lag=new T.Quaternion(),inverseTurn=new T.Quaternion(),trail=V()
+ function heading(t){
+  const turn=S(31.8,35.6,t),dive=S(35,40,t)
+  return bank.set(-.31*turn-.41*dive,1.63*turn-1.25*dive,
+   .105*sin(t*.48)-.32*turn+.64*dive,'ZYX')
+ }
+ function swim(t,target,reach,pinch,withdraw){
+  tide.value=t
+  const pulse=sin(1.04*t)
+  god.position.y+=.74*pulse+.44*sin(t*.47)
+  god.rotation.copy(heading(t))
+  inverseTurn.copy(god.quaternion).invert()
+  const phase=(t-34.4)*2.18,jet=S(32.4,34.4,t),squeeze=jet*(.5+.5*sin(phase))
+  bell.scale.set(1-.24*squeeze,1+.17*squeeze,1-.16*squeeze)
+  god.updateMatrixWorld(true)
+  swimmers.forEach(({path,bend,a,len,phi},i)=>{
+   const n=path.length-1,side=cos(a)>0?1:-1
+   const dir=a+.105*pulse*side
+   path[0].set(4.05*cos(dir),.5+3.1*sin(dir),-1)
+   // Bend waves slow at the roots and accelerate out to the free tips.
+   for(let j=1;j<=n;j++){
+    const u=j/n,wave=t*.87-u*6+phi,roll=sin(wave)
+    const b=dir+.48*roll+u*1.16*sin(t*.78-7*u+phi*.48)+side*u*u*(2.45+1.75*sin(t*.46+phi))
+    const z=.33*cos(5*u+phi-t*.63)+.21*cos(phi)-.08
+    tmp.set(cos(b),sin(b)-u*.34,z).normalize()
+    if(t>31.8){
+     const delay=2.65*u,draw=S(31.8,35,t-delay*.63)
+     const fan=.23+.49*(1-u)**3+.16*cos(phase-5*u+phi*.12)
+     const curl=u*u*(a+1.9*sin(wave))
+     trail.set(fan*cos(a+curl)+.18*roll,-.84+.55*fan*sin(a+curl),
+      .53+.83*fan*sin(a+curl)+.16*cos(wave)).normalize()
+     lag.setFromEuler(heading(t-delay)).premultiply(inverseTurn)
+     tmp.lerp(trail,draw).normalize().applyQuaternion(lag)
+    }
+    path[j].copy(path[j-1]).addScaledVector(tmp,len/n)
+   }
+   bend(t)
+  })
+  const focus=god.worldToLocal(target.clone())
+  for(const {path,bend,s,control:c,curve} of hunters){
+   const grip=reach*(1-withdraw),wave=sin(t*.72+s)
+   c[0].set(3.9*s,1.25,-.2)
+   c[1].set(7.35*s,-.68*s+.88*wave,2.1)
+   c[2].set(s*(8.22+1.12*wave),-2.85*s+wave,4.32)
+   c[3].set(s*(6.61+.84*wave),-3.65*s+wave,6.24)
+   for(let j=4;j<12;j++){
+    const u=(j-4)/7
+    c[j].set(s*(6+9*u+4*sin(4*u+t*.66)),s*(-4-6*u+3*sin(6*u+t)),5+2*wave+u)
+    const angle=-.29+u*1.97,dist=.51+3.52*(1-u)**3+1.91*(1-pinch)
+    const tip=V(s*dist*cos(angle),-s*dist*sin(angle),.13*sin(3*angle)-3.4*(1-u)**3).add(focus)
+    c[j].lerp(tip,grip)
+   }
+   // Smooth the elbow as the free-swimming wave becomes a load-bearing curl.
+   c[2].lerp(tmp.copy(c[1]).lerp(c[3],.5),.26)
+   c[3].lerp(tmp.copy(c[2]).lerp(c[4],.5),.48)
+   c[4].lerp(tmp.copy(c[3]).lerp(c[5],.5),.44)
+   if(t>31.8)for(let j=1;j<12;j++){
+    const u=j/11
+    trail.set(s*(4+2*sin(5*u-t*1.6)+3*u),1-17*u+2*u*wave,13*u+2*sin(phase-5*u))
+    lag.setFromEuler(heading(t-1.6*u)).premultiply(inverseTurn)
+    c[j].lerp(trail.applyQuaternion(lag),S(31.8,35.6,t-u))
+   }
+   for(let i=0;i<path.length;i++)curve.getPoint(i/(path.length-1),path[i])
+   bend(t)
+  }
+ }
+ const orb=group(stage),planetMat=sky.clone()
+ planetMat.side=T.FrontSide;planetMat.depthWrite=true;planetMat.transparent=true
+ // Convert each sphere vertex to a ray through the same world shader as the flight view.
+ planetMat.vertexShader=planetMat.vertexShader.replace('ray=position;', 'ray=position;')
+ planetMat.uniforms.fracture={value:0};planetMat.uniforms.appear={value:1}
+ planetMat.uniforms.spin={value:0}
+ planetMat.fragmentShader='uniform float spin;\n'+planetMat.fragmentShader.replace('vec3 d=normalize(ray),l=', 'vec3 v=normalize(ray);vec3 d=normalize(vec3(v.x,v.z-4.,v.y)),l=').replace('vec3 earth=geology(n,d,l,k);','n.xz=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*n.xz;vec3 earth=geology(n,d,l,k);')
+ planetMat.fragmentShader='uniform float appear;uniform float fracture;\n'+planetMat.fragmentShader.replace('gl_FragColor=vec4(c,1.);',`
+  vec3 shell=vec3(d.x*4.,sqrt(max(0.,k)),d.z*4.);
+  float seam=abs(fb(shell*5.+offset)-.51);
+  float heat=fracture*(.23+1.4*exp(-seam*26.)+fracture*.48);
+  c+=vec3(1.,.165,.011)*heat+vec3(1.,.65,.18)*max(0.,heat-1.);
+  gl_FragColor=vec4(c,appear);`)
+ const worldBall=mesh(orb,new T.SphereGeometry(1,96,64),planetMat,0,0,0)
+ const airHalo=aura(orb,0,0,-.04,3.8,3.8,0x68baff,.97)
+ const debris=[],chips=new T.InstancedMesh(stone,new T.MeshBasicMaterial({vertexColors:false}),570),piece=new T.Object3D()
+ stage.add(chips);chips.frustumCulled=false
+ for(let i=0;i<chips.count;i++){
+  const a=rand()*pi*2,len=.65+rand()*3.5
+  debris.push([V(cos(a)*len,sin(a)*len,.5+rand()*2.2),rand()*.84,rand()**4*.046+.006])
+  chips.setColorAt(i,C(['#ff8833','#ffeabb','#fc4012','#632233','#ffb764'][i%5]))
+ }
+ const rubble=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x492b23,roughness:.89,flatShading:true}),76)
+ rubble.frustumCulled=false;stage.add(rubble)
+ const faults=Array.from({length:76},(_,i)=>{
+  let z=1-(i+.5)/38,a=i*2.39996,u=Math.sqrt(1-z*z)
+  return [V(cos(a)*u,sin(a)*u,z),.14+rand()*.17,.35+rand()*2.2,rand()*.44]
+ })
+ const strands=Array.from({length:19},(_,i)=>[tube(stage,i%2?fire:'#ab2214',0,0,0,.005,1,.028,5),rand()-.5,rand()*2.3])
+ const cabinGlow=new T.PointLight(0xff5115,0,4)
+ cab.add(cabinGlow);cabinGlow.position.set(-.3,.1,-1.3)
+ // Optical scatter in the windshield. Render in linear light before display conversion.
+ const film=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
+ const buffer=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true})
+ const glass=new T.ShaderMaterial({
+  uniforms:{wakes:{value:wakes},image:{value:buffer.texture},time:{value:0},tremor:{value:0}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`
+  varying vec2 v;uniform sampler2D image;uniform float time,tremor;uniform vec3 wakes[16];
+  void main(){
+   vec2 p=v-.5;
+   float r=dot(p,p);
+   vec2 bend=p*r*(.004+.028*tremor);
+   vec2 shear=vec2(0.);
+   for(int i=0;i<16;i++){
+    vec2 delta=v-wakes[i].xy;
+    float d2=dot(delta,delta);
+    shear+=(delta+.4*vec2(delta.y,-delta.x))*wakes[i].z*exp(-d2*126.)/(1.+520.*d2);
+   }
+   vec2 uv=clamp(v+shear,.001,.999);
+   bend+=shear*.18;
+   vec3 col=texture2D(image,uv).rgb;
+   col.r=texture2D(image,uv+bend).r;col.b=texture2D(image,uv-bend).b;
+   vec3 fog=.48*texture2D(image,uv,3.8).rgb+.52*texture2D(image,uv,5.6).rgb;
+   col+=max(vec3(0.),fog-.044)*vec3(.69,.46,.29);
+   col+=fog*.13;
+   col*=vec3(1.,.97,1.04)*(1.-smoothstep(.06,.54,r)*.76);
+   float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.7,78.2))+floor(time*24.))*43758.5);
+   gl_FragColor=vec4(max(vec3(.0005),col+(grain-.5)*.003),1.);
+   #include <colorspace_fragment>
+  }`})
+ film.add(new T.Mesh(new T.PlaneGeometry(2,2),glass))
+ // Keep the live flight shader and its celestial reference frame. Only the
+ // planet recedes. The foreground sphere takes over when it clears the limb.
+ const outer=sky.clone(),vault=mesh(stage,globe.geometry,outer,0,0,0)
+ vault.renderOrder=-10;eye.far=4600
+ outer.uniforms.release={value:0}
+ outer.fragmentShader='uniform float release;\n'+outer.fragmentShader
+  .replace('float R=1.+h,k=', 'vec3 emptySky=c;float R=1.+h,k=')
+  .replace('gl_FragColor=vec4(c,1.);','gl_FragColor=vec4(mix(c,emptySky,release),1.);')
+ const entry=new T.Quaternion(),centered=new T.Quaternion().setFromAxisAngle(V(1,0,0),pi/2)
+ 
+ let altitude=0
+ function reset(){
+  const u=planetMat.uniforms
+  skySetup(world,u);u.warp.value=0;u.alt.value=u.radius.value*3;u.sats.value=0;u.belts.value=0;u.thumbnail.value=0
+  airHalo.material.color.set(world.dead?.accent||world.palette[4])
+  skySetup(world,outer.uniforms)
+  altitude=sky.uniforms.alt.value
+  entry.copy(cam.quaternion).invert().multiply(globe.quaternion)
+
+  outer.uniforms.warp.value=0
+  outer.uniforms.travel.value.copy(sky.uniforms.travel.value)
+  outer.uniforms.belt.value=sky.uniforms.belt.value
+ }
+ function paint(t){
+  const step=(a,b)=>S(a,b,t),arrival=step(4,17),reach=step(12.9,16.6),pinch=step(15.3,17.4),lift=step(17,21),offer=step(20.6,25),bite=step(25.1,25.64),eat=step(25.19,26.75),withdraw=step(24.87,28.8)
+  const chew=step(26,26.9)-step(26.9,27.32)+.54*(step(27.5,28.22)-step(28.22,28.61))
+  const gape=step(17.2,24.35)*(1-bite)+.49*chew+.12*step(30,33)
+  const shock=exp(-abs(t-25.49)*4)+.48*exp(-abs(t-27.24)*5)+.37*exp(-abs(t-28.54)*5)
+  const stare=step(28.8,34.3),lean=step(20,25),leave=step(32,43),away=step(37,44)
+  const lock=step(0,6.6)
+  vault.quaternion.copy(entry).slerp(centered,lock)
+  const u=outer.uniforms
+  const factor=step(1.15,10.4)
+  u.tm.value=clock+t
+  u.alt.value=mix(mix(altitude,u.radius.value*27.1,factor**2),u.radius.value*2.62,away)
+  if(hunger.bitten){u.ruin.value=9;u.ember.value.set('#ff7139');u.aberration.value=0}
+  u.release.value=step(9.8,10.5)*(1-step(30,37))
+  u.belts.value=world.rings*(1-step(5,9))
+  u.sats.value=t<9?sky.uniforms.sats.value:0
+  sky.uniforms.satellites.value.forEach((v,i)=>{u.satellites.value[i].copy(v);u.satellites.value[i].w*=1-step(6,9)})
+  const depth=1-step(6.6,17)
+  // Short mantle contractions drive a surge, then a long glide into deep space.
+  const kick=step(33.7,35.3),second=step(36.55,38.25),third=step(39.45,41.1)
+  const drift=step(32,44)
+  god.position.set(1.8*arrival-1.28*lean-6*kick-13*second-16*drift,
+   1.1-.94*lean+3*kick+7*second+10*third+19*drift,
+   -26+lean*6+stare*1.6-26*(exp(3.5*depth)-1)-10*kick-28*second-70*third-172*drift**2)
+  god.visible=t>5.5&&t<43.95
+  god.scale.setScalar((.3+.7*step(5.5,10))*(1-step(39,44)))
+  skull.rotation.set(.21-.14*reach-.09*lean+.09*stare+.033*shock,-.17*reach+.18*offer,.15*sin(t*.23)-.16*lift+.23*offer)
+  skull.scale.set(.74,.704,.87)
+  main.intensity=(.85+.22*cos(t*.85))*step(10,19)
+  back.intensity=.92+2.21*step(5,15)
+  eyes.forEach((v,i)=>{v.scale.y=.02+step(10+i*.05,15+i*.045)*(.81+.19*sin(i+t*.64));v.visible=t>10+i*.05})
+  maw.scale.set(.87+.22*gape,.34+.61*gape+.054*sin(t*1.49),1)
+  rows.forEach((m,i)=>{m.rotation.z=.15*sin(i+t*.34)+i*(.18*gape+.39*eat);m.position.z=4-1.35*i+.33*sin(2*t+i)})
+  gullet.material.opacity=.16+gape*.33+shock*.6
+  const target=V(-2.44*lift+.03*sin(t),1.21*lift+.08*sin(.9*t),-13.2+1.7*lift)
+  const mouth=V(.54,-.27,-14.53)
+  target.lerp(mouth,offer)
+  orb.position.copy(target);orb.position.z-=eat*1.2
+  const size=.47*(1-eat)
+  orb.scale.set(size*(1+.35*bite),size*(1-.85*bite),size)
+  orb.visible=t>=9.8&&t<26.75
+  planetMat.opacity=planetMat.uniforms.appear.value=step(9.8,10.5);airHalo.material.opacity=planetMat.opacity*.64
+  planetMat.uniforms.spin.value=t*.057+lift*.27+eat
+  planetMat.uniforms.tm.value=t;planetMat.uniforms.fracture.value=.11*pinch+1.48*step(24,25.65)
+  if(god.visible)swim(t,target,reach,pinch,withdraw)
+  furnace.position.copy(orb.position);furnace.position.z+=1.02
+  furnace.intensity=reach*(3+5*pinch)*(1-eat)+shock*113+chew*21+stare*10*(1-leave)
+  cabinGlow.intensity=(.039*reach+.46*shock)*(1-leave)
+  chips.visible=t>24.82&&t<30.7
+  if(chips.visible){
+   debris.forEach(([dir,offset,s],i)=>{
+    const u=cl((t-24.82-offset)/4.92),k=sin(pi*pow(u,.48))
+    piece.position.copy(mouth).addScaledVector(dir,k)
+    piece.position.y-=2.3*u*k
+    piece.position.z-=2*u
+    piece.rotation.set(t*3+i,i,t*2)
+    piece.scale.set(s*k,s*k,s*k*(i%4?1.8:5.8))
+    piece.updateMatrix();chips.setMatrixAt(i,piece.matrix)
+   })
+   chips.instanceMatrix.needsUpdate=true
+  }
+  rubble.visible=t>24.78&&t<29.4
+  if(rubble.visible){
+   faults.forEach(([dir,s,r,delay],i)=>{
+    const u=cl((t-24.78-delay)/4.08),expand=S(0,.155,u),infall=S(.21,1,u)
+    const radius=(.81+expand*r)*(1-infall)
+    piece.position.copy(mouth).addScaledVector(dir,radius)
+    piece.position.y-=sin(pi*u)*u*2
+    piece.position.z-=1.4*infall
+    piece.rotation.set(t*1.73+i,2*t,i+t*2.23)
+    piece.scale.set(s,s*.48,s*1.52).multiplyScalar((1-infall)*S(0,.047,u))
+    piece.updateMatrix();rubble.setMatrixAt(i,piece.matrix)
+   })
+   rubble.instanceMatrix.needsUpdate=true
+  }
+  for(const [m,x,delay] of strands){
+   let u=cl((t-25.28-delay*.46)/3.8)
+   m.visible=u>0&&u<1
+   if(m.visible)link(m,V(.53+x*2.8,-.4,-13.56),V(.53+x*3.6+sin(t*3+x)*.1,-.4-(2+delay)*sin(pi*u),-13.36))
+  }
+  eye.fov=cam.fov;eye.aspect=cam.aspect;eye.updateProjectionMatrix()
+  const wave=step(3,10)*(1-away)
+  eye.rotation.set(wave*(.009*sin(t*.56)+.019*shock*sin(71*t)),wave*(.008*sin(.32*t)+.014*shock*cos(59*t)),wave*.012*sin(t*.45))
+  eye.updateMatrixWorld()
+  for(let i=0;i<16;i++){
+   const arm=swimmers[i%8],q=wakes[i]
+   q.copy(arm.path[i<8?23:46]).applyMatrix4(god.matrixWorld)
+   const strength=god.visible&&q.z<-.5?wave*(.51+.16*sin(t*1.32+i)):0
+   q.project(eye).multiplyScalar(.5).addScalar(.5);q.z=strength
+  }
+  const previous=ren.getRenderTarget(),w=ren.domElement.width,h=ren.domElement.height
+  if(w!==buffer.width||h!==buffer.height)buffer.setSize(w,h)
+  ren.setRenderTarget(buffer)
+  ren.render(stage,eye)
+  ren.setRenderTarget(previous)
+  glass.uniforms.time.value=t;glass.uniforms.tremor.value=shock
+  ren.render(film,lens)
+  // Composite the actual cockpit and its active instruments, preserving the flight camera.
+  const hidden=scene.children.filter(m=>m.visible&&m!==cab&&!m.isLight)
+  for(const m of hidden)m.visible=false
+  const clear=ren.autoClear;ren.autoClear=false;ren.clearDepth()
+  ren.render(scene,cam);ren.autoClear=clear
+  for(const m of hidden)m.visible=true
+ }
+ return {reset,paint,stop(){cabinGlow.intensity=0}}
+}
+function hungerCall(prev,t){
+ // Coupled low partials with a slow glottal flutter, answered by short descending calls.
+ for(const [at,pitch,pan] of [[6.4,49,-.41],[13.2,38,.22],[21.5,31,-.15],[29.5,41,0],[35,52,.59]]){
+  if(prev>=at||t<at)continue
+  const hit=voice(pan,1,false)
+  hit(pitch*13,pitch*2.7,3.8,.165,0,'noise',1.14,3)
+  for(let i=0;i<3;i++){
+   const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),p=pitch*[1,1.51,2.025][i]
+   osc.type=i?'sine':'triangle'
+   osc.frequency.setValueAtTime(p,now);osc.frequency.exponentialRampToValueAtTime(p*1.52,now+1.6);osc.frequency.exponentialRampToValueAtTime(p*.64,now+4.4)
+   const env=gain.gain;env.setValueAtTime(0,now)
+   for(let j=1;j<=96;j++){
+    const u=j/96
+    env.linearRampToValueAtTime(.063*sin(pi*u)**2*(.64+.36*sin(u*121+u*u*64+i)),now+4.4*u)
+   }
+   osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+4.41)
+  }
+ }
+ for(const [at,p,pan] of [[8.9,618,.54],[11.3,432,-.64],[16.4,367,.35],[19.9,550,-.25],[27.5,282,0],[32.5,404,.24],[38.3,696,-.31]]){
+  if(prev>=at||t<at)continue
+  for(let i=0;i<3;i++){
+   const hit=voice(pan*(i===1?-1:1),1,false),a=i*.39+i*i*.053,k=p*(1-.18*i)
+   hit(k,k*2.07,.23,.033,a,'sine',.081)
+   hit(k*1.82,k*.59,.54,.026,a+.095,'sine',.059)
+   hit(k*4,k*1.1,.38,.034,a,'noise',.04,7)
+   hit(k*1.7,k*.57,1.02,.009,a+.55,'sine',.1)
+  }
+ }
+}
+function makeIntervention(){
+ const stage=new T.Scene(),eye=new T.PerspectiveCamera(67,1,.04,4600)
+ let seed=31872
+ const rand=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+ const ivory=new T.MeshStandardMaterial({color:0xd9cdb7,roughness:.55,flatShading:true})
+ const blind='!#010104',fire='!#a63a16',blood='#5c1218'
+ function link(m,a,b){
+  m.position.copy(a).lerp(b,.5)
+  m.scale.y=a.distanceTo(b)
+  m.quaternion.setFromUnitVectors(up,tmp.subVectors(b,a).normalize());return m
+ }
+ const up=V(0,1,0),tmp=V()
+ function key(color,str,x,y,z){const l=new T.DirectionalLight(color,str);l.position.set(x,y,z);stage.add(l);return l}
+ stage.add(new T.HemisphereLight(0x95889e,0x44112c,.55))
+ const main=key(0xffc28c,2.1,-6,9,5),back=key(0xa8c6df,5.2,6,3,-4)
+ key(0xfaa772,1.26,-3,-1,-3)
+ const furnace=new T.PointLight(0xff430b,0,13);stage.add(furnace)
+ // A continuous folded mantle around an oesophagus. The inner folds close
+ // independently and their roots travel with the mouth rather than the camera.
+ const god=group(stage),skull=group(god),maw=group(skull)
+ const hide=stationMap(1024,512,(g,w,h)=>{
+  const data=g.createImageData(w,h)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=4*(y*w+x),bend=field(x,y,69,117)*56+field(x,y,13,925)*7
+   const furrow=sin(.47*(x+bend)+.027*y),v=53+90*field(x,y,28,882)+36*field(x,y,5,34)+34*furrow+rand()*19
+   data.data[k]=v;data.data[k+1]=v;data.data[k+2]=v;data.data[k+3]=255
+  }
+  g.putImageData(data,0,0)
+ })
+ hide.wrapS=T.RepeatWrapping
+ const carapace=new T.MeshStandardMaterial({color:0x817d76,map:hide,bumpMap:hide,bumpScale:.21,roughness:.52,side:T.DoubleSide})
+ const muscle=new T.MeshStandardMaterial({color:0x61292a,map:hide,bumpMap:hide,bumpScale:.11,roughness:.39,side:T.DoubleSide})
+ function fold(parent,rings,material,phase,rough){
+  const pos=[],uv=[],idx=[],N=192
+  rings.forEach(([r,z],j)=>{
+   for(let i=0;i<=N;i++){
+    const a=2*pi*i/N,u=sin(7*a+phase)+.61*sin(17*a+phase)+.38*cos(41*a+j*.25)
+    const radius=r*(1+rough*u+.038*sin(3*a))
+    pos.push(radius*cos(a),radius*sin(a),z+u*r*rough*.58+.12*cos(59*a+phase))
+    uv.push(i/N,j/(rings.length-1))
+    let k=j*(N+1)+i
+    if(i&&j)idx.push(k-N-2,k-1,k,k-N-2,k,k-N-1)
+   }
+  })
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(idx);g.computeVertexNormals();return mesh(parent,g,material,0,0,0)
+ }
+ fold(skull,[[1,-4],[4,-2],[5.3,1],[6.4,1.33],[7.2,.26],[7.7,-2.4],[5,-5]],carapace,.3,.054)
+ ball(skull,blind,0,0,-2.1,6.2,5.1,1.3)
+ const gullet=aura(maw,0,0,.26,11,13,0xa61c08,.38)
+ const rows=[]
+ for(let j=0;j<4;j++){
+  const row=group(maw,0,0,4-j*1.35),r=4.88-j*.88
+  rows.push(row)
+  fold(row,[[r-.58,-1.7],[r-.61,-.2],[r-.36,.28],[r,.51],[r+.52,.16],[r+1.35,-.3],[r+2.6,-2.14]],j?muscle:carapace,j,.044)
+  const count=116-j*17,teeth=new T.InstancedMesh(new T.ConeGeometry(1,1,6),ivory,count*2)
+  row.add(teeth)
+  const tool=new T.Object3D()
+  for(let i=0;i<count;i++){
+   const a=2*pi*(i+.22*j)/count,k=r-.13+.17*sin(a*7+j),l=(.4+rand()**2*1.43)*(1-j*.119)
+   const start=V(cos(a)*k,sin(a)*k,.34),mid=V(cos(a+.024)*(k-l*.36),sin(a+.024)*(k-l*.36),.54+.35*l),tip=V(cos(a+.03)*(k-l),sin(a+.03)*(k-l),-.19*l)
+   for(let n=0;n<2;n++){
+    const width=n?.048:.069+rand()*.067
+    link(tool,n?mid:start,n?tip:mid);tool.scale.x=tool.scale.z=width;tool.updateMatrix()
+    teeth.setMatrixAt(2*i+n,tool.matrix)
+    teeth.setColorAt(2*i+n,C('#ddd3bb').multiplyScalar((.35+rand()*.79)*(1-.19*j)))
+   }
+  }
+ }
+ // Scalloped, translucent bell. Pulses travel from the apex to the skirt.
+ const tide={value:0}
+ const membrane=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+  uniforms:{t:tide},vertexShader:`
+  uniform float t; varying vec2 st;varying float side;
+  void main(){
+   st=uv;
+   float a=uv.x*6.283185,v=uv.y,b=t*1.04-2.6*v;
+   float radius=sin(v*1.88)*(8.3+.68*cos(8.*a)+.28*sin(17.*a+v*6.));
+   radius*=1.+.14*sin(b)+.09*v*sin(t*.71+a*3.);
+   float h=13.7-12.*pow(v,1.64)+1.15*cos(b)+v*v*(1.15*cos(8.*a)+.61*sin(a*5.+t));
+   vec3 q=vec3(radius*cos(a)+.11*h*sin(t*.43),h,radius*sin(a)-6.1-.27*h);
+   side=sin(a);gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
+  }`,fragmentShader:`
+  uniform float t; varying vec2 st;varying float side;
+  void main(){
+   float a=st.x*6.283185,v=st.y;
+   float wave=.5+.5*cos(t*1.04-v*2.6);
+   float vein=pow(.5+.5*cos(16.*a+1.6*v*sin(8.*a+v*4.)),17.);
+   float thread=pow(.5+.5*cos(112.*a+6.*sin(a*16.+v*6.+t*.4)),8.);
+   float rim=exp(-abs(v-.969)*100.);
+   float lum=vein*.37+thread*.15+rim+.17*wave+.36*pow(1.-abs(side),3.);
+   vec3 c=mix(vec3(.016,.023,.055),vec3(.16,.33,.41),lum)+vec3(.3,.095,.044)*rim;
+   gl_FragColor=vec4(c,.29+.47*lum);
+  }`})
+ const bell=mesh(god,new T.PlaneGeometry(1,1,192,48),membrane,0,0,0)
+ bell.frustumCulled=false
+ const eyes=[]
+ for(let s of [-1,1])for(let i=0;i<8;i++){
+  const r=i?.065+rand()*.1:.41,x=s*(4.2+i*.33),y=2.54+.38*sin(i*.69)
+  const socket=group(skull,x,y,2.4-i*.38)
+  ball(socket,blind,0,0,0,r*2,r*1.4,r)
+  const iris=group(socket,0,0,r*.88);eyes.push(iris)
+  ball(iris,'!#fff0c7',0,0,0,r*1.13,r*.72,r*.51)
+  if(!i){ball(iris,blind,0,0,r*.49,r*.77,r*.16,r*.16);aura(iris,0,0,r,2.6,1.74,0xffbc8c,.52)}
+ }
+ // Parallel transport keeps a sucker row on the inside of a bending arm.
+ const flesh=new T.MeshStandardMaterial({color:0x565466,map:hide,bumpMap:hide,bumpScale:.105,roughness:.43,side:T.DoubleSide})
+ const fringe=new T.MeshStandardMaterial({color:0x576879,roughness:.54,emissive:0x070d14})
+ const sucker=new T.MeshStandardMaterial({color:0x9b7363,roughness:.6,emissive:0x210b09})
+ const cupGeo=new T.TorusGeometry(1,.27,5,9),axis=V(0,0,1)
+ const wakes=Array.from({length:16},()=>new T.Vector3())
+ function tentacle(parent,width,N,thin=false){
+  const M=thin?5:12,g=new T.BufferGeometry(),idx=[],uv=[],p=new T.BufferAttribute(new Float32Array((N+1)*(M+1)*3),3)
+  const norm=new T.BufferAttribute(new Float32Array(p.array.length),3)
+  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+   uv.push(j/M,i/N)
+   const k=i*(M+1)+j
+   if(j&&i)idx.push(k-M-2,k,k-M-1,k-M-2,k-1,k)
+  }
+  g.setIndex(idx);g.setAttribute('position',p.setUsage(T.DynamicDrawUsage));g.setAttribute('normal',norm);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  const body=mesh(parent,g,thin?fringe:flesh,0,0,0);body.frustumCulled=false
+  const path=Array.from({length:N+1},()=>V()),dir=V(),lateral=V(),dorsal=V(),radial=V()
+  const tool=new T.Object3D(),cups=thin?null:new T.InstancedMesh(cupGeo,sucker,N*2)
+  if(cups){parent.add(cups);cups.frustumCulled=false}
+  function bend(t){
+   let count=0
+   dorsal.set(0,0,1)
+   for(let i=0;i<=N;i++){
+    const u=i/N,q=path[i],radius=width*pow(1.004-u,1.18)*(.94+.06*cos(24*u-t*2))
+    dir.subVectors(path[min(N,i+1)],path[max(0,i-1)]).normalize()
+    lateral.crossVectors(dir,dorsal).normalize();dorsal.crossVectors(lateral,dir).normalize()
+    for(let j=0;j<=M;j++){
+     const a=j*2*pi/M,k=i*(M+1)+j
+     radial.copy(lateral).multiplyScalar(cos(a)).addScaledVector(dorsal,sin(a))
+     norm.setXYZ(k,radial.x,radial.y,radial.z)
+     p.setXYZ(k,q.x+radial.x*radius,q.y+radial.y*radius,q.z+radial.z*radius)
+    }
+    if(cups&&u>.1&&u<.95&&(i%2===0||u>.62))for(let side of [-1,1]){
+     radial.copy(dorsal).multiplyScalar(.866).addScaledVector(lateral,side*.5)
+     tool.position.copy(q).addScaledVector(radial,radius*.98)
+     tool.quaternion.setFromUnitVectors(axis,radial);tool.scale.setScalar(radius*.227);tool.updateMatrix()
+     cups.setMatrixAt(count++,tool.matrix)
+    }
+   }
+   if(cups){cups.count=count;cups.instanceMatrix.needsUpdate=true}
+   norm.needsUpdate=p.needsUpdate=true
+  }
+  return {path,bend}
+ }
+ const swimmers=[]
+ for(let i=0;i<32;i++){
+  const a=(i%8)*pi/4+.34+Math.floor(i/8)*.081
+  swimmers.push({...tentacle(god,i<8?1.32+rand()*.54:.026+rand()*.097,i<8?68:42,i>=8),a,len:26+rand()*19,phi:i*2.39})
+ }
+ const hunters=[-1,1].map(s=>{
+  const limb=tentacle(god,1.04,84)
+  const control=Array.from({length:12},()=>V())
+  return {...limb,s,control,curve:new T.CatmullRomCurve3(control)}
+ })
+ const bank=new T.Euler()
+ function heading(t){return bank.set(0,0,.105*sin(t*.48))}
+ function swim(t,target,reach,pinch,withdraw){
+  tide.value=t
+  const pulse=sin(1.04*t)
+  god.position.y+=(.74*pulse+.44*sin(t*.47))*(1-S(25,27,t))
+  god.rotation.copy(heading(t))
+  god.updateMatrixWorld(true)
+  swimmers.forEach(({path,bend,a,len,phi},i)=>{
+   const n=path.length-1,side=cos(a)>0?1:-1
+   const dir=a+.105*pulse*side
+   path[0].set(4.05*cos(dir),.5+3.1*sin(dir),-1)
+   // Bend waves slow at the roots and accelerate out to the free tips.
+   for(let j=1;j<=n;j++){
+    const u=j/n,wave=t*.87-u*6+phi,roll=sin(wave)
+    const b=dir+.48*roll+u*1.16*sin(t*.78-7*u+phi*.48)+side*u*u*(2.45+1.75*sin(t*.46+phi))
+    const z=.33*cos(5*u+phi-t*.63)+.21*cos(phi)-.08
+    tmp.set(cos(b),sin(b)-u*.34,z).normalize()
+    path[j].copy(path[j-1]).addScaledVector(tmp,len/n)
+   }
+   bend(t)
+  })
+  const focus=god.worldToLocal(target.clone())
+  for(const {path,bend,s,control:c,curve} of hunters){
+   const grip=reach*(1-withdraw),wave=sin(t*.72+s)
+   c[0].set(3.9*s,1.25,-.2)
+   c[1].set(7.35*s,-.68*s+.88*wave,2.1)
+   c[2].set(s*(8.22+1.12*wave),-2.85*s+wave,4.32)
+   c[3].set(s*(6.61+.84*wave),-3.65*s+wave,6.24)
+   for(let j=4;j<12;j++){
+    const u=(j-4)/7
+    c[j].set(s*(6+9*u+4*sin(4*u+t*.66)),s*(-4-6*u+3*sin(6*u+t)),5+2*wave+u)
+    const angle=-.29+u*1.97,dist=.51+3.52*(1-u)**3+1.91*(1-pinch)
+    const tip=V(s*dist*cos(angle),-s*dist*sin(angle),.13*sin(3*angle)-3.4*(1-u)**3).add(focus)
+    c[j].lerp(tip,grip)
+   }
+   // Smooth the elbow as the free-swimming wave becomes a load-bearing curl.
+   c[2].lerp(tmp.copy(c[1]).lerp(c[3],.5),.26)
+   c[3].lerp(tmp.copy(c[2]).lerp(c[4],.5),.48)
+   c[4].lerp(tmp.copy(c[3]).lerp(c[5],.5),.44)
+   for(let i=0;i<path.length;i++)curve.getPoint(i/(path.length-1),path[i])
+   bend(t)
+  }
+ }
+ const orb=group(stage),planetMat=sky.clone()
+ planetMat.side=T.FrontSide;planetMat.depthWrite=true;planetMat.transparent=true
+ // Convert each sphere vertex to a ray through the same world shader as the flight view.
+ planetMat.vertexShader=planetMat.vertexShader.replace('ray=position;', 'ray=position;')
+ planetMat.uniforms.fracture={value:0};planetMat.uniforms.appear={value:1}
+ planetMat.uniforms.spin={value:0}
+ planetMat.fragmentShader='uniform float spin;\n'+planetMat.fragmentShader.replace('vec3 d=normalize(ray),l=', 'vec3 v=normalize(ray);vec3 d=normalize(vec3(v.x,v.z-4.,v.y)),l=').replace('vec3 earth=geology(n,d,l,k);','n.xz=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*n.xz;vec3 earth=geology(n,d,l,k);')
+ planetMat.fragmentShader='uniform float appear;uniform float fracture;\n'+planetMat.fragmentShader.replace('gl_FragColor=vec4(c,1.);',`
+  vec3 shell=vec3(d.x*4.,sqrt(max(0.,k)),d.z*4.);
+  float seam=abs(fb(shell*5.+offset)-.51);
+  float heat=fracture*(.23+1.4*exp(-seam*26.)+fracture*.48);
+  c+=vec3(1.,.165,.011)*heat+vec3(1.,.65,.18)*max(0.,heat-1.);
+  gl_FragColor=vec4(c,appear);`)
+ const worldBall=mesh(orb,new T.SphereGeometry(1,96,64),planetMat,0,0,0)
+ const airHalo=aura(orb,0,0,-.04,3.8,3.8,0x68baff,.97)
+ const piece=new T.Object3D()
+ // A single round, drawn from the starboard gun to the upper lip.
+ const tracer=tube(stage,new T.MeshBasicMaterial({color:C('#fff9dc').multiplyScalar(12)}),0,0,0,.052,1)
+ const spark=aura(stage,0,0,0,3,3,0xffbb60,1)
+ const spray=new T.InstancedMesh(leaf,new T.MeshBasicMaterial({color:C('#ffbb55').multiplyScalar(5)}),56)
+ spray.frustumCulled=false;stage.add(spray)
+ const gut=new T.Scene(),beat={value:0}
+ const noiseGL=`
+ float h(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+ float n(vec3 p){
+  vec3 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
+  vec2 k=vec2(0,1);
+  return mix(mix(mix(h(i),h(i+k.yxx),u.x),mix(h(i+k.xyx),h(i+k.yyx),u.x),u.y),
+   mix(mix(h(i+k.xxy),h(i+k.yxy),u.x),mix(h(i+k.xyy),h(i+1.),u.x),u.y),u.z);
+ }
+ float fb(vec3 p){return .56*n(p)+.27*n(p*2.13)+.12*n(p*4.51)+.05*n(p*9.3);}
+ `
+ // Peristaltic folds open out into a succession of much larger chambers.
+ const lining=mesh(gut,new T.PlaneGeometry(1,1,160,590),new T.ShaderMaterial({
+  uniforms:{t:beat},side:T.DoubleSide,vertexShader:`
+  uniform float t;varying vec3 q;varying float ridge;
+  void main(){
+   float a=uv.x*6.283185,z=uv.y*389.-6.,b=a+.017*z+.14*sin(.18*z+t);
+   float lumen=mix(2.1,14.,smoothstep(0.,38.,z))*(1.+.22*sin(.089*z)-.15*sin(z*.29-t*4.));
+   ridge=sin(11.*b+sin(7.*b+z*.13))+.48*cos(23.*b-z*.11)+.24*sin(49.*b);
+   float r=lumen*(1.+.118*ridge+.064*sin(4.*a+z*.71-t));
+   q=vec3(r*cos(a),r*sin(a),-z);
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
+  }`,fragmentShader:noiseGL+`
+  uniform float t;varying vec3 q;varying float ridge;
+  void main(){
+   float d=length(q+vec3(0,0,t*16.));
+   vec3 p=q*.33+vec3(0.,0.,t*.38);
+   float s=fb(p),v=fb(p*3.+s*4.),vein=exp(-85.*abs(v-.43));
+   float pulse=.5+.5*cos(q.z*.31+t*3.+s*6.);
+   vec3 tissue=mix(vec3(.12,.008,.004),vec3(.034,.009,.075),smoothstep(.2,.72,s));
+   vec3 c=tissue*(.1+1.6*pow(max(0.,s+.24*ridge),3.))*(.32+pulse);
+   c+=vec3(.51,.083,.012)*vein*pow(s,2.)*pulse;
+   c+=vec3(.23,.48,.65)*pow(max(0.,v+.12*ridge),12.)*(.25+pulse);
+   gl_FragColor=vec4(c*exp(-.027*d),1.);
+  }`}),0,0,0)
+ lining.frustumCulled=false
+ const shards=new T.InstancedMesh(stone,new T.MeshStandardMaterial({roughness:.65,flatShading:true}),1900)
+ gut.add(shards,new T.HemisphereLight(0x899fcf,0x331328,.56))
+ const emberLight=new T.PointLight(0xff6327,70,23);gut.add(emberLight)
+ const blueLight=new T.DirectionalLight(0x79bfff,2);blueLight.position.set(-5,3,-4);gut.add(blueLight)
+ const wrecks=[]
+ for(const [x,y,z,r,color] of [[-5,1,28,3.8,0x34758a],[6,-2,67,4.7,0xa7724b],[-5,-3,101,4,0x72816b],[5,4,144,5,0xa99a83],[-6,1,188,5,0x405ba3],[5,-2,232,3.9,0x995341],[-6,3,279,4.9,0x43888e]]){
+  const m=mesh(gut,new T.SphereGeometry(r,80,48),new T.ShaderMaterial({side:T.DoubleSide,
+   uniforms:{rockTint:{value:C(color)},seed:{value:z}},vertexShader:`
+   varying vec3 p,N;void main(){p=normal;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:noiseGL+`
+   varying vec3 p,N;uniform vec3 rockTint;uniform float seed;
+   void main(){
+    vec3 u=p*3.+seed;float a=fb(u),s=fb(u*3.+a*4.);
+    float f=abs(a+.12*s-.57);
+    if(p.x*.71+p.y*.41+p.z*.58+s*.65>.96||f<.007)discard;
+    vec3 col=mix(rockTint*.25,rockTint*1.9,smoothstep(.43,.58,s))*(.11+max(0.,dot(normalize(N),vec3(-.72,.47,.45))));
+    col+=vec3(2.5,.28,.016)*exp(-f*93.)*(.5+s);
+    col+=vec3(.15,.43,.75)*pow(1.-abs(normalize(N).z),4.);
+    if(!gl_FrontFacing)col=vec3(.92,.088,.008)*s*s;
+    gl_FragColor=vec4(col,1.);
+   }`}),x,y,-z)
+  wrecks.push(m)
+ }
+ for(let i=0;i<shards.count;i++){
+  const m=wrecks[i%wrecks.length],a=rand()*pi*2,r=2+rand()*9,k=.016+rand()**7*.58
+  if(i<900)piece.position.copy(m.position).add(V(r*cos(a),r*.45*sin(a)+rand(),r*sin(a)))
+  else piece.position.set(r*cos(a),r*sin(a),-rand()*315)
+  piece.rotation.set(a,i,i*.17);piece.scale.set(k,k*.48,k*1.45);piece.updateMatrix()
+  shards.setMatrixAt(i,piece.matrix);shards.setColorAt(i,C(i%11?0x65525a:0xff9f49))
+ }
+ // Lens the moving wreckage itself through the accretion discs.
+ const depths=new T.WebGLRenderTarget(1,1)
+ const gates=new T.Scene()
+ const lenses=[]
+ for(const [x,y,z,r,kind,tilt] of [[4,1,46,2.4,0,-.31],[-5,2,84,2.8,1,.48],[4,0,121,2.7,0,.64],[-4,-2,166,2.4,0,-.47],[4,2,210,3,1,.21],[-4,1,253,2.5,0,.27],[0,0,320,5,1,-.12]]){
+  const m=mesh(gates,new T.PlaneGeometry(8*r,8*r),new T.ShaderMaterial({
+   transparent:true,depthWrite:false,uniforms:{t:beat,bg:{value:depths.texture},size:{value:new T.Vector2()},kind:{value:kind},fadeIn:{value:0}},
+   vertexShader:`varying vec2 p;varying vec3 center;
+    void main(){p=8.*(uv-.5);vec4 c=projectionMatrix*modelViewMatrix*vec4(0.,0.,0.,1.);center=c.xyw;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:noiseGL+`
+    varying vec2 p;varying vec3 center;uniform sampler2D bg;uniform vec2 size;uniform float t,kind,fadeIn;
+    void main(){
+     float d=length(p),a=atan(p.y,p.x);if(d>3.9)discard;
+     vec2 uv=gl_FragCoord.xy/size,offset=uv-.5-.5*center.xy/center.z;
+     vec3 c=texture2D(bg,clamp(uv-offset*1.1/max(.1,d*d),.001,.999)).rgb;
+     float ring=abs(d-1.),rim=.025/(ring+.014);
+     if(kind<.5){
+      float y=abs(p.y)-.88*exp(-p.x*p.x*1.23);
+      float band=length(vec2(p.x,y*5.));
+      float dust=fb(vec3(band*9.,cos(a+t*1.4)*3.,sin(a+t*1.4)*3.));
+      c*=smoothstep(.98,1.,d);
+      c+=vec3(1.,.34,.067)*(rim+smoothstep(.94,1.04,d)*exp(-abs(y)*5.)*dust*2.5*(1.-.22*p.x));
+      c+=vec3(1.,.77,.54)*exp(-ring*135.)*2.;c*=smoothstep(.72,.99,d);
+     }else{
+      float w=log(.015+ring),b=a+.55*w-t*.84;
+      float cloud=fb(vec3(5.*cos(b),5.*sin(b),w*2.+t*3.));
+      vec3 neb=mix(vec3(.015,.055,.18),vec3(.5,.12,.028),cloud)*pow(cloud*1.6,4.);
+      neb+=pow(h(floor(vec3(p*143.,3.))),110.)*2.;
+      c=mix(neb,c,smoothstep(.9,1.,d))+vec3(.27,.73,1.)*rim*(.45+cloud);
+     }
+     gl_FragColor=vec4(c,fadeIn*(1.-smoothstep(2.3,3.9,d)));
+    }`}),x,y,-z)
+  m.rotation.z=tilt;lenses.push(m)
+ }
+ function plunge(t,w,h){
+  beat.value=t
+  const z=t*16
+  gut.position.z=gates.position.z=z
+  emberLight.position.set(1,-2,-z-4)
+  wrecks.forEach((m,i)=>m.rotation.set(.17*t+i,.28*t+i*2,.12*t))
+  shards.rotation.z=t*.086
+  for(const m of lenses){
+   const u=m.material.uniforms,d=-m.position.z-z
+   u.size.value.set(w,h);u.fadeIn.value=(1-S(32,54,d))*(m.position.x?S(1,6,d):1)
+   m.visible=d>0&&d<54
+  }
+  depths.setSize(w,h)
+  ren.setRenderTarget(depths);ren.render(gut,eye)
+  ren.setRenderTarget(buffer)
+  ren.render(copyScene,lens)
+  const clear=ren.autoClear;ren.autoClear=false;ren.render(gates,eye);ren.autoClear=clear
+ }
+ const copyScene=new T.Scene()
+ mesh(copyScene,new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:depths.texture,depthTest:false,depthWrite:false}),0,0,0)
+ const cabinGlow=new T.PointLight(0xff5115,0,4)
+ cab.add(cabinGlow);cabinGlow.position.set(-.3,.1,-1.3)
+ // Optical scatter in the windshield. Render in linear light before display conversion.
+ const film=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
+ const buffer=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true})
+ const glass=new T.ShaderMaterial({
+  uniforms:{flash:{value:0},dark:{value:0},wakes:{value:wakes},image:{value:buffer.texture},time:{value:0},tremor:{value:0}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`
+  varying vec2 v;uniform sampler2D image;uniform float time,tremor,flash,dark;uniform vec3 wakes[16];
+  void main(){
+   vec2 p=v-.5;
+   float r=dot(p,p);
+   vec2 bend=p*r*(.004+.028*tremor);
+   vec2 shear=vec2(0.);
+   for(int i=0;i<16;i++){
+    vec2 delta=v-wakes[i].xy;
+    float d2=dot(delta,delta);
+    shear+=(delta+.4*vec2(delta.y,-delta.x))*wakes[i].z*exp(-d2*126.)/(1.+520.*d2);
+   }
+   vec2 uv=clamp(v+shear,.001,.999);
+   bend+=shear*.18;
+   vec3 col=texture2D(image,uv).rgb;
+   col.r=texture2D(image,uv+bend).r;col.b=texture2D(image,uv-bend).b;
+   vec3 fog=.48*texture2D(image,uv,3.8).rgb+.52*texture2D(image,uv,5.6).rgb;
+   col+=max(vec3(0.),fog-.044)*vec3(.69,.46,.29);
+   col+=fog*.13;
+   col*=1.-dark;
+   col=mix(col,vec3(.75,.91,1.),smoothstep(.0,.45,flash-r*.85));
+   col*=vec3(1.,.97,1.04)*(1.-smoothstep(.06,.54,r)*.76);
+   float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.7,78.2))+floor(time*24.))*43758.5);
+   gl_FragColor=vec4(max(vec3(.0005),col+(grain-.5)*.003),1.);
+   #include <colorspace_fragment>
+  }`})
+ film.add(new T.Mesh(new T.PlaneGeometry(2,2),glass))
+ // Keep the live flight shader and its celestial reference frame. Only the
+ // planet recedes. The foreground sphere takes over when it clears the limb.
+ const outer=sky.clone(),vault=mesh(stage,globe.geometry,outer,0,0,0)
+ vault.renderOrder=-10;eye.far=4600
+ outer.uniforms.release={value:0}
+ outer.fragmentShader='uniform float release;\n'+outer.fragmentShader
+  .replace('float R=1.+h,k=', 'vec3 emptySky=c;float R=1.+h,k=')
+  .replace('gl_FragColor=vec4(c,1.);','gl_FragColor=vec4(mix(c,emptySky,release),1.);')
+ const entry=new T.Quaternion(),centered=new T.Quaternion().setFromAxisAngle(V(1,0,0),pi/2)
+ 
+ let altitude=0
+ function reset(){
+  const u=planetMat.uniforms
+  skySetup(world.consumed?intactBody(world.id):world,u);u.warp.value=0;u.alt.value=u.radius.value*3;u.sats.value=0;u.belts.value=0;u.thumbnail.value=0
+  airHalo.material.color.set(world.dead?.accent||world.palette[4])
+  skySetup(world,outer.uniforms)
+  altitude=sky.uniforms.alt.value
+  entry.copy(cam.quaternion).invert().multiply(globe.quaternion)
+
+  outer.uniforms.warp.value=0
+  outer.uniforms.travel.value.copy(sky.uniforms.travel.value)
+  outer.uniforms.belt.value=sky.uniforms.belt.value
+ }
+ function paint(t){
+  const step=(a,b)=>S(a,b,t),arrival=step(4,17),reach=step(12.9,16.6),pinch=step(15.3,17.4),lift=step(17,21),offer=step(20.6,25)
+  const shot=24.06,hit=24.51,recoil=step(hit,25.24),aim=step(25.24,27.28),rush=step(27.29,30.05)
+  const withdraw=step(hit,25.46),lean=step(20,25),away=step(28,29.64),lock=step(0,6.6)*(1-step(43,49))
+  const gape=step(17.2,24.35)-.79*step(hit,24.88)+1.16*step(26.19,28.6)
+  const shock=.54*exp(-abs(t-shot)*13)+exp(-abs(t-hit)*8)+.82*exp(-abs(t-29.5)*3)
+  const inside=t>=29.7&&t<49.62,escape=step(48.95,49.62)-step(49.62,51.25)
+  vault.quaternion.copy(entry).slerp(centered,lock)
+  const u=outer.uniforms
+  const factor=step(1.15,10.4)*(1-step(43,49))
+  u.tm.value=clock+t
+  u.alt.value=mix(altitude,u.radius.value*27.1,factor**2)
+  u.release.value=step(9.8,10.5)*(1-step(43,49))
+  u.belts.value=world.rings*(1-step(5,9)+step(43,49))
+  u.sats.value=t<9||t>=49?sky.uniforms.sats.value:0
+  sky.uniforms.satellites.value.forEach((v,i)=>{u.satellites.value[i].copy(v);u.satellites.value[i].w*=1-step(6,9)+step(43,49)})
+  const depth=1-step(6.6,17)
+  const flinch=recoil-aim,flightPath=step(hit,29.1)
+  god.position.set((1.8*arrival-1.28*lean)*(1-aim)-3.4*flinch,
+   (1.1-.94*lean)*(1-aim)+2.4*flinch,
+   -26+lean*6-26*(exp(3.5*depth)-1)-8*recoil+6*aim+23*rush)
+  god.visible=t>5.5&&t<29.7
+  god.scale.setScalar(.3+.7*step(5.5,10))
+  skull.rotation.set((.21-.14*reach-.09*lean)*(1-aim)+.38*flinch,(-.17*reach+.18*offer)*(1-aim)-.41*flinch,(.15*sin(t*.23)-.16*lift+.23*offer)*(1-aim)+.38*flinch)
+  skull.scale.set(.74,.704,.87)
+  main.intensity=(.85+.22*cos(t*.85))*step(10,19)
+  back.intensity=.92+2.21*step(5,15)
+  eyes.forEach((v,i)=>{v.scale.y=.02+step(10+i*.05,15+i*.045)*(.81+.19*sin(i+t*.64)+.6*flinch);v.visible=t>10+i*.05})
+  maw.scale.set(.87+.22*gape,.34+.61*gape+.054*sin(t*1.49),1)
+  rows.forEach((m,i)=>{m.rotation.z=.15*sin(i+t*.34)+i*.18*gape;m.position.z=4-1.35*i+.33*sin(2*t+i)})
+  gullet.material.opacity=(.16+gape*.33)*(1-step(28,29.37))
+  const target=V(-2.44*lift+.03*sin(t),1.21*lift+.08*sin(.9*t),-13.2+1.7*lift)
+  target.lerp(V(.54,-.27,-14.53),offer)
+  target.x+=18*flightPath;target.y-=4*flightPath;target.z+=5*flightPath
+  orb.position.copy(target);orb.scale.setScalar(.47)
+  orb.visible=t>=9.8&&t<29.5
+  planetMat.opacity=planetMat.uniforms.appear.value=step(9.8,10.5);airHalo.material.opacity=planetMat.opacity*.64
+  planetMat.uniforms.spin.value=t*.057+lift*.27+flightPath*3
+  planetMat.uniforms.tm.value=t;planetMat.uniforms.fracture.value=.11*pinch*(1-withdraw)
+  if(god.visible)swim(t,target,reach,pinch,withdraw)
+  const muzzle=V(.74,-.55,-.92),impact=V(-1.32,2.52,-15.31),progress=cl((t-shot)/(hit-shot))
+  tracer.visible=t>=shot&&t<hit
+  if(tracer.visible)link(tracer,muzzle.clone().lerp(impact,progress**3*.94),muzzle.clone().lerp(impact,.04+.96*progress))
+  spark.visible=t>=shot&&t<hit+.49
+  spark.position.copy(muzzle).lerp(impact,progress)
+  spark.scale.setScalar(t<hit?1.18:2+8*step(hit,hit+.26))
+  spark.material.opacity=t<hit?1:2*(1-step(hit,hit+.49))
+  spray.visible=t>=hit&&t<hit+.77
+  if(spray.visible){
+   const f=(t-hit)/.77
+   for(let i=0;i<spray.count;i++){
+    const a=2.4*i,r=(1-(1-f)**3)*(1.2+2*sin(13*i)**2)
+    piece.position.copy(impact).add(V(r*cos(a),r*sin(a),r*(1+sin(i))))
+    piece.rotation.set(0,0,a)
+    piece.scale.set(.32,.036,.036).multiplyScalar(1-f)
+    piece.updateMatrix();spray.setMatrixAt(i,piece.matrix)
+   }
+   spray.instanceMatrix.needsUpdate=true
+  }
+  furnace.position.copy(orb.position);furnace.position.z+=1.02
+  if(t>=shot)furnace.position.copy(spark.position)
+  furnace.intensity=t<shot?reach*(3+5*pinch):t<hit?10:142*exp(-10*(t-hit))
+  cabinGlow.color.set(t>48?0x78dfff:0xff5115)
+  cabinGlow.intensity=(.039*reach+.46*shock)*(1-away)+(inside?.095+.08*sin(t*4):0)+escape*.47
+  eye.fov=cam.fov;eye.aspect=cam.aspect;eye.updateProjectionMatrix()
+  const wave=step(3,10)*(1-away),tumble=step(29.5,31)*(1-step(47,49.6))
+  eye.rotation.set(wave*(.009*sin(t*.56)+.019*shock*sin(71*t))+.074*tumble*sin(t*1.5),wave*(.008*sin(.32*t)+.014*shock*cos(59*t))+.087*tumble*cos(t*1.1),wave*.012*sin(t*.45)+tumble*(.46*sin(t*.78)+.16*sin(t*1.41)))
+  eye.updateMatrixWorld()
+  for(let i=0;i<16;i++){
+   const arm=swimmers[i%8],q=wakes[i]
+   if(!god.visible||!wave){q.set(0,0,0);continue}
+   q.copy(arm.path[i<8?23:46]).applyMatrix4(god.matrixWorld)
+   const strength=q.z<-.5?wave*(.51+.16*sin(t*1.32+i)):0
+   q.project(eye).multiplyScalar(.5).addScalar(.5);q.z=strength
+  }
+  const previous=ren.getRenderTarget(),w=ren.domElement.width,h=ren.domElement.height
+  if(w!==buffer.width||h!==buffer.height)buffer.setSize(w,h)
+  ren.setRenderTarget(buffer)
+  if(inside)plunge(t-29.7,w,h)
+  else ren.render(stage,eye)
+  ren.setRenderTarget(previous)
+  glass.uniforms.time.value=t;glass.uniforms.tremor.value=shock
+  glass.uniforms.flash.value=escape
+  glass.uniforms.dark.value=step(29.33,29.7)-step(29.7,30.36)
+  ren.render(film,lens)
+  // Composite the actual cockpit and its active instruments, preserving the flight camera.
+  const hidden=scene.children.filter(m=>m.visible&&m!==cab&&!m.isLight)
+  for(const m of hidden)m.visible=false
+  const clear=ren.autoClear;ren.autoClear=false;ren.clearDepth()
+  ren.render(scene,cam);ren.autoClear=clear
+  for(const m of hidden)m.visible=true
+ }
+ return {reset,paint,stop(){cabinGlow.intensity=0}}
+}
+function interventionCall(prev,t){
+ // Coupled low partials with a slow glottal flutter, answered by short descending calls.
+ for(const [at,pitch,pan] of [[6.4,49,-.41],[13.2,38,.22],[21.5,31,-.15],[24.51,63,-.31],[26.8,32,0],[35,52,.59]]){
+  if(prev>=at||t<at)continue
+  const hit=voice(pan,1,false)
+  hit(pitch*13,pitch*2.7,3.8,.165,0,'noise',1.14,3)
+  for(let i=0;i<3;i++){
+   const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),p=pitch*[1,1.51,2.025][i]
+   osc.type=i?'sine':'triangle'
+   osc.frequency.setValueAtTime(p,now);osc.frequency.exponentialRampToValueAtTime(p*1.52,now+1.6);osc.frequency.exponentialRampToValueAtTime(p*.64,now+4.4)
+   const env=gain.gain;env.setValueAtTime(0,now)
+   for(let j=1;j<=96;j++){
+    const u=j/96
+    env.linearRampToValueAtTime(.063*sin(pi*u)**2*(.64+.36*sin(u*121+u*u*64+i)),now+4.4*u)
+   }
+   osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+4.41)
+  }
+ }
+ for(const [at,p,pan] of [[8.9,618,.54],[11.3,432,-.64],[16.4,367,.35],[19.9,550,-.25],[27.5,282,0],[32.5,404,.24],[38.3,696,-.31]]){
+  if(prev>=at||t<at)continue
+  for(let i=0;i<3;i++){
+   const hit=voice(pan*(i===1?-1:1),1,false),a=i*.39+i*i*.053,k=p*(1-.18*i)
+   hit(k,k*2.07,.23,.033,a,'sine',.081)
+   hit(k*1.82,k*.59,.54,.026,a+.095,'sine',.059)
+   hit(k*4,k*1.1,.38,.034,a,'noise',.04,7)
+   hit(k*1.7,k*.57,1.02,.009,a+.55,'sine',.1)
+  }
+ }
+}
+function interventionFrame(dt){
+ const prev=hunger.t,t=hunger.t+=dt*.86
+ if(t>52){hungerStage.paint(52);endHunger();return}
+ $('#hud').style.opacity=String(1-S(0,3,t)+S(50,52,t))
+ $('footer').style.opacity=$('#hud').style.opacity
+ drawInstruments(sky.uniforms.alt.value,0,0)
+ if(audio&&!muted){
+  const now=audio.currentTime
+  interventionCall(prev,t)
+  if(prev<24.06&&t>=24.06){
+   const bang=voice(.31,1,false)
+   bang(4800,121,.4,.32,0,'noise',.003);bang(231,32,.5,.18,0,'triangle',.005)
+   bang(1710,176,.43,.048,0,'sine',.003)
+  }
+  for(const [at,pan] of [[32.1,.7],[34.55,-.72],[36.8,.66],[39.8,-.81],[42.2,.72],[45.1,-.6],[48,0]]){
+   if(prev>=at||t<at)continue
+   const pull=voice(pan,1,false)
+   pull(86,28,2,.095,0,'sine',.54)
+   pull(1860,91,2.3,.114,0,'noise',.63,3)
+   pull(311,117,1.7,.026,0,'sine',.29)
+  }
+  rumble.setTargetAtTime(.035+.23*S(5,19,t)+.3*S(22,25,t)-.43*S(28,32,t),now,.34)
+  tone.setTargetAtTime(.036+.048*S(7,20,t),now,.23)
+  for(const [at,note,span] of [[.1,74,7],[5,46,9],[9,65,8],[13,41,7],[16.9,113,4],[20,51,7],[23,79,4],[24.51,147,2],[27.4,64,3],[29.44,102,2],[30,42,6],[33.5,88,7],[37,47,6],[43,55,6],[48,240,3]]){
+   if(prev>=at||t<at)continue
+   const play=voice(0,1,false),impact=at===24.51||at===29.44
+   play(note,26,span,.135,0,'sine',impact?.012:1.6)
+   play(note*2.013,52.4,span,.046,0,'triangle',impact?.01:1.23)
+   play(impact?2400:460,62,span*.7,impact?.29:.11,0,'noise',impact?.009:1.1)
+   if(impact)for(let j=0;j<7;j++)play(980+j*123,82,.35,.09,j*.044,'noise')
+  }
+ }
+ hungerStage.paint(t)
+
+}
+
+function beginHunger(intervene=false){
+ if(!intervene&&world.consumed){notify('Only debris remains · Restore the planet in Planetdex to replay',4);return}
+ clearInput();sound()
+ hungerStage=intervene?(interventionStage??=makeIntervention()):(originalStage??=makeHunger())
+ hungerStage.reset()
+ hunger={t:0,bitten:false,intervene}
+ if(intervene)notify('Intervention · World-Eater inbound',2)
+ $('#veil').style.opacity='0'
+}
+function endHunger(){
+ if(hunger.intervene)clock+=hunger.t
+ const eaten=hunger.bitten
+ clearInput();$('footer').style.opacity='1';hungerStage.stop();hunger=null;fade=0;last=performance.now()
+ if(eaten){clock+=44;notify('Signal lost · '+world.name+' · Debris field recorded in Planetdex',6)}
+}
+function hungerFrame(dt){
+ if(hunger.intervene)return interventionFrame(dt)
+ const prev=hunger.t,t=hunger.t+=dt*.86
+ if(t>=25.55&&!hunger.bitten)commitBite()
+ if(t>44){hungerStage.paint(44);endHunger();return}
+ $('#hud').style.opacity=String(1-S(0,3,t)+S(41,44,t))
+ $('footer').style.opacity=$('#hud').style.opacity
+ drawInstruments(mix(sky.uniforms.alt.value,world.radius*2620,S(35,44,t)),0,0)
+ if(audio&&!muted){
+  const now=audio.currentTime
+  hungerCall(prev,t)
+  rumble.setTargetAtTime(.035+.23*S(5,19,t)+.3*S(22,25,t)-.43*S(28,32,t),now,.34)
+  tone.setTargetAtTime(.036+.048*S(7,20,t),now,.23)
+  for(const [at,note,span] of [[.1,74,7],[5,46,9],[9,65,8],[13,41,7],[16.9,113,4],[20,51,7],[23,79,4],[25.4,147,3],[27.2,120,2],[28.5,102,2],[30,42,6],[33.5,88,7],[37,47,6]]){
+   if(prev>=at||t<at)continue
+   const play=voice(0,1,false),impact=at>=25&&at<29
+   play(note,26,span,.135,0,'sine',impact?.012:1.6)
+   play(note*2.013,52.4,span,.046,0,'triangle',impact?.01:1.23)
+   play(impact?2400:460,62,span*.7,impact?.29:.11,0,'noise',impact?.009:1.1)
+   if(impact)for(let j=0;j<7;j++)play(980+j*123,82,.35,.09,j*.044,'noise')
+  }
+ }
+ hungerStage.paint(t)
+
+}
+
 function frame(now){
 requestAnimationFrame(frame)
-let dt=min(.08,(now-last)/1000);last=now;if(warpAdmin.open||workshop.open||cargo.open||doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
+let dt=min(.08,(now-last)/1000);last=now;if(hunger){hungerFrame(dt);return}if(warpAdmin.open||workshop.open||cargo.open||doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
 if(doorTrip)passDoor(dt)
 if(detoxFrom>0)clearInput()
 let rate=keys.KeyF?5:1
@@ -7667,6 +9523,7 @@ thrust=mix(thrust,brake?0:climb*mix(1,rate,vacuum),1-exp(-dt*response))
 if(abs(thrust)<.001)thrust=0
 let old=flight
 flight=max(0,flight+thrust*v*(auto?1:statValue("drive")/100)*(inbound&&thrust<0?1.12+1.05*S(6,35,flight):route<0&&auto&&world.id!==origin?2.45:1)*(1+(1-world.g)*.21*(1-S(5,35,flight))))
+if(world.dead&&flight<85){flight=85;thrust=0;auto=false;if(expiry<=clock)notify("Orbital safety limit · No surface access")}
 if(auto&&route>0&&flight>=85){flight=85;auto=false;thrust=0}
 if(flight<82)station=null
 let speed=16+58*S(0,16,flight)+1700*S(19,58,flight)*(1-S(64,84,flight))
@@ -7776,7 +9633,7 @@ if(state==='approach')globe.quaternion.copy(approachQ)
 else if(warp)globe.quaternion.copy(cam.quaternion)
 else if(align)globe.quaternion.slerp(approachQ,S(0,1,align))
 hazeShell.visible=alt>350&&alt<780;hazeShell.position.copy(cam.position);globe.position.copy(cam.position);sky.uniforms.alt.value=alt;sky.uniforms.tm.value=clock;orbitalTraits(world).moons.forEach((m,i)=>moonPosition(m,clock,sky.uniforms.satellites.value[i]));sky.uniforms.travel.value.set(sx*.000002,sz*.000002)
-passageView();cab.visible=!free;room.visible=inside;if(inside){toolDesk.userData.holo.rotation.set(clock*.71,clock*1.25,0);for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
+passageView();cab.visible=!free;updateFlashlights();room.visible=inside;if(inside){toolDesk.userData.holo.rotation.set(clock*.71,clock*1.25,0);for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
 if(space.visible){
 space.position.set(station.x,cam.position.y+station.y-alt,station.z)
 space.rotation.set(0,station.heading,0);wheel.rotation.z=clock*.027;for(let s of navLights)s.material.opacity=.16+.84*pow(.5+.5*cos(clock*3.8),8)}
@@ -7796,9 +9653,11 @@ let veil=$('#veil'),cloud=doorTrip?.54*S(2.26,2.44,doorTrip.t):0
 veil.style.background=doorTrip?'#efffff':rift?'#000006':fade?(state==='approach'?'#ddfaff':'#071221'):'#eff8ff';veil.style.opacity=max(fade,cloud)
 let name=walking?(abs(px-14)<3&&pz<-27?'Prism Cave':hypot(px+20,pz+16)<9?'Mosslight Grove':px<-7&&abs(pz-creek(px))<2?'Fern Creek':abs(bank(px,pz))<2?'Stillwater Run':hypot(px,pz)>23?'Whisperpine Forest':'Stillwater Valley'):inside?'Meridian Observatory':state=='dock'?'Quantum-gravity lock':state=='seat'?escapedName()+'   /   Ready':t>=84.9?'Meridian Orbit':thrust<-.03?'Descent':t<15?'Lift-off':t<40?'Cloud layer':t<59?'Stratosphere':t<73?'Edge of space':'Orbital insertion'
 function put(s,v){let a=$(s);if(a._v!==v){a.innerHTML=v;a._v=v}}
+const audioIcons=['<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>','<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>']
 put('#hint','')
 let here=currentSite()
 discovery(here)
+translateStone(here)
 
 if(walking&&world.id!==origin)name=world.p[bank(px,pz)<3?6:ground(px,pz)>15?8:7]
 if(walking&&samples(world).plant&&world.partner&&ground(px,pz)<55&&bank(px,pz)>3&&field(px,pz,240,world.id^7061)>.57)name=world.partner
@@ -7823,7 +9682,7 @@ let action=walking&&recall?'Ship inbound · '+Math.ceil(recall.duration-recall.t
 if(state==='approach'){
 let a=relative.clone().normalize(),dot=a.dot(vector())
 
-put('#hint',auto?'AUTOMATIC DESCENT':dot<.96?'[R] CENTER PLANET':'HOLD W TO DESCEND')
+put('#hint',world.dead?'DEAD　 /　LANDING PROHIBITED':auto?'AUTOMATIC DESCENT':dot<.96?'[R] CENTER PLANET':'HOLD W TO DESCEND')
 action=tag('E','Rendezvous with Meridian')+(canLand()?tag('L',auto?'Manual control':'Auto land'):'')
 }else if(warp){action='';put('#hint','');put('#meter','')}
 if(expiry>clock)put('#hint',notice)
@@ -7846,10 +9705,11 @@ const surfaceDoor=nearbyDoors()
 if(inside&&!vapeHeld){
  if(nearDesk())action=tag('E','Upgrade workbench')
  else if(nearMaster())action=tag('E','Master door · '+doors.length+' saved')
+ else if(world.dead&&!planetScanned()&&!nearScan()&&expiry<=clock)put('#hint','ORBITAL SCANNER　'+Math.round(hypot(px-scanSpot.x,pz-scanSpot.z))+' M '+bearing(scanSpot.x-px,scanSpot.z-pz))
  else if(expiry<=clock&&!nearDoor()&&!nearScan()&&!nearVape())put('#hint','WORKBENCH　'+Math.round(hypot(toolDesk.position.x-px,toolDesk.position.z-pz))+' M '+bearing(toolDesk.position.x-px,toolDesk.position.z-pz)+'<br>MASTER DOOR　'+Math.round(hypot(master.position.x-px,master.position.z-pz))+' M '+bearing(master.position.x-px,master.position.z-pz))
 }
 if(surfaceDoor&&(recall||distance()>=7||depthM>=4))action=tag('E','Edit door · '+safeDoor(surfaceDoor.name))
-if(walking&&here)action+=tag('V',world.realm===13&&['wonder','twin'].includes(here.id)?'Use gate':here.id==='wonder'?'Record':here.id==='sky'?'Align view':'Inspect')
+if(walking&&here)action+=tag('V',here.id==='stele'?(samples(world).stele?'Read inscription':stoneScan?'Scanning…':'Scan monolith'):world.realm===13&&['wonder','twin'].includes(here.id)?'Use gate':here.id==='wonder'?'Record':here.id==='sky'?'Align view':'Inspect')
 let low=nearGround()
 
 if(!recall&&guide?.id==='ship'&&distance()<6.8&&depthM<4)guide=null
@@ -7875,11 +9735,13 @@ if(rift){
 put('#act',action?'<span>'+action+'</span>':'')
 let controls=free?tag('WASD','Walk')+tag('SHIFT','Run')+(state==='room'?tag('N','Rename ship'):''):state=='dock'?'':tag('WASD','Fly')+tag('SPACE / Q','Rise / descend')+tag('P',auto?'Manual':inbound||flight>=84.95||thrust<-.1?'Auto descend':'Auto ascend')
 if(state==='approach')controls=tag('WASD','Fly')+tag('R','Center')+tag('F','Boost')+tag('W + O','Overdrive')
-if(state==='approach'||state==='flight'&&flight>=55)controls+=tag('X','Brake')
+if(state==='approach'||state==='flight'&&flight>=55)controls+=tag('X','Brake')+tag('W + B','World-Eater')
+if(canIntervene())controls+=tag('8','Intervention')
 if(cannonReady())controls=tag('Z / LMB','Ship blast')+controls
 if(walking)controls='<button id="placeDoor">'+tag('T','Place door')+'</button>'+tag('F / LMB',airEquipped?'Sample':'Fire')+tag('Q',airEquipped?'Detach intake':'Air intake')+tag('1–2',gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag(world.realm===3&&ground(px,pz)<0?'C / SPACE':'SPACE',world.realm===3&&ground(px,pz)<0?'Dive / rise':world.realm===4?'Jump / thrust':'Jump')+tag('G','Cycle sites')+'<button id="beacon">'+tag('B',!recall&&distance()>200?'Recall ship':guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
 else if(low)controls+=tag('G','Cycle sites')
-put('footer',warp?'':tag('J','Planetdex')+tag('I','Inventory')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
+put('footer',warp?'':tag('J','Planetdex')+tag('I','Inventory')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+(walking||inFlight||state==='approach'?tag('K','Flashlight'):''))
+put('#audioState',muted?audioIcons[1]:audioIcons[0]);$('#audioState').classList.toggle('muted',muted)
 $('#hud').style.opacity=rift?1-S(34.85,35.65,jump):1
 $('#hud').style.display=doorTrip?'none':rift?(jump<35.65?'':'none'):help?'':'none';$('footer').style.display=hideRow?'none':''
 $('footer').classList.toggle('onFoot',walking)
