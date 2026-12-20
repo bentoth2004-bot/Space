@@ -19,6 +19,18 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #hud.seated footer kbd{margin:0 4px 0 10px;padding:2px 5px}
 #hud.seated{background:linear-gradient(#00182a55,transparent 19%)}
 footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}footer.onFoot kbd{padding:3px 4px;margin:0 4px 0 8px;background:#0823349c}
+#dex .fieldKit{display:block;width:100%;height:auto;margin:18px 0;padding:16px;background:#0b1c26;border:1px solid #769eaa40;border-radius:12px}
+.fieldKit>div:first-child{display:flex;align-items:center;justify-content:space-between;color:#bbf6ef}
+#dex .sampleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:7px;margin:12px 0}
+.sampleGrid>div{border-top:3px solid #62727b;background:#ffffff06;padding:9px 7px;font-size:13px;border-radius:3px}
+.sampleGrid span{display:block;font-size:12px;margin-top:5px;line-height:1.45}
+#dex .pending,#dex .pending b,#dex .pending strong,#dex .pending small,#dex .pending h3,#dex button:disabled{color:#99a5ad}
+#dex .collected{border-color:#65dbbe;color:#98f1d8;background:#51d5b40d}
+#dex .fieldKit p{font-size:12px;color:#a6bcc4;margin:0}
+#dex .unknownPlate{border:1px dashed #77889366;padding:14px;border-radius:9px;background:#899aaa08}
+#dex .unknownPlate b{display:block;margin:10px 0}
+#dex button:disabled{cursor:default;background:#8899a014}
+#dex .mineral{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #7899a54d;border-radius:5px;color:#ffd29c}
 </style>
 <div id="hud"><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
@@ -117,6 +129,33 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #toy .actions{text-align:right;margin-top:20px}
 </style>
 <dialog id="rename"><form><label for="shipName">Name your spaceship</label><input id="shipName" maxlength="24" autocomplete="off" required><div><button type="button">Cancel</button><button type="submit">Save name</button></div></form></dialog>
+<style>
+#plants{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:12px}
+#plants canvas{width:100%;border-radius:8px;background:radial-gradient(ellipse,#345466,#102430);border:1px solid #9ed9de20;margin-bottom:6px}
+#plants>div{max-width:320px}
+#dex .inspectable{cursor:zoom-in}
+#dex .inspectable:hover,#dex .inspectable:focus-visible{outline:2px solid #8ce8de;outline-offset:2px}
+#dex .plateFrame{position:relative;display:block}
+.plateFrame:after{content:'⤢  3D';position:absolute;right:8px;top:8px;font:11px monospace;letter-spacing:1px;color:#a6f1ec;background:#061521cc;border-radius:4px;padding:4px 6px;pointer-events:none}
+#viewer{width:min(800px,88vw);padding:0;background:#0b1c26;color:#ebfffc;border:1px solid #61929488;border-radius:16px;box-shadow:0 24px 80px #0009;font:14px system-ui}
+#viewer::backdrop{background:#010a14cd;backdrop-filter:blur(6px)}
+#viewer .viewerRow{display:flex;align-items:center;gap:10px;padding:14px 20px}
+#viewer h2{margin:2px 0 0;font:500 23px system-ui;text-transform:capitalize}
+#viewer small{color:#8ce8de}
+#viewer button{background:#1b3946;border:1px solid #88cac733;border-radius:7px;color:#c5f8ee;font:500 14px system-ui;min-width:36px;padding:7px 10px;cursor:pointer}
+#viewer button:hover{background:#2c5361}
+#viewer .viewerRow>:first-child{margin-right:auto}
+#viewerStage{height:min(58vh,530px);background:linear-gradient(#8acece0a 1px,transparent 1px),linear-gradient(90deg,#8acece0a 1px,transparent 1px),radial-gradient(ellipse,#294f5b,#071721 80%);background-size:40px 40px,40px 40px,100% 100%;border-block:1px solid #81b9bf33}
+#viewerStage canvas{width:100%;height:100%;cursor:grab;touch-action:none}
+#viewerStage canvas:active{cursor:grabbing}
+#viewer .viewerRow span{color:#a7c7cf}
+#viewerZoom{font:13px monospace;min-width:48px;text-align:center}
+</style>
+<dialog id="viewer" aria-labelledby="viewerName">
+<div class="viewerRow"><div><small id="viewerSource"></small><h2 id="viewerName"></h2></div><button id="viewerExit">Close ×</button></div>
+<div id="viewerStage"></div>
+<div class="viewerRow"><span>Drag to rotate · Scroll to zoom</span><button id="viewerMinus" aria-label="Zoom out">−</button><output id="viewerZoom"></output><button id="viewerPlus" aria-label="Zoom in">+</button><button id="viewerReset">Reset</button></div>
+</dialog>
 <dialog id="toy"><h2>Planet toy</h2><div class="tabs"><button type="button" id="toyUsePlanet" aria-pressed="true">From Planetdex</button><button type="button" id="toyUseCustom" aria-pressed="false">Custom colours</button></div><div id="toyPlanetPane"><label for="toyPlanet">Reference planet</label><select id="toyPlanet"></select><div class="row"><span>Colours</span><span id="toyPlanetSwatches"></span></div></div><div id="toyCustomPane" hidden><label>Primary <input type="color" id="toyPrimary"></label><label>Secondary <input type="color" id="toySecondary"></label><label>Tertiary (ring) <input type="color" id="toyTertiary"></label><label>Rings <input type="checkbox" id="toyRings"></label></div><div class="actions"><button type="button" id="toyDone">Done</button></div></dialog>
 <div id="lifeCard" hidden><div class="lc-win"><header><b id="lcName"></b><button id="lcClose">✕</button></header><div id="lcBody"></div></div></div>
 <div id="dex" hidden><section><nav>Planetdex <small id="count"></small><button id="filterToggle" class="on" aria-pressed="true" onclick="toggleFilters()">Filters: on</button><button onclick="closeDex()">Close　 J</button></nav><aside id="entries"></aside><article id="entry"></article></section></div>
@@ -613,11 +652,77 @@ o.moons.forEach((m,i)=>{let c=m.color;u.mineral.value[i].set(c.r,c.g,c.b,m.type)
 let world=describe(origin),book=[],saved=true,selected=null,reading=false,notice='',expiry=0
 try{book=JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]').filter(a=>Number.isSafeInteger(a.id)&&a.id>0)}catch{book=[]}
 skySetup(world,sky.uniforms)
-function logWorld(){
-if(book.some(a=>a.id===world.id))return
-book.push({id:world.id,gen:3,date:new Date().toLocaleDateString()})
-try{localStorage.setItem('stillwater.planetdex.1',JSON.stringify(book))}catch{saved=false}
-if(world.id!==origin)notify('New Planetdex entry · '+world.name+'   [J]',7)}
+// Old records were written only at touchdown. Sightings now have an explicit pending state.
+const indexByPlanet=new Map(book.map(a=>[a.id,a]))
+const landed=w=>indexByPlanet.has(w.id)&&indexByPlanet.get(w.id).landed!==false
+const planetLabel=w=>landed(w)?w.name:indexByPlanet.has(w.id)?'Unknown '+String(book.findIndex(a=>a.id===w.id)+1).padStart(3,'0'):'Uncharted'
+function saveBook(){
+ try{localStorage.setItem('stillwater.planetdex.1',JSON.stringify(book))}catch{saved=false}
+}
+function logWorld(touchdown=true){
+ let a=indexByPlanet.get(world.id)
+ if(!a){
+  a={id:world.id,gen:3,date:new Date().toLocaleDateString(),landed:false}
+  book.push(a);indexByPlanet.set(a.id,a);saveBook()
+ }
+ if(!touchdown||landed(world))return
+ a.landed=true;saveBook()
+ if(world.id!==origin)notify(world.name+' · Landing survey complete · J for field samples',6)
+}
+const coreDepth=3
+function samples(w){return indexByPlanet.get(w.id)?.samples||{}}
+function collect(key,label){
+ if(!landed(world))return
+ const a=indexByPlanet.get(world.id),data=a.samples??={}
+ if(data[key])return false
+ data[key]=true;saveBook()
+ notify('Sample logged · '+label+'　 /　J Planetdex',3.5)
+ return true
+}
+function surveyData(w){
+ const d=samples(w),species=catalog(w).filter(s=>s.type!=='people')
+ const found=species.filter(s=>d['animal_'+s.type]).length
+ const rocks=[0,1,2].filter(i=>d['rock'+i]).length
+ const plants=w.life>=2||w.id===origin
+ const flora=plants?!!d.plant:!!d.core
+ const fauna=species.length?found===species.length:!!d.core
+ const bio=flora&&fauna,complete=!!(bio&&d.core&&d.air&&rocks===3)
+ return {d,species,found,rocks,plants,flora,fauna,bio,complete}
+}
+function samplePanel(w,locked=false){
+ const {d,species,found,rocks,plants,flora,fauna,complete}=surveyData(w)
+ const rows=[
+ ['Surface',d.core,'Fire into one spot until the cut reaches 3 m.','3 m core'],
+ ['Atmosphere',d.air,'Equip the air intake with Q. Press F to draw air.','Air collected'],
+ ['Plants',flora,'Shoot a tree or plant. A core can confirm absence.',plants?'Flora logged':'None detected'],
+ ['Animals',fauna,found?found+' / '+species.length+' tagged. Shoot a new species.':'Shoot wildlife. A core can confirm absence.',species.length?found+' species':'None detected'],
+ ['Rock types',rocks===3,rocks+' / 3 logged. Shoot separate boulders.','3 types logged']]
+ const n=rows.filter(r=>r[1]).length
+ return '<div class="fieldKit"><div><b>Field samples</b><small>'+(locked?'Awaiting landing':n+' / 5 complete')+'</small></div><div class="sampleGrid">'+rows.map(([title,ok,hint,result])=>'<div class="'+(ok?'collected':'pending')+'"><strong>'+(ok?'✓ ':'◇ ')+title+'</strong><span>'+(locked?'Locked':ok?result:hint)+'</span></div>').join('')+'</div><p>'+(locked?'Touch down to begin the survey.':complete?'Survey complete · Atlas available':'Complete the five surveys to open the illustrated Atlas.')+'</p></div>'
+}
+function publicSite(w,s){
+ if(!s||s.id==='ship'||s.id==='sky')return s
+ const d=samples(w),id=s.id
+ const wildlife={pool:['fish','bird','hybrid'],den:['fur'],veil:['float'],sun:['scale'],ridge:['main']}
+ const required=id.startsWith('local')?[id]:wildlife[id]
+ let title,clue
+ if(required&&(w.life>=3||w.id===origin)&&required.some(k=>!d['animal_'+k])){
+  title=({pool:'Shallows',den:'Burrows',sun:'Basking grounds',veil:'Drift zone',ridge:'Highland range'})[id]||'Wildlife range '+id.slice(5)
+  clue='Watch for movement and tag wildlife with a shot.'
+ }else if(id==='bed'&&w.life>=2&&(!d.plant||w.life>=3&&!d.animal_bug)){
+  title='Sheltered grove';clue='Sample the growth here and look for pollinators.'
+ }else if(id==='bed'&&w.life===1&&!d.core){
+  title='Shallow basin';clue='Collect a core to check for microscopic life.'
+ }else if(['rock','bed','cave','spire'].includes(id)&&(!d.rock0||!d.rock1||!d.rock2||!d.core)){
+  title=id==='bed'?'Outcrop':id==='cave'?'Prism Cave':id==='spire'?'Stone spire':'Rock exposure'
+  clue='Shoot separate boulders around the site to identify minerals. Sample the ground separately.'
+ }else if(id==='ridge'&&(!d.air||!d.core||!d.rock0||!d.rock1||!d.rock2||w.life>=2&&!d.plant)){
+  title='High ridge';clue='Survey the ridge with your multi-gun.'
+ }else if(['town','rite'].includes(id)&&(!d.rock0||!d.rock1||!d.rock2)){
+  title=id==='town'?'Settlement':'Gathering place';clue='Visit the site to record its position.'
+ }else return s
+ return {...s,title,clue,note:clue}
+}
 function notify(s,t=3){notice=s;expiry=clock+t}
 // Render the catalog portrait with the same planet shader and the same plate seeds.
 const previewScene=new T.Scene(),previewCam=new T.PerspectiveCamera(36,1,.1,4500),previewSky=sky.clone()
@@ -993,20 +1098,39 @@ moons:moonCount===0?'No moons. Nothing orbits the planet, so the night sky is un
 let fact=(k,label,value)=>`<button class="fact" data-fact="${k}" aria-pressed="false"><small>${label}</small><b>${value}</b></button>`
 let facts=fact('layout','Layout',orb.layout)+fact('plates','Tectonic plates',n)+fact('feature','Surface feature',orb.featureName)+fact('moons','Moons',moonCount||'None')
 let factNotes=['layout','plates','feature','moons'].map(k=>`<div class="factNote" data-note="${k}" hidden><p>${notes[k]}</p></div>`).join('')
-return `<div class="survey"><h3>Planet survey</h3><div class="surveyTop">${svg(224,224,map,'surveyMap')}<div class="facts">${facts}</div></div>${factNotes}${siteGroup(w,'Landmarks',s=>['rock','ridge','cave','stream','creek','spire','sky'].includes(s.id)||s.id==='bed'&&!w.life)}</div>`}
-let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
+return `<div class="survey"><h3>Planet survey</h3><div class="surveyTop">${svg(224,224,map,'surveyMap')}<div class="facts">${facts}</div></div>${factNotes}</div>`}
+const {d,species,plants,found,rocks,flora:floraKnown,bio,complete}=surveyData(w)
+const locked='<span class="pending">◇ Locked</span>',cultureReady=w.life===4&&rocks===3
+const plantNote=w.id===origin?'Layered crowns shade the creek banks. Moss grows beneath the grove canopy.':({
+ 'cup fungi':'Broad caps shelter a second, smaller tier of growth.',
+ 'fan trees':'Three blades spread from the crown. The central blade grows tallest.',
+ 'sail fronds':'Long leaves narrow in successive tiers toward the tip.',
+ 'spiral palms':'The leaves spiral upward around a single stem.',
+ 'glass reeds':'Clusters of tapered shoots grow at different heights.',
+ 'balloon moss':'A swollen crown supports a smaller growth at its tip.'
+})[flora]||'Growth forms dense patches around the local beds.'
+const dominantReady=species.length?d.animal_main:floraKnown
+let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView" ${complete?'':'disabled title="Complete the field survey first"'}><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
 <div class="title"><h1>${w.name}</h1>${system}</div>
-${w.p[0]}　 ·　${w.stage}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p></div></div>
-<div id="atlas" hidden></div><div id="info"><div class="links">${w.life===4?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}${catalog(w).length?'<button id="animalsLink">All animals　↓</button>':''}</div>
-<div class="stats">${stat('Geological age',w.age+' billion yr')+stat('Gravity',w.g+' g')+stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominant)}</div>
-<div class="stats">${stat('Local day',w.day+' h')+stat('Surface temperature',w.thermal+' °C')+stat('Weather',w.climate)+stat('Rings',w.rings?orb.ringName:'None')}</div>
+${w.p[0]}　 ·　${bio?w.stage:'Survey in progress'}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p></div></div>
+<div id="atlas" hidden></div><div id="info">
+<div class="stats">${stat('Planet age',w.age+' billion yr')+stat('Gravity',w.g+' g')+stat('Temperature',w.thermal+' °C')+stat('Local day',w.day+' h')}</div>
+${samplePanel(w)}
+<div class="links">${cultureReady?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}${species.length?'<button id="animalsLink">Wildlife records　↓</button>':''}</div>
+<div class="stats">${stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominantReady?dominant:locked)+stat('Weather',d.air?w.climate:locked)+stat('Rings',w.rings?orb.ringName:'None')}</div>
+<div class="columns"><div><h3>Surface sample</h3>${d.core?'<div class="sample">'+svg(74,105,core)+'<div>'+pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+(d['rock'+k]?w.p[k+1]:'Unknown mineral '+(k+1))+'</p>').join('')+'</div></div>':locked}</div>
+<div><h3>Atmosphere</h3>${d.air?gas:locked}</div></div>
+<h3>Rock types　 /　${rocks} of 3</h3>
+${[0,1,2].map(i=>'<span class="mineral '+(d['rock'+i]?'':'pending')+'">'+(d['rock'+i]?w.p[i+1]:'◇ Unknown '+(i+1))+'</span>').join('')}
+${rocks===3&&d.core?'<p>'+w.p[5]+'</p>':''}
+<h3>Plant life</h3>${d.plant&&plants?'<div id="plants"></div>':''}${floraKnown?(plants?'<p>'+plantNote+'</p>':'No macroscopic plants detected.'):locked}
 <h3>Habitats　 /　${w.p[0]}</h3>${svg(700,128,frame,'terrain')}<div class="labels">${w.p.slice(6).map(b=>'<span>'+b+'</span>').join('')}</div>
-<div class="columns"><div><h3>Surface sample</h3><div class="sample">${svg(74,105,core)}<div>${pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+w.p[k+1][0].toUpperCase()+w.p[k+1].slice(1)+'</p>').join('')}</div></div></div>
-<div><h3>Atmosphere</h3>${gas}</div></div>
 ${surveySection(w,orb)}
-<div class="bio">${svg(110,110,specimen)}<div><h3>Biosphere　 /　${w.stage}</h3>${w.ecology}<p>${w.life===0?'Mineral grains · No biological structures observed':w.life===1?'Microscopic survey · '+dominant:'Representative species · '+dominant}</p>${siteGroup(w,'Living sites',s=>['grove','pool','den','sun','veil'].includes(s.id)||s.id==='bed'&&w.life>0)}</div></div>
-<h3>Selection pressure　 /　${w.niche[0]}</h3>${w.history}
-${catalog(w).length?'<h3 id="faunaTitle">Animals　 /　'+catalog(w).filter(s=>s.type!=='people').length+' species　 ·　'+Object.keys(records(w).seen||{}).length+' sighted</h3><div id="plates"></div>':''}${culture}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}</div><p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
+${bio&&d.core&&d.air&&rocks===3?'<div class="bio">'+svg(110,110,specimen)+'<div><h3>Biosphere　 /　'+w.stage+'</h3>'+w.ecology+'<p>'+dominant+'</p></div></div><h3>Selection pressure　 /　'+w.niche[0]+'</h3>'+w.history:'<h3>Biosphere &amp; selection pressure</h3><span class="pending">Complete the field survey to reconstruct the ecosystem.</span>'}
+
+<h3 id="faunaTitle">Animals　 /　${species.length?found+' of '+species.length+' sampled':d.core?'None detected':'Unconfirmed'}</h3>
+${species.length?'<div id="plates"></div>':d.core?'No animal life detected.':locked}
+${cultureReady?culture:''}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}</div><p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
 return {infoHTML,atlas}}
 
 // Planetdex filters and sorts, always shown. Filter groups: chips within a group are OR-ed, groups are AND-ed. Sorts: one at a time, click to ascend, again to descend, again to clear.
@@ -1019,15 +1143,17 @@ life0:w=>w.life===0,life1:w=>w.life===1,life2:w=>w.life===2,life3:w=>w.life===3,
 rings:w=>w.rings>0}
 let dexFilter={on:true,picked:new Set(),sort:null,dir:1},dexId=world.id
 function dexPasses(w){
+if(!landed(w))return false
+if(DEX_FILTERS[0].chips.some(([k])=>dexFilter.picked.has(k))&&!surveyData(w).bio)return false
 return DEX_FILTERS.every(g=>{let on=g.chips.filter(([k])=>dexFilter.picked.has(k)).map(([k])=>dexFilterTests[k]);return !on.length||on.some(t=>t(w))})}
 function renderEntries(){
 let entries=book.some(a=>a.id===world.id)?book:[{id:world.id},...book]
 let filtering=dexFilter.on&&dexFilter.picked.size>0
 let shown=entries.map(a=>({a,b:describe(a.id)})).filter(({b})=>!filtering||dexPasses(b))
-if(dexFilter.on&&dexFilter.sort){let get=DEX_SORTS.find(s=>s[0]===dexFilter.sort)[2];shown.sort((x,y)=>(get(x.b)-get(y.b))*dexFilter.dir)}
+if(dexFilter.on&&dexFilter.sort){let get=DEX_SORTS.find(s=>s[0]===dexFilter.sort)[2];shown.sort((x,y)=>landed(x.b)&&landed(y.b)?(get(x.b)-get(y.b))*dexFilter.dir:Number(landed(y.b))-Number(landed(x.b)))}
 let sortChips='<div class="chips">'+DEX_SORTS.map(([k,l])=>{let on=dexFilter.sort===k;return '<button class="chip'+(on?' on':'')+'" data-sort="'+k+'" aria-pressed="'+on+'">'+l+(on?(dexFilter.dir>0?' ↑':' ↓'):'')+'</button>'}).join('')+'</div>'
 let panel=!dexFilter.on?'':'<div id="filterPanel">'+DEX_FILTERS.map(g=>'<h3>'+g.group+'</h3><div class="chips">'+g.chips.map(([k,l])=>'<button class="chip'+(dexFilter.picked.has(k)?' on':'')+'" data-filter="'+k+'" aria-pressed="'+dexFilter.picked.has(k)+'">'+l+'</button>').join('')+'</div>').join('')+'<h3>Sort</h3>'+sortChips+'<p><small>'+shown.length+' of '+entries.length+' shown</small><button class="chip" id="clearFilters">Clear</button></p></div>'
-$('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+b.palette[1]+'"></i>'+b.name+'</button>').join(''):'<p class="empty">No planets match these filters.</p>')}
+$('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+b.palette[1]+'"></i>'+planetLabel(b)+'</button>').join(''):'<p class="empty">No planets match these filters.</p>')}
 function toggleFilters(){
 dexFilter.on=!dexFilter.on
 let t=$('#filterToggle');t.textContent='Filters: '+(dexFilter.on?'on':'off');t.classList.toggle('on',dexFilter.on);t.setAttribute('aria-pressed',dexFilter.on)
@@ -1044,23 +1170,28 @@ let b=e.target.closest('button[data-id]');if(b)showDex(+b.dataset.id)}
 function showDex(id=world.id){
 reading=true;clearInput();document.exitPointerLock?.();$('#dex').hidden=false
 let w=describe(id),index=book.findIndex(a=>a.id===id)
-$('#count').textContent=String(book.length).padStart(3,'0')+' LANDED'+(saved?'':' · SESSION ONLY')
+$('#count').textContent=String(book.length).padStart(3,'0')+' LOGGED · '+book.filter(a=>a.landed!==false).length+' LANDED'+(saved?'':' · SESSION ONLY')
 let useAtlas=$('#entry').classList.contains('mapping')
 $('#entry').classList.remove('mapping')
 dexId=id;renderEntries()
-if(index<0){
-$('#entry').innerHTML='<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Awaiting landing</small><h1>'+w.name+'</h1><p>Touch down to open this planet’s field journal.</p></div></div>'
-portrait(w);$('#entry').scrollTop=0;$('#entries').scrollTop=0;return}
+closeLife()
+if(!landed(w)){
+$('#entry').innerHTML='<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Visual contact</small><h1>'+planetLabel(w)+'</h1><p>Land to identify this planet and download the ship survey.</p></div></div><div class="stats pending">'+['Name','Age','Gravity','Temperature','Local day'].map(k=>'<div><small>'+k+'</small><b>—</b></div>').join('')+'</div>'+samplePanel(w,true)+'<button id="returnContact">'+(selected===id?'Clear course':'Plot course')+'</button>'
+$('#returnContact').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+planetLabel(w):'Course cleared')}
+portrait(w);$('#entry').scrollTop=0;$('#entries .active')?.scrollIntoView({block:'nearest'});return}
 let record=recordHTML(w,index)
 $('#entry').innerHTML=record.infoHTML
 function switchView(map){
+if(map&&$('#atlasView').disabled)return
 let panel=$('#atlas')
 if(map&&!panel.firstChild){
 panel.innerHTML=record.atlas()
 let plates=document.querySelectorAll('#plates canvas')
 for(let image of panel.querySelectorAll('[data-sample]')){
 let key=image.dataset.sample
-image.setAttribute('href',(key==='citizen'?$('#citizen'):plates[key]).toDataURL())}}
+const plate=key==='citizen'?$('#citizen'):plates[key]
+enableInspection(image,plate.getAttribute('aria-label'),()=>plate.click())
+image.setAttribute('href',plate.toDataURL())}}
 $('#entry').classList.toggle('mapping',map)
 $('#info').hidden=map;panel.hidden=!map
 $('#infoView').setAttribute('aria-pressed',!map)
@@ -1148,6 +1279,9 @@ function carve(point,radius,depth){
   }
   p.needsUpdate=c.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()
  }
+ // Interpolate the actual displacement on the triangle under the shot.
+ const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j
+ return -(cutAt(i,j)*(1-max(u,v))+cutAt(i+1,j+1)*min(u,v)+abs(u-v)*(u>v?cutAt(i+1,j):cutAt(i,j+1)))
 }
 
 const noise=(x,z,size)=>field(x,z,size,seedValue)
@@ -1229,12 +1363,12 @@ const sea=box(land,seedValue===origin?'#36c7c7':world.palette[0],0,-.1,0,1800,.2
 function build(i,j,lod){
 let x0=i*64,z0=j*64,g=group(land,x0,0,z0),step=[1,2,4,8][lod],points=[],colors=[],trees=[],sets=new Map(),rng=hash2(i,j,seedValue)*4294967296
 function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
-let treeRoot=null,structureRoot=null
+let treeRoot=null,structureRoot=null,kindTag='rock'
 function add(geo,c,x,y,z,w,h,d){
 const id=treeRoot||structureRoot||propKey(x,z)
 if(damage.gone.has(id))return
 if(!sets.has(geo))sets.set(geo,[])
-sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot])}
+sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot,structureRoot||geo===cube?'':treeRoot?'plant':kindTag])}
 let row=[]
 for(let a=0;a<=64;a+=step){
 let next=[]
@@ -1302,38 +1436,12 @@ let fertile=(zone===bed&&d<42?d>6:noise(x,z,38)*.36+rich*.64>(world.thermal>33?.
 h*=.5+rich
 if(kind>=2&&fertile){
 treeRoot=propKey(x,z);trees.push([x,z,.35])
-if(world.under!==1||rich<=.57||zone===bed)add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
-if(world.g>1.3)add(cone,hi,x,y+h*.14,z,.76,h*.48,.76)
-if(world.thermal<0)add(cone,world.palette[4],x,y+h*.38,z,h*.26,h*.55,h*.26)
-if(world.partner&&rich>.57&&zone!==bed){
-let t=world.under,c=world.petals
-if(!t){
-add(stone,world.canopy,x,y+h*.91,z,h*.48,h*.09,h*.48)
-add(cone,c,x,y+h,z,h*.28,h*.18,h*.28)}
-else for(let j=0;j<5;j++){
-let a=j*2.4,u=x+h*.2*cos(a),v=z+h*.2*sin(a)
-if(t===1)add(leaf,j%2?c:lo,u,y+h*.1,v,h*.25,h*.26,h*.25)
-if(t===2){add(trunk,hi,u,y+h*.38,v,.16,h*(.6+.11*j),.16);add(leaf,c,u,y+h*(.68+.055*j),v,.39,.45,.39)}
-if(t===3){add(leaf,lo,u,y+h*.9,v,h*.24,h*.135,h*.23);add(stone,c,u,y+h*.67,v,h*.062,h*.2,h*.062)}
-if(t===4)add(cone,j%2?c:lo,u,y+h*.68,v,h*.166,h*(.64+.1*j),h*.166)
-if(t===5)add(leaf,j%2?c:lo,x+(j%2?1:-1)*h*.16,y+h*(.3+j*.16),z,h*.23,h*.06,h*.13)}
-}else if(world.food==='spiral palms'){
-for(let a=0;a<7;a++)add(leaf,a%3?world.canopy:accent,x+cos(a*2.4)*h*.18,y+h*(.48+a*.08),z+sin(a*2.4)*h*.18,h*.16,h*.11,h*.16)}
-else if(world.food==='glass reeds'){
-for(let a=0;a<4;a++)add(cone,a%2?world.canopy:accent,x+cos(a*1.6)*.52,y+h*.34,z+sin(a*1.6)*.52,.23,h*(1.1+a*.23),.23)}
-else if(world.food==='balloon moss'){
-add(stone,world.canopy,x,y+h*.79,z,h*.23,h*.4,h*.23)
-add(leaf,accent,x,y+h*1.13,z,h*.14,h*.12,h*.14)}
-else if(world.food==='cup fungi'){
-add(stone,accent,x,y+h*.83,z,h*.32,h*.135,h*.32)
-add(leaf,lo,x,y+h*.95,z,h*.23,h*.095,h*.23)}
-else if(world.food==='fan trees'){
-for(let a=-1;a<=1;a++)add(leaf,a?hi:accent,x+a*h*.14,y+h*.83,z,h*.135,h*(a?.22:.37),h*.09)}
-else for(let a=0;a<3;a++)add(leaf,a===2?accent:lo,x,y+h*(.6+a*.18),z,h*(.35-a*.065),h*.12,h*.2)
+growPlant(world,add,cone,trunk,x,y,z,h,world.partner&&rich>.57&&zone!==bed)
 treeRoot=null
 }else if(n%3===0){
 let w=rand()*2+.32
 add(world.form==2||world.form==1?cone:stone,n%4?hi:accent,x,y,z,w,w*(world.form===2?4:1.6),w)}}
+kindTag=kind>=2?'plant':''
 if(lod===0)for(let k=0;k<1050;k++){
 let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),w=.06+rand()*.28
 if(y<0&&kind===1&&world.maturity>.12&&dist(bed,x,z)<32)add(leaf,world.cellTint||accent,x,.06,z,.38,.12,.43)
@@ -1346,16 +1454,16 @@ if(lod<3)for(let t=0;t<(lod==2?72:154);t++){
 let x=x0+rand()*64,z=z0+rand()*64,h=4+rand()*10,y=height(x,z)-.23,pal=rand()<.5?['#15534e','#1c7060','#369161']:['#133e43','#205952','#287960']
 if(y>65||dist(nearest(x,z),x,z)<12||water(x,z)<1.6||hypot(x-2,z-3)<13||hypot(x-14,z+32)<12||hypot(x+20,z+16)<8||noise(x,z,56)<.24)continue
 treeRoot=propKey(x,z);trees.push([x,z,h*.045])
-add(trunk,'#584134',x,y+h*.29,z,h*.047,h*.58,h*.047)
-for(let k=0;k<3;k++)add(cone,pal[k],x,y+h*(.47+k*.165),z,h*(.245-k*.043),h*.45,h*(.245-k*.043));treeRoot=null}
+growPlant(world,add,cone,trunk,x,y,z,h,false,pal);treeRoot=null}
 if(lod==0)for(let t=0;t<2900;t++){
 let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),w=.1+rand()*.32
 if(abs(x)<26&&z>-34&&z<19)continue
 if(y<0){if(t%3==0)add(cube,'#caffff',x,.025,z,w,.012,.05);continue}
-if(y>61||t%47==0){if(t%5==0||y<61)add(stone,'#697779',x,y,z,w*3,w*2,w*3);continue}
-add(cone,'#9cc251',x,y+w*.42,z,.078,w*1.6,.078)
+kindTag='rock';if(y>61||t%47==0){if(t%5==0||y<61)add(stone,'#697779',x,y,z,w*3,w*2,w*3);continue}
+kindTag='plant';add(cone,'#9cc251',x,y+w*.42,z,.078,w*1.6,.078)
 if(t%7==0)add(leaf,t%2?'#ffbf45':'#fff6de',x,y+w,z,.11,.095,.1)}
 }
+kindTag='rock'
 if(lod<3){
 for(let s of locations){
 if(!['sky','rite','spire'].includes(s.id))continue
@@ -1400,6 +1508,15 @@ if(idx<0)continue
 if(Math.floor(cx/64)!==i||Math.floor(cz/64)!==j)continue
 let y=max(0,height(cx,cz)),f=world.form
 if(idx===0){
+// Give every rock survey site an accessible example of each of the three minerals.
+for(let k=0;k<3;k++){
+ for(let n=0;n<40;n++){
+  const a=2*pi*k/3+n*.093,x=cx+cos(a)*9,z=cz+sin(a)*9
+  if(mineralAt(x,z,seedValue)!==k)continue
+  add(stone,[lo,hi,accent][k],x,max(0,height(x,z))+.36,z,1.3,1.24,1.16)
+  break
+ }
+}
 let h=17+9*world.scale
 if(world.strata)continue
 if([2,4,6,9].includes(f)){
@@ -1411,10 +1528,12 @@ let a=k*2.4,x=cx+12*cos(a),z=cz+12*sin(a),v=(.24+rand())*h
 add(f%2?trunk:cone,k%4?lo:hi,x,y+v*.39,z,2.4,v*1.4,2.4)
 if(f%2)add(stone,accent,x,y+v*1.08,z,1.7,.67,1.7)}
 }else if(idx===1){
+kindTag=kind>=2?'plant':kind===1?'':'rock'
 for(let k=0;k<37;k++){
 let x=cx+rand()*12-6,z=cz+rand()*12-6,b=max(0,height(x,z)),v=.4+rand()*2.2
 let size=kind===1?.06+world.maturity*1.35:.85
 add(kind===0?cone:stone,k%3?accent:lo,x,b+.04,z,size,kind===1?size*.27:v,size)}
+kindTag='rock'
 }else if(idx===2){
 for(let k=0;k<7;k++)add(stone,hi,cx+k*1.7-5,y,cz+4,2,2+rand()*5,2)
 }else {
@@ -1444,7 +1563,7 @@ let a=k*pi/20;add(stone,k%4?hi:accent,cx+cos(a)*37,y+83+sin(a)*10,cz+sin(a)*37,4
 }}}
 for(let [geometry,arr] of sets){
 let m=new T.InstancedMesh(geometry,plants,arr.length),mat=new T.Matrix4()
-m.userData.parts=arr.map(a=>[a[7],a[8]])
+m.userData.parts=arr.map(a=>[a[7],a[8],a[9]])
 arr.forEach(([c,x,y,z,w,h,d],n)=>{m.setMatrixAt(n,mat.makeScale(w,h,d).setPosition(x,y,z));m.setColorAt(n,C(c))})
 m.castShadow=m.receiveShadow=lod==0;g.add(m)}
 return {g,geo,trees,lod}}
@@ -1647,14 +1766,15 @@ siteTexture.generateMipmaps=false;siteTexture.minFilter=T.LinearFilter
 mesh(sitePanel,new T.PlaneGeometry(.52,.076),new T.MeshBasicMaterial({map:siteTexture,fog:false}),0,0,.01)
 let lastSiteReadout=''
 function drawSitePanel(){
- const active=!!guide&&guide.id!=='ship'&&(state==='seat'||state==='flight'&&flight<84.9)
+ const active=landed(world)&&!!guide&&guide.id!=='ship'&&(state==='seat'||state==='flight'&&flight<84.9)
  sitePanel.visible=active
  $('#hud').classList.toggle('trackingSite',active)
  if(!active)return
  const dx=guide.x-sx,dz=guide.z-sz,d=hypot(dx,dz)
  const angle=Math.round(wrap(Math.atan2(dx,-dz)+yaw)*180/pi)
  const rangeText=metres(d),near=d<=guide.radius
- const key=[guide.title,rangeText,angle,near].join('|')
+ const siteTitle=publicSite(world,guide).title
+ const key=[siteTitle,rangeText,angle,near].join('|')
  if(lastSiteReadout===key)return
  lastSiteReadout=key
  const c=siteInk,mint='#87fbe6',gold='#ffb562'
@@ -1673,7 +1793,7 @@ function drawSitePanel(){
  c.textAlign='center';c.fillText('GROUND',900,52)
  c.fillStyle='#edffff';c.font='600 54px monospace'
  c.fillText(rangeText,900,118,228)
- c.textAlign='left';c.fillText(guide.title,173,118,564)
+ c.textAlign='left';c.fillText(siteTitle,173,118,564)
  siteTexture.needsUpdate=true
 }
 let lastDisplay=''
@@ -1681,11 +1801,13 @@ function drawInstruments(alt,kmh,progress){
  const warp=state==='warp'
  const inSpace=alt>=100000
  const planet=warp?target:world
- const value=warp||inSpace?planet.name.toUpperCase():alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M'
- const detail=warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?planet.p[0].toUpperCase():''
+ const value=warp||inSpace?planetLabel(planet).toUpperCase():alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M'
+ const detail=warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?(landed(planet)?planet.p[0].toUpperCase():'VISUAL ONLY'):''
  const speed=warp?'—':Math.round(kmh).toLocaleString('en-US')
  const heading=(Math.round(-yaw*180/pi)%360+360)%360,bank=Math.round(roll*180/pi),tilt=Math.round(pitch*180/pi)
- const key=[value,detail,speed,heading,bank,tilt].join('|')
+ const powered=keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.Space||keys.KeyQ
+ const drive=inSpace&&!warp&&state!=='dock'?(keys.KeyX?'BRAKE':auto?'AUTO':powered?(keys.KeyF?'BOOST':'THRUST'):kmh>=.5?'GLIDE':'IDLE'):'SPEED'
+ const key=[value,detail,speed,heading,bank,tilt,drive].join('|')
  if(key===lastDisplay)return
  lastDisplay=key
  const mint='#87fbe6',gold='#ffb562',ice='#edffff',line='#345966'
@@ -1708,7 +1830,7 @@ function drawInstruments(alt,kmh,progress){
  label(value,250,159,70,ice,442)
  label(detail,250,236,40,gold,442)
  }else readout(250,'ALTITUDE',value)
- readout(1150,'SPEED  ·  km/h',speed)
+ readout(1150,drive+'  ·  km/h',speed)
  // Bank and pitch ladder with a fixed aircraft symbol.
  dc.save();dc.translate(700,126)
  dc.beginPath();dc.arc(0,0,105,0,2*pi);dc.clip()
@@ -1763,7 +1885,7 @@ $('#toyPrimary').value=look.primary;$('#toySecondary').value=look.secondary;$('#
 function commitToy(){applyToy();try{localStorage.setItem(toyKey,JSON.stringify(toyCfg))}catch{}paintToy()}
 function openToy(){
 clearInput();document.exitPointerLock?.()
-toyPlanet.innerHTML=book.map(a=>'<option value="'+a.id+'">'+describe(a.id).name+'</option>').join('')
+toyPlanet.innerHTML=book.map(a=>'<option value="'+a.id+'">'+planetLabel(describe(a.id))+'</option>').join('')
 $('#toyUsePlanet').disabled=!book.length
 if(toyCfg.mode==='planet')toyPlanet.value=toyCfg.id
 paintToy();toyDialog.showModal()}
@@ -1990,7 +2112,7 @@ for(let [i,m] of [sign,orbitPanel].entries()){
 let c=m.image.getContext('2d')
 c.fillStyle='#061725';c.fillRect(0,0,1024,256);c.fillStyle='#7ed6cc';c.font='34px monospace'
 c.fillText('ORBITAL TRACK     /     680 KM'[i],42,58)
-c.fillStyle='white';c.font='600 80px system-ui';c.fillText([shipName.toUpperCase(),w.name.toUpperCase()][i],42,161,934)
+c.fillStyle='white';c.font='600 80px system-ui';c.fillText([shipName.toUpperCase(),planetLabel(w).toUpperCase()][i],42,161,934)
 c.fillStyle='#eab475';c.fillRect(42,204,934,5);m.needsUpdate=true}}
 updateDisplays(world)
 ren.shadowMap.enabled=true
@@ -2086,6 +2208,33 @@ function moveDebris(dt){
  }
 }
 // Broad phase against instance centres, then intersect only candidate polygons.
+// The intake replaces both firing modes while attached.
+let airEquipped=false,airCharge=0
+const intake=group(gun,-.115,.075,-.12),airLight=new T.MeshBasicMaterial({color:0xb1a0ff})
+for(const [z,r,len,c] of [[0,.042,.25,alloy],[-.145,.052,.065,graphite],[-.186,.057,.015,airLight],[.13,.044,.02,black]]){
+ tube(intake,c,0,0,z,r,len,r,10).rotation.x=pi/2
+}
+for(let i=0;i<5;i++)tube(intake,airLight,0,0,-.09+i*.043,.044,.011,.044,10).rotation.x=pi/2
+box(intake,black,.046,-.032,0,.071,.05,.118)
+function airDraw(){
+ if(samples(world).air){notify('Atmosphere already sampled · Q to detach',2);return}
+ airCharge=.95;fireDelay=1.1;notify('Drawing air · Keep the intake attached',1)
+ if(audio&&!muted){
+  const tone=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+  tone.frequency.setValueAtTime(190,now);tone.frequency.exponentialRampToValueAtTime(830,now+.88)
+  gain.gain.setValueAtTime(.035,now);gain.gain.exponentialRampToValueAtTime(.001,now+.95)
+  tone.connect(gain).connect(audio.destination);tone.start();tone.stop(now+.96)
+ }
+}
+function mineralAt(x,z,id){return Math.floor(hash2(Math.round(x*10),Math.round(z*10),id)*3)}
+function samplePart(p){
+ if(p.kind==='plant'){
+  collect('plant',world.id===origin?'Whisperpines':world.food)
+ }else if(p.kind==='rock'){
+  const i=mineralAt(p.center.x,p.center.z,world.id)
+  if(!collect('rock'+i,world.p[i+1]+' · Mineral '+(i+1))&&expiry<=clock)notify('Known mineral · '+world.p[i+1],1.3)
+ }
+}
 function fireGun(){
  const mode=gunModes[gunMode],dir=vector(),start=cam.position.clone()
  fireDelay=mode.delay;kick=1
@@ -2105,11 +2254,12 @@ function fireGun(){
     if(!radius)continue
     center.setFromMatrixPosition(matrix)
     if(center.distanceToSquared(start)>(95+radius)**2||ray.distanceSqToPoint(center)>(radius+14)**2)continue
-    const [id,tree]=m.isInstancedMesh?m.userData.parts[n]:m.userData.part
-    const part={id,tree,m,n,radius,center:center.clone(),matrix:matrix.clone()}
+    const [id,tree,tag]=m.isInstancedMesh?m.userData.parts[n]:m.userData.part
+    const kind=m.parent===batch?(tree||geo.type==='CylinderGeometry'||geo===leaf&&radius<.2?'plant':'rock'):tag
+    const part={id,tree,kind,m,n,radius,center:center.clone(),matrix:matrix.clone()}
     parts.push(part)
     // Fine grass and water glints clear with the soil instead of intercepting the beam.
-    if(!tree&&(radius<.14||(geo.type==='CylinderGeometry'&&matrix.elements[0]<.10)||geo===cube&&matrix.elements[5]<.025))continue
+    if(!tree&&!(kind==='plant'&&geo===leaf)&&(radius<.14||(geo.type==='CylinderGeometry'&&matrix.elements[0]<.10)||geo===cube&&matrix.elements[5]<.025))continue
     if(ray.distanceSqToPoint(center)>radius*radius)continue
     probe.geometry=geo;probe.material=m.material;probe.matrixWorld.copy(matrix)
     const list=[];probe.raycast(shotRay,list)
@@ -2120,6 +2270,15 @@ function fireGun(){
  for(const {g} of nacre.tiles.values())if(abs(g.position.x+32-px)<122&&abs(g.position.z+32-pz)<122)scan(g)
  if(batch.visible)scan(batch)
  ship.updateMatrixWorld(true)
+ // Compare wildlife with the terrain, props and ship in the same nearest-hit list.
+ if(fauna.visible){
+  fauna.updateMatrixWorld(true)
+  for(const animal of animals){
+   if(!animal.a.visible||animal.a.position.distanceToSquared(start)>95*95)continue
+   const contact=shotRay.intersectObject(animal.a,true)[0]
+   if(contact){contact.animal=animal;hits.push(contact)}
+  }
+ }
  shotRay.intersectObjects([...floors,ship],true,hits)
  const hit=hits[0],point=hit?hit.point:ray.at(85,V())
  const muzzle=flare.getWorldPosition(V()),length=muzzle.distanceTo(point)
@@ -2130,12 +2289,22 @@ function fireGun(){
   osc.frequency.exponentialRampToValueAtTime(46,now+.19);gain.gain.setValueAtTime(.21,now)
   gain.gain.exponentialRampToValueAtTime(.001,now+.28);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.3)
  }
+ if(hit?.animal){
+  const {s}=hit.animal
+  if(s.type!=='people'&&!collect('animal_'+s.type,s.name)&&expiry<=clock)notify('Already tagged · '+s.name,1.4)
+  return
+ }
+ if(hit?.part)samplePart(hit.part)
  if(!hit||(!hit.part&&!floors.includes(hit.object)))return
  const soil=!hit.part||gunMode===1&&point.y-ground(point.x,point.z)<mode.radius
  const impact=point.clone()
  if(soil){
   impact.y=ground(point.x,point.z)
-  nacre.carve(impact,mode.radius,mode.depth)
+  const depth=nacre.carve(impact,mode.radius,mode.depth)
+  if(!hit.part&&!samples(world).core){
+   if(depth>=coreDepth)collect('core','Surface core · 3 m')
+   else notify('Core depth · '+(Math.floor(depth*10)/10).toFixed(1)+' / 3 m · Fire into the same cut',2)
+  }
   shatter(impact,C(world.strata?.tint||'#9b724e'),gunMode===0?13:29,mode.radius*.17,5)
  }
  const targets=new Set(),groups=new Map()
@@ -2191,13 +2360,21 @@ function updateGun(dt,walking){
  grip.visible=walking
  fireDelay=max(0,fireDelay-dt);kick=max(0,kick-dt*7)
  if(debris.length)moveDebris(dt)
- if(!walking){bolt.visible=trigger=queuedShot=false;return}
+ if(!walking){airCharge=0;bolt.visible=trigger=queuedShot=false;return}
  grip.position.copy(cam.position);grip.quaternion.copy(cam.quaternion)
  gun.position.set(.32+.009*sin(steps),-.21+.006*cos(steps*2)+kick*.018,-.63+kick*.05)
  gun.rotation.x=.14+kick*.12
- if(!fireDelay&&(trigger||queuedShot||keys.KeyF)){queuedShot=false;fireGun()}
- ion.color.set(gunModes[gunMode].color);halo.color.copy(ion.color)
- cells.forEach((m,i)=>m.visible=i<7*(1-fireDelay/gunModes[gunMode].delay))
+ intake.visible=airEquipped
+ if(airCharge>0){
+  airCharge=max(0,airCharge-dt)
+  if(!airCharge)collect('air','Atmosphere · Q to detach')
+ }
+ if(!fireDelay&&(queuedShot||!airEquipped&&(trigger||keys.KeyF))){
+  queuedShot=false
+  if(airEquipped)airDraw();else fireGun()
+ }
+ ion.color.set(airEquipped?'#b1a0ff':gunModes[gunMode].color);halo.color.copy(ion.color)
+ cells.forEach((m,i)=>m.visible=i<7*(airEquipped?1-airCharge:1-fireDelay/gunModes[gunMode].delay))
  bolt.visible=flare.visible=kick>.39
 }
 
@@ -2244,23 +2421,163 @@ for(let n=0;n<40;n++){
 let a=ship.rotation.y+.32+n*2.4,d=6.4+n*.25
 px=sx+sin(a)*d;pz=sz+cos(a)*d;yaw=a+2.35
 if(nacre.clear(px,pz))break}}}
+// The field and Planetdex use the same procedural plant geometry.
+function growPlant(world,add,cone,trunk,x,y,z,h,partner,pal){
+const [,lo,hi,accent]=world.palette
+if(pal){
+add(trunk,'#584134',x,y+h*.29,z,h*.047,h*.58,h*.047)
+for(let k=0;k<3;k++)add(cone,pal[k],x,y+h*(.47+k*.165),z,h*(.245-k*.043),h*.45,h*(.245-k*.043))
+return
+}
+if(world.under!==1||!partner)add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
+if(world.g>1.3)add(cone,hi,x,y+h*.14,z,.76,h*.48,.76)
+if(world.thermal<0)add(cone,world.palette[4],x,y+h*.38,z,h*.26,h*.55,h*.26)
+if(partner){
+let t=world.under,c=world.petals
+if(!t){
+add(stone,world.canopy,x,y+h*.91,z,h*.48,h*.09,h*.48)
+add(cone,c,x,y+h,z,h*.28,h*.18,h*.28)}
+else for(let j=0;j<5;j++){
+let a=j*2.4,u=x+h*.2*cos(a),v=z+h*.2*sin(a)
+if(t===1)add(leaf,j%2?c:lo,u,y+h*.1,v,h*.25,h*.26,h*.25)
+if(t===2){add(trunk,hi,u,y+h*.38,v,.16,h*(.6+.11*j),.16);add(leaf,c,u,y+h*(.68+.055*j),v,.39,.45,.39)}
+if(t===3){add(leaf,lo,u,y+h*.9,v,h*.24,h*.135,h*.23);add(stone,c,u,y+h*.67,v,h*.062,h*.2,h*.062)}
+if(t===4)add(cone,j%2?c:lo,u,y+h*.68,v,h*.166,h*(.64+.1*j),h*.166)
+if(t===5)add(leaf,j%2?c:lo,x+(j%2?1:-1)*h*.16,y+h*(.3+j*.16),z,h*.23,h*.06,h*.13)}
+}else if(world.food==='spiral palms'){
+for(let a=0;a<7;a++)add(leaf,a%3?world.canopy:accent,x+cos(a*2.4)*h*.18,y+h*(.48+a*.08),z+sin(a*2.4)*h*.18,h*.16,h*.11,h*.16)}
+else if(world.food==='glass reeds'){
+for(let a=0;a<4;a++)add(cone,a%2?world.canopy:accent,x+cos(a*1.6)*.52,y+h*.34,z+sin(a*1.6)*.52,.23,h*(1.1+a*.23),.23)}
+else if(world.food==='balloon moss'){
+add(stone,world.canopy,x,y+h*.79,z,h*.23,h*.4,h*.23)
+add(leaf,accent,x,y+h*1.13,z,h*.14,h*.12,h*.14)}
+else if(world.food==='cup fungi'){
+add(stone,accent,x,y+h*.83,z,h*.32,h*.135,h*.32)
+add(leaf,lo,x,y+h*.95,z,h*.23,h*.095,h*.23)}
+else if(world.food==='fan trees'){
+for(let a=-1;a<=1;a++)add(leaf,a?hi:accent,x+a*h*.14,y+h*.83,z,h*.135,h*(a?.22:.37),h*.09)}
+else for(let a=0;a<3;a++)add(leaf,a===2?accent:lo,x,y+h*(.6+a*.18),z,h*(.35-a*.065),h*.12,h*.2)
+}
+const plateCone=new T.CylinderGeometry(0,1,1,7),plateTrunk=new T.CylinderGeometry(.6,1,1,6)
 function illustrate(w){
+const plantGrid=$('#plants')
+if(plantGrid){
+ const names=[w.id===origin?'Whisperpines':w.food,w.partner].filter(Boolean)
+ names.forEach((name,i)=>{
+  const root=new T.Group(),card=document.createElement('div')
+  card.innerHTML='<canvas width="460" height="304"></canvas><b style="text-transform:capitalize">'+name+'</b>'
+  plantGrid.appendChild(card)
+  growPlant(w,(...args)=>mesh(root,...args),plateCone,plateTrunk,0,0,0,7,i===1,w.id===origin?['#15534e','#1c7060','#369161']:null)
+  root.rotation.set(.24,.57,0,'YXZ')
+  specimenPlate(card.firstChild,root,name,w.name+' · Plant life')
+ })
+}
 let grid=$('#plates')
 if(!grid)return
 for(let s of catalog(w)){
 let citizen=s.type==='people',cv
-if(citizen)cv=$('#citizen')
+if(citizen){cv=$('#citizen');if(!cv)continue}
 else{
 let item=document.createElement('div')
+let habitatSite=habitat(w,s.type),seen=samples(w)['animal_'+s.type]
+if(!seen){
+ item.className='unknownPlate pending'
+ item.innerHTML='<small>◇ Sample required</small><b>Unknown species</b>'
+ if(habitatSite&&w.id===world.id&&nearGround()){
+  let track=document.createElement('button');track.textContent='Track habitat'
+  track.onclick=()=>{closeDex();pinSite(habitatSite);help=true};item.appendChild(track)
+ }
+ grid.appendChild(item);continue
+}
 item.innerHTML='<canvas width="460" height="304"></canvas><b>'+s.name+'</b><small>'+s.habit+'</small>'
-let habitatSite=habitat(w,s.type),seen=records(w).seen?.[s.type]
+habitatSite=publicSite(w,habitatSite)
 let label=document.createElement(w.id===world.id&&nearGround()?'button':'small')
-label.textContent=label.tagName==='BUTTON'?(seen?'✓ Seen · ':'')+'Track':(seen?'✓ Seen · ':'')+habitatSite.title
+label.textContent=label.tagName==='BUTTON'?(seen?'✓ Tagged · ':'')+'Track':(seen?'✓ Tagged · ':'')+habitatSite.title
 if(label.tagName==='BUTTON')label.onclick=()=>{closeDex();pinSite(habitatSite);help=true}
 item.appendChild(label);let note=document.createElement('button');note.className='notes';note.textContent='Field notes';note.onclick=()=>toggleLife(s,habitatSite,!!seen);item.appendChild(note);grid.appendChild(item);cv=item.firstChild}
-let c=cv.getContext('2d'),root=new T.Group(),model=specimenModel(w,s,root)
+const root=new T.Group();specimenModel(w,s,root)
 root.rotation.set(citizen?.35:.23,citizen?pi-.21:1.04,0,'YXZ')
 if('bug'.includes(s.type)||s.type==='main'&&!w.crawler)root.rotation.set(.68,.8,.2,'YXZ')
+specimenPlate(cv,root,s.name,w.name+' · '+s.habit)
+}
+}
+// One renderer shared by all specimens, allocated on the first inspection.
+const viewer=$('#viewer'),viewerStage=$('#viewerStage')
+let specimenRenderer,refreshViewer
+function inspectModel(root,name,source){
+ if(viewer.open)return
+ if(!specimenRenderer){
+  specimenRenderer=new T.WebGLRenderer({antialias:true,alpha:true})
+  specimenRenderer.setPixelRatio(min(devicePixelRatio,2))
+  viewerStage.appendChild(specimenRenderer.domElement)
+ }
+ const canvas=specimenRenderer.domElement,studio=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,.01,100)
+ const pivot=group(studio),model=root.clone()
+ pivot.add(model)
+ studio.add(new T.HemisphereLight(0xfffcf4,0xacc7dd,1.65))
+ const keyLight=new T.DirectionalLight(0xfff1da,2.1),rim=new T.DirectionalLight(0x9feafa,1.7)
+ keyLight.position.set(-4,6,5);rim.position.set(4,3,-4);studio.add(keyLight,rim)
+ const box3=new T.Box3().setFromObject(model,true),size=box3.getSize(V())
+ model.position.sub(box3.getCenter(V()))
+ pivot.scale.setScalar(1/max(size.y,size.x*.69,size.z*.69,.001))
+ lens.position.z=10
+ $('#viewerName').textContent=name
+ $('#viewerSource').textContent=source
+ viewer.showModal()
+ let zoom=1,spin=0,tilt=0,dragPoint=null
+ function draw(){
+  pivot.rotation.set(tilt,spin,0,'XYZ')
+  lens.zoom=zoom;lens.updateProjectionMatrix()
+  $('#viewerZoom').textContent=Math.round(zoom*100)+'%'
+  specimenRenderer.render(studio,lens)
+ }
+ function resizeView(){
+  const w=viewerStage.clientWidth,h=viewerStage.clientHeight
+  const half=.63*max(1,1.45*h/w)
+  lens.top=half;lens.bottom=-half;lens.right=half*w/h;lens.left=-lens.right
+  specimenRenderer.setSize(w,h,false);draw()
+ }
+ function magnify(ratio){zoom=max(.4,min(6,zoom*ratio));draw()}
+ canvas.onpointerdown=e=>{
+  if(e.button!==0)return
+  canvas.setPointerCapture(e.pointerId);dragPoint=[e.clientX,e.clientY]
+ }
+ canvas.onpointermove=e=>{
+  if(!dragPoint)return
+  spin+=(e.clientX-dragPoint[0])*.012;tilt+=(e.clientY-dragPoint[1])*.012
+  dragPoint=[e.clientX,e.clientY];draw()
+ }
+ canvas.onlostpointercapture=canvas.onpointercancel=()=>dragPoint=null
+ canvas.onwheel=e=>{e.preventDefault();magnify(exp(-max(-220,min(220,e.deltaY*(e.deltaMode?20:1)))*.002))}
+ $('#viewerMinus').onclick=()=>magnify(.8)
+ $('#viewerPlus').onclick=()=>magnify(1.25)
+ $('#viewerReset').onclick=()=>{spin=tilt=0;zoom=1;draw()}
+ $('#viewerExit').onclick=()=>viewer.close()
+ viewer.onkeydown=e=>{
+  if(e.key.startsWith('Arrow')){
+   e.preventDefault();spin+=.16*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));tilt+=.16*((e.key==='ArrowDown')-(e.key==='ArrowUp'));draw()
+  }
+ }
+ refreshViewer=resizeView;resizeView()
+ viewer.onclose=()=>{
+  refreshViewer=null
+  canvas.onpointerdown=canvas.onpointermove=canvas.onlostpointercapture=canvas.onpointercancel=canvas.onwheel=null
+  $('#viewerMinus').onclick=$('#viewerPlus').onclick=$('#viewerReset').onclick=viewer.onkeydown=viewer.onclose=null
+  specimenRenderer.renderLists.dispose()
+ }
+}
+addEventListener('resize',()=>refreshViewer?.())
+function enableInspection(el,title,open){
+ el.classList.add('inspectable');el.setAttribute('role','button');el.setAttribute('tabindex','0')
+ el.setAttribute('aria-label',title);el.setAttribute('aria-haspopup','dialog')
+ el.onclick=open
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}
+}
+function specimenPlate(cv,root,name,source){
+ const wrapper=document.createElement('span')
+ wrapper.className='plateFrame';cv.replaceWith(wrapper);wrapper.append(cv)
+ enableInspection(cv,'Inspect '+name+' in 3D',()=>inspectModel(root,name,source))
+ const c=cv.getContext('2d')
 root.updateMatrixWorld(true)
 let bounds=new T.Box3().setFromObject(root,true),center=bounds.getCenter(V()),span=bounds.getSize(V()),scale=min((cv.width-75)/span.x,(cv.height-69)/span.y)
 let shapes=[],l=V(-.5,.87,.49).normalize()
@@ -2279,7 +2596,7 @@ c.lineWidth=1.2;c.lineJoin='round'
 for(let face of shapes.sort((a,b)=>a.z-b.z)){
 c.beginPath();for(let pt of face.points)c.lineTo(cv.width/2+pt.x*scale,cv.height/2-pt.y*scale)
 c.closePath();c.fillStyle=c.strokeStyle=face.color;c.fill();c.stroke()}
-}}
+}
 
 const navCeiling=250,journalKey='stillwater.journal.2'
 let guide=null,arrived='',journal={},legacy={}
@@ -2311,22 +2628,6 @@ placed.push(s)}
 const speciesPlaces={main:'ridge',bug:'bed',fish:'pool',bird:'pool',hybrid:'pool',people:'town',fur:'den',scale:'sun',float:'veil'}
 function habitat(w,type){return siteList(w).find(s=>s.id===(w.id===origin&&type==='bug'?'grove':(type.startsWith('local')?type:speciesPlaces[type])))}
 function metres(d){return d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m'}
-function sighting(){
-if(!fauna.visible)return
-cam.updateMatrixWorld()
-for(let m of animals){
-if(!m.a.visible||m.people||m.a.position.distanceToSquared(cam.position)>28*28)continue
-let p=m.a.position.clone();p.y+=.45
-let ndc=p.clone().project(cam)
-if(abs(ndc.x)>.88||abs(ndc.y)>.87||abs(ndc.z)>1)continue
-let seen=records(world).seen??={}
-if(seen[m.s.type])continue
-let visible=true
-for(let n=1;n<9;n++){
-let q=cam.position.clone().lerp(p,n/9)
-if(ground(q.x,q.z)>q.y){visible=false;break}}
-if(visible){seen[m.s.type]=true;saveJournal();notify('Sighted · '+m.s.name+'　 /　Planetdex updated',3);break}}
-}
 function worldFeature(w,prefix){return w.strata?.feature||prefix+' '+w.niche[2]}
 function siteList(w){
 if(sitesCache.has(w))return sitesCache.get(w)
@@ -2382,7 +2683,7 @@ for(let i of legacy[w.id]){
 let id=['rock','bed','ridge',...(w.civ>=0?['town']:[]),'pool'][i];if(id)store[id]={}}
 saveJournal()}}
 return journal[key]}
-function nearGround(){return state==='walk'||state==='seat'||state==='flight'&&elevation(flight)<=navCeiling}
+function nearGround(){return landed(world)&&(state==='walk'||state==='seat'||state==='flight'&&elevation(flight)<=navCeiling)}
 function currentSite(){
 if(state!=='walk')return null
 let nearest=null,best=Infinity
@@ -2395,10 +2696,62 @@ guide=s;expiry=0}
 function cycleSites(){
 let list=siteList(world),n=list.findIndex(s=>s.id===guide?.id)+1
 if(n===list.length){guide=null;expiry=0}else pinSite(list[n])}
+let recall=null
+function landingSpot(){
+ // Prefer level, dry ground in front of the player. Keep the wings clear.
+ let best,score=Infinity
+ for(let i=0;i<36;i++){
+  const a=yaw+i*2.4,r=10+2*(i%4),x=px-sin(a)*r,z=pz-cos(a)*r
+  const y=ground(x,z)
+  let rough=0
+  for(let j=0;j<8;j++)rough=max(rough,abs(ground(x+cos(j*pi/4)*4,z+sin(j*pi/4)*4)-y))
+  const cost=rough*4+(y<.1?6:0)+(nacre.clear(x,z)?0:4)+(1-cos(a-yaw))*2+r*.04
+  if(cost<score){score=cost;best={x,z}}
+ }
+ return best
+}
+function callShip(){
+ const to=landingSpot(),d=hypot(to.x-sx,to.z-sz)
+ recall={x:sx,z:sz,y:shipY(),angle:ship.rotation.y,to,time:0,duration:Math.min(16,6+d/85)}
+ help=true;guide={id:'ship',x:sx,z:sz,title:escapedName()}
+ notify('Ship inbound · Tracking your position',3)
+ nextSave=0
+}
+function moveShip(dt){
+ if(!recall){ship.position.set(sx,shipY(),sz);return}
+ const a=recall
+ a.time+=dt
+ const t=min(1,a.time/a.duration),u=S(.08,.84,t)
+ const gap=hypot(px-a.to.x,pz-a.to.z)
+ if(gap>21||gap<7){
+  const spot=landingSpot()
+  if(t>.68){
+   // Go around if the player walked into the landing zone.
+   a.x=sx;a.z=sz;a.y=ship.position.y;a.angle=ship.rotation.y
+   a.time=0;a.duration=4;a.to=spot
+   return
+  }
+  a.to=spot
+ }
+ sx=mix(a.x,a.to.x,u);sz=mix(a.z,a.to.z,u)
+ const lift=S(0,.22,t)*(1-S(.65,1,t))
+ const altitude=max(shipY(),mix(a.y,shipY(),u))+lift*39
+ ship.position.set(sx,altitude,sz)
+ const facing=Math.atan2(a.to.x-a.x,a.to.z-a.z)
+ ship.rotation.y=a.angle+wrap(facing-a.angle)*S(0,.28,t)
+ if(guide?.id==='ship'){guide.x=sx;guide.z=sz}
+ if(t>=1){
+  recall=null;nextSave=0;ren.shadowMap.needsUpdate=true
+  notify('Ship landed · '+metres(distance())+' away',4)
+ }
+}
 function beacon(){
-if(state!=='walk')return
-help=true;guide=guide?.id==='ship'?null:{id:'ship',x:sx,z:sz,title:escapedName()}
-expiry=0}
+ if(state!=='walk')return
+ if(!recall&&distance()>200){callShip();return}
+ help=true
+ guide=guide?.id==='ship'?null:{id:'ship',x:sx,z:sz,title:escapedName()}
+ expiry=0
+}
 function discovery(site){
 let id=site?.id||''
 if(id===arrived)return
@@ -2420,9 +2773,10 @@ else{
 let p=m.sort((a,b)=>b.y-a.y)[0]
 if(!p||p.y<1.12||sky.uniforms.binary.value){yaw=.55;pitch=.39}
 else{yaw=Math.atan2(-p.x,-p.z);pitch=Math.atan2(p.y-1,hypot(p.x,p.z))}}}
-notify(site.note,9)}
-// A site entry with its Track / Teleport action. Used by the planet survey, biosphere and settlement sections.
+notify(publicSite(world,site).note,9)}
+// A site entry with its Track / Teleport action. Used by civilization settlements.
 function siteEntry(w,s){
+s=publicSite(w,s)
 let notes=records(w),done=notes[s.id],button=done?'<button data-warp="'+s.id+'">Teleport</button>':world.id===w.id&&nearGround()?'<button data-pin="'+s.id+'">Track</button>':''
 let from=state==='walk'?[px,pz]:[sx,sz],range=w.id===world.id&&nearGround()?'　'+metres(hypot(s.x-from[0],s.z-from[1])):''
 return '<div class="field"><div><strong>'+(done?'◆ ':'◇ ')+s.title+'</strong><small>'+range+'</small><p>'+(done?s.note:s.clue)+'</p></div>'+button+'</div>'}
@@ -2437,6 +2791,7 @@ closeDex()
 if(w.id!==world.id)changeWorld(w)
 state='walk';inbound=auto=false;guide=station=selected=null;arrived='';jumpHeight=jumpSpeed=flight=jump=dock=settling=roll=thrust=cruise=0
 let {x,z}=point
+recall=null
 if(bring){sx=site.id==='cave'?1:x+19;sz=site.id==='cave'?-16:z+15;ship.rotation.y=.62}
 nacre.stream(x,z,false);nacre.clearLanding(sx,sz,hypot(sx-x,sz-z)<39)
 let radius=site.id==='pool'?17:site.id==='cave'?2:min(site.radius*.68,9)
@@ -2448,7 +2803,7 @@ let score=(ground(u,v)>.09?10:0)+cos(a)-.01*i
 if(score>best){best=score;px=u;pz=v}}
 if(best===-Infinity){px=x;pz=z}
 yaw=Math.atan2(px-x,pz-z);pitch=site.id==='town'?.28:-.06;fade=1;help=true
-notify(world.name+'　 /　'+site.title,3)}
+notify(world.name+'　 /　'+publicSite(world,site).title,3)}
 const fauna=group(land),animals=[],weatherGeo=new T.BufferGeometry(),weatherPos=new Float32Array(400*3)
 weatherGeo.setAttribute('position',new T.BufferAttribute(weatherPos,3))
 const motes=new T.Points(weatherGeo,new T.PointsMaterial({color:0xffffff,size:.065,transparent:true,opacity:.74,depthWrite:false}))
@@ -2749,6 +3104,17 @@ if(crawl)head.rotation.x=rest?-.52:.08*sin(beat)
 limbs.forEach((l,k)=>{if(people||crawl)l.rotation.x=(rest?.02:.29)*sin(beat+k*pi);else l.rotation.z=cos(beat)*(k?1:-1)*.68})
 })}
 let jumpHeight=0,jumpSpeed=0,jump=0,target=null,relative=V(),heading=V(),approachQ=new T.Quaternion(),align=0,serial=0
+// Approach velocity is in km/s. Local orbital drift uses metres per second.
+const transitVelocity=V(),orbitalVelocity=V()
+function steerVelocity(velocity,target,dt,braking){
+ if(braking){
+  velocity.multiplyScalar(exp(-1.65*dt))
+  if(velocity.lengthSq()<.0001)velocity.setScalar(0)
+ }else if(target.lengthSq()){
+  const turning=velocity.dot(target)<0
+  velocity.lerp(target,1-exp(-dt*(auto?.72:turning?.55:.245)))
+ }else velocity.multiplyScalar(exp(-.04*dt))
+}
 function vector(){return V(-sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch))}
 function engage(){
 if(!['flight','approach'].includes(state)||flight<55){notify('Quantum Overdrive · Reach space first');return}
@@ -2770,9 +3136,11 @@ let osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
 osc.frequency.setValueAtTime(36*k,now);osc.frequency.exponentialRampToValueAtTime(480*k,now+5.9);osc.frequency.exponentialRampToValueAtTime(64*k,now+7.6)
 gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.034,now+3);gain.gain.linearRampToValueAtTime(0,now+8);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+8)}}}
 function changeWorld(w){
+recall=null
 clearDebris()
+transitVelocity.setScalar(0);orbitalVelocity.setScalar(0)
 inbound=false
-nacre.dispose();guide=null;arrived='';world=w;populate(w);nacre=planet(w.id);ground=nacre.height;bank=nacre.water
+nacre.dispose();guide=null;arrived='';world=w;logWorld(false);populate(w);nacre=planet(w.id);ground=nacre.height;bank=nacre.water
 let home=w.id===origin
 batch.visible=ripples.visible=glow.visible=home
 dust.forEach(a=>a.visible=home)
@@ -2782,15 +3150,20 @@ sun.color.set(u.dusk.value?'#ff9b67':'#ffe6bc');hemi.color.set(u.dusk.value?'#c3
 scene.fog.color.set(home?'#fff1cc':w.palette[4]).lerp(C('#ffffff'),home?0:.48)
 sx=5;sz=0;flight=85;dock=0;state='approach';relative.copy(heading).multiplyScalar(w.radius*4.8)
 yaw=Math.atan2(-heading.x,-heading.z);pitch=Math.asin(heading.y)
-notify('Hold W to approach · F to boost',4)}
+notify(landed(w)?'Hold W to approach · F to boost':'Visual contact logged · J Planetdex · W to approach',4)}
 let inbound=false,settling=0
 function approach(dt,forward,side){
 let ray=vector(),right=V(cos(yaw),0,-sin(yaw)),up=right.clone().cross(ray),radius=world.radius
 let move=auto?relative.clone():ray.clone().multiplyScalar(forward).addScaledVector(right,side).addScaledVector(up,key('Space')-key('KeyQ'))
 let height=relative.length()-radius
 // Gradually match interplanetary speeds to the local descent rate.
-let speed=min(radius*.21,51+.235*max(0,height-500))*(keys.KeyF?4:1)
-relative.addScaledVector(move.normalize(),-speed*dt)
+const remaining=max(0,height-500)
+const limit=min(radius*.84,51+.31*remaining)
+const speed=min(radius*(keys.KeyF?.84:.21),51+.235*remaining)
+steerVelocity(transitVelocity,move.normalize().multiplyScalar(speed),dt,keys.KeyX)
+// Ease down to the local descent speed even if the pilot coasts into the atmosphere.
+if(transitVelocity.dot(relative)>0)transitVelocity.clampLength(0,limit)
+relative.addScaledVector(transitVelocity,-dt)
 let down=relative.clone().normalize()
 approachQ.setFromUnitVectors(V(0,-1,0),down)
 height=relative.length()-radius
@@ -2802,7 +3175,11 @@ pitch=attitude.x;yaw=attitude.y;roll=attitude.z
 let lo=0,hi=85
 for(let n=0;n<26;n++){let mid=(lo+hi)/2;if(elevation(mid)<height*1000)lo=mid;else hi=mid}
 flight=hi;state='flight';route=-1;inbound=true;station=null
-thrust=auto?-1:max(-1,min(1,key('Space')-key('KeyQ')+forward*sin(pitch)))
+const entry=transitVelocity.clone().applyQuaternion(approachQ.clone().invert()).multiplyScalar(1000)
+const slope=(elevation(hi+.001)-elevation(hi-.001))/.002
+thrust=entry.y/(slope*(entry.y<0?2.17:1))
+orbitalVelocity.set(entry.x,0,entry.z).clampLength(0,1800)
+transitVelocity.setScalar(0)
 cruise=0;expiry=0;lastLook=-10}
 function canLand(){return relative.length()<world.radius*1.68}
 function landNow(){
@@ -2817,9 +3194,9 @@ function savePosition(){
 nextSave=clock+2;lastMode=state
 try{
 localStorage.setItem(resumeKey,JSON.stringify({
-planet:world.id,state,px,pz,sx,sz,shipYaw:ship.rotation.y,yaw,pitch,roll,clock,lastLook,
+planet:world.id,state,px,pz,sx,sz,recalling:!!recall,shipYaw:ship.rotation.y,yaw,pitch,roll,clock,lastLook,
 flight,auto,route,cruise,thrust,inbound,settling,station,dock,lockStart:lockStart?.toArray(),lockAngle,lockPitch,
-jumpHeight,jumpSpeed,jump,destination:target?.id,heading:heading.toArray(),relative:relative.toArray(),
+jumpHeight,jumpSpeed,jump,destination:target?.id,heading:heading.toArray(),relative:relative.toArray(),transitVelocity:transitVelocity.toArray(),orbitalVelocity:orbitalVelocity.toArray(),
 selected,serial,guide,muted,help
 }))
 }catch{
@@ -2840,6 +3217,8 @@ if(data.state==='dock'&&(!vec(data.lockStart)||![data.lockAngle,data.lockPitch].
 heading.fromArray(data.heading)
 if(data.planet!==origin)changeWorld(describe(data.planet))
 relative.fromArray(data.relative)
+if(data.state==='approach'&&vec(data.transitVelocity))transitVelocity.fromArray(data.transitVelocity)
+if(data.state==='flight'&&vec(data.orbitalVelocity))orbitalVelocity.fromArray(data.orbitalVelocity)
 ship.rotation.y=data.shipYaw
 target=data.state==='warp'?describe(data.destination):null
 lockStart=data.state==='dock'?V().fromArray(data.lockStart):undefined
@@ -2850,13 +3229,16 @@ else if(data.guide&&Number.isFinite(data.guide.x)&&Number.isFinite(data.guide.z)
 let site=siteList(world).find(s=>s.id===data.guide.id)
 if(site)guide=site}
 if(state==='room')updateDisplays(world)
+if(state==='walk'&&data.recalling)callShip()
 expiry=0
 }
 restorePosition()
+if(state==='walk'||state==='seat')logWorld()
 window.addEventListener('pagehide',savePosition)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition()})
 
 onkeydown=e=>{
+if(viewer.open)return
 if(rename.open||toyDialog.open||e.repeat)return
 if(e.code==='KeyC'&&cab.visible&&!reading){openToy();return}
 if(!reading&&e.code==='KeyN'){e.preventDefault();nameShip();return}
@@ -2866,8 +3248,13 @@ if(state==='warp')return
 keys[e.code]=true
 if(state==='walk'){
  if(e.code==='KeyF')queuedShot=true
- if(['Digit1','Digit2'].includes(e.code))gunMode=Number(e.code.slice(-1))-1
+ if(e.code==='KeyQ'){
+  airEquipped=!airEquipped;airCharge=fireDelay=0;trigger=queuedShot=false
+  notify(airEquipped?'Air intake · Press F to collect atmosphere':'Air intake detached',2)
+ }
+ if(['Digit1','Digit2'].includes(e.code)){gunMode=Number(e.code.slice(-1))-1;airEquipped=false;airCharge=0}
 }
+if(e.code==='KeyX'&&(state==='approach'||state==='flight'&&flight>=55))auto=false
 if(e.code==='KeyG'&&nearGround())cycleSites()
 if(e.code==='KeyV'&&state==='walk')survey()
 if(e.code==='KeyB')beacon()
@@ -2883,14 +3270,14 @@ if(state==='approach'&&e.code==='KeyP'&&auto){auto=false;return}
 if(e.code=='KeyP'&&'flight'.includes(state)){
 auto=!auto
 if(auto){route=inbound||flight>=84.95||thrust<-.1?-1:1;state='flight'}
-else cruise=thrust=0}
+else if(flight<55)cruise=thrust=0}
 if(e.code==='KeyE'&&state==='room'&&(vapeHeld||nearVape())){vapeToggle();return}
 if(e.code==='KeyF'&&vapeHeld){vapePuff();return}
 if(e.code=='KeyE'){
 if(state==='approach'){
 let a=yaw;station={x:sx-sin(a)*530,z:sz-cos(a)*530,y:680000,heading:a}
 lockStart=V(sx,680000,sz);lockAngle=yaw;lockPitch=pitch;dock=0;flight=85;auto=false;state='dock';cruise=thrust=roll=0;fade=1;expiry=0}
-else if(state=='walk'&&distance()<7)enter('seat')
+else if(state=='walk'&&!recall&&distance()<7)enter('seat')
 else if(state=='seat')enter('walk')
 else if(state=='flight'&&range()<820){state='dock';dock=0;auto=false;lockStart=V(sx,elevation(flight),sz);lockAngle=yaw;lockPitch=pitch}
 else if(state=='dock'){state='flight';flight=85;cruise=thrust=0}
@@ -2923,8 +3310,10 @@ cam.fov=67+sin(warp*pi)*31;cam.updateProjectionMatrix()
 align=max(0,align-dt*.24)
 if(state=='flight'&&!approaching){
 let climb=auto?route:max(-1,min(1,key('Space')-key('KeyQ')+forward*sin(pitch)))
-let travel=auto?0:forward*cos(pitch),v=dt*rate
-thrust=mix(thrust,climb,1-exp(-v*(climb?4:8)))
+const vacuum=S(54,60,flight),brake=keys.KeyX&&vacuum>0
+let travel=auto?0:forward*cos(pitch),v=dt*mix(rate,1,vacuum)
+const response=brake?1.65:mix(rate*(climb?4:8),auto?1.25:climb?(thrust*climb<0?.65:.34):.04,vacuum)
+thrust=mix(thrust,brake?0:climb*mix(1,rate,vacuum),1-exp(-dt*response))
 if(abs(thrust)<.001)thrust=0
 let old=flight
 flight=max(0,flight+thrust*v*(inbound&&thrust<0?1.12+1.05*S(6,35,flight):route<0&&auto&&world.id!==origin?2.45:1)*(1+(1-world.g)*.21*(1-S(5,35,flight))))
@@ -2935,18 +3324,27 @@ cruise=mix(cruise,travel*speed,1-exp(-v*4))
 let strafe=auto?0:side*speed*.67
 roll=mix(roll,auto?0:-side*.12,1-exp(-dt*(abs(roll)>.2?.72:4)))
 let ox=sx,oz=sz
-sx+=(strafe*cos(yaw)-cruise*sin(yaw))*v
-sz+=(-strafe*sin(yaw)-cruise*cos(yaw))*v
+const localX=(strafe*cos(yaw)-cruise*sin(yaw))*rate,localZ=(-strafe*sin(yaw)-cruise*cos(yaw))*rate
+if(vacuum>0){
+ const desired=V(strafe*cos(yaw)-travel*speed*sin(yaw),0,-strafe*sin(yaw)-travel*speed*cos(yaw)).multiplyScalar(rate)
+ steerVelocity(orbitalVelocity,desired,dt,brake||auto)
+ // Match the station's manoeuvring scale gradually on orbital insertion.
+ const cap=5*speed
+ if(orbitalVelocity.length()>cap)orbitalVelocity.setLength(mix(orbitalVelocity.length(),cap,1-exp(-dt*1.35)))
+}else orbitalVelocity.set(localX,0,localZ)
+sx+=mix(localX,orbitalVelocity.x,vacuum)*dt
+sz+=mix(localZ,orbitalVelocity.z,vacuum)*dt
 if(!station&&flight>=84.9&&thrust>=0){
 let a=yaw;station={x:sx-sin(a)*530,z:sz-cos(a)*530,y:680000,heading:a}}
-if(range()<102&&range()<hypot(ox-station.x,oz-station.z,elevation(old)-station.y)){sx=ox;sz=oz;flight=old;cruise=thrust=0}
+if(range()<102&&range()<hypot(ox-station.x,oz-station.z,elevation(old)-station.y)){sx=ox;sz=oz;flight=old;orbitalVelocity.setScalar(0);cruise=thrust=0}
 if(dt>0)kmh=hypot(sx-ox,sz-oz,elevation(flight)-elevation(old))*3.6/dt
 if(flight===0&&climb<=0){
 inbound=false;settling=1.6;logWorld();state='seat';auto=false;thrust=cruise=roll=0;ship.rotation.y=yaw}
 if(inbound&&flight>=85)inbound=false
 if(auto&&clock-lastLook>3){let target=-.06-.46*S(3,20,flight)+.27*S(23,51,flight)+.085*S(57,85,flight)
 pitch=mix(pitch,target,1-exp(-dt*(inbound?.65:1.8)))}}
-if(state=='dock'){
+if(state==='dock'){
+orbitalVelocity.setScalar(0);transitVelocity.setScalar(0)
 const ox=sx,oz=sz,oy=mix(lockStart.y,station.y,S(0,16,dock))
 dock=min(16,dock+dt*rate)
 let u=S(0,16,dock),a=station.heading
@@ -2964,15 +3362,16 @@ let t=flight,alt=state==='approach'?(relative.length()-world.radius)*1000:state=
 let zero=S(72,83,t),air=exp(-alt/26000)
 let burn=S(0,4,t)*(1-zero)*abs(thrust)
 if(!inside&&alt<1100)nacre.stream(walking?px:sx,walking?pz:sz,alt>46)
-nacre.clearLanding(sx,sz,alt<22&&(!walking||distance()<39))
-wildlife();ship.position.set(sx,shipY(),sz);ship.visible=walking
+moveShip(dt)
+nacre.clearLanding(sx,sz,alt<22&&(!walking||distance()<39&&(!recall||recall.time>=recall.duration*.84)))
+wildlife();ship.visible=walking
 let bob=0
 if(free){
 let x=key('KeyD')-key('KeyA'),z=key('KeyS')-key('KeyW'),v=dt*(keys.ShiftLeft?8:4)/max(1,hypot(x,z))
 if(x||z){steps+=v*2.35;bob=.045*sin(steps)/Math.sqrt(inside?1:world.g)}
 let dx=(x*cos(yaw)+z*sin(yaw))*v,dz=(z*cos(yaw)-x*sin(yaw))*v
 function open(a,b){if(inside)return hypot(a,b)<7.35&&hypot(abs(a)-3.47,b+.94)>.87&&hypot(abs(a)-4.86,b+2.72)>.66&&hypot(a+3.72,b+4.64)>1&&hypot(abs(a)-2.8,b-5.44)>.7&&!(b>6&&abs(a)<2.7)&&!(abs(abs(a)-4)<1.65&&abs(b-1)<.89)
-return hypot(a-sx,b-sz)>3.22&&nacre.clear(a,b)}
+return (recall||hypot(a-sx,b-sz)>3.22)&&nacre.clear(a,b)}
 if(open(px+dx,pz))px+=dx;if(open(px,pz+dz))pz+=dz
 if(walking){jumpSpeed-=9.81*world.g*dt;jumpHeight=max(0,jumpHeight+jumpSpeed*dt);if(!jumpHeight)jumpSpeed=0}
 cam.position.set(px,jumpHeight+(inside?0:max(-.31,ground(px,pz)))+1.68+bob,pz)
@@ -3009,21 +3408,21 @@ function put(s,v){let a=$(s);if(a._v!==v){a.innerHTML=v;a._v=v}}
 put('#hint','')
 let here=currentSite()
 discovery(here)
-if(walking&&expiry<=clock)sighting()
+
 if(walking&&world.id!==origin)name=world.p[bank(px,pz)<3?6:ground(px,pz)>15?8:7]
-if(walking&&world.partner&&ground(px,pz)<55&&bank(px,pz)>3&&field(px,pz,240,world.id^7061)>.57)name=world.partner
-if(here)name=here.title
-if(state==='approach')name=world.name
+if(walking&&samples(world).plant&&world.partner&&ground(px,pz)<55&&bank(px,pz)>3&&field(px,pz,240,world.id^7061)>.57)name=world.partner
+if(here)name=publicSite(world,here).title
+if(state==='approach')name=planetLabel(world)
 if(warp)name='Quantum Overdrive'
-if(flight>=84.9&&state==='flight')name=world.name+' orbit'
-put('#place',name);put('#zone',free?(inside?world.name+' &nbsp; / &nbsp; Orbit':world.name+' &nbsp; / &nbsp; '+world.g+' g'):escapedName()+' &nbsp; / &nbsp; '+(state=='dock'?'Docking':auto?'Autopilot':'Manual'))
+if(flight>=84.9&&state==='flight')name=planetLabel(world)+' orbit'
+put('#place',name);put('#zone',free?(inside?planetLabel(world)+' &nbsp; / &nbsp; Orbit':world.name+' &nbsp; / &nbsp; '+world.g+' g'):escapedName()+' &nbsp; / &nbsp; '+(state=='dock'?'Docking':auto?'Autopilot':'Manual'))
 let nav=station?'Meridian '+Math.round(range())+' M '+bearing(station.x-sx,station.z-sz)+(abs(station.y-alt)>20?(station.y>alt?' ABOVE':' BELOW'):''):''
 if(station&&state=='flight'&&range()>=820)put('#hint',nav)
 $('#hud').classList.toggle('seated',!free)
-if(free)put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N':'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz))
+if(free)put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N'+(airEquipped?'<br><span style="color:#dbceff">INTAKE · '+(airCharge?Math.round(100*(1-airCharge/.95))+'%':samples(world).air?'LOGGED':'READY')+'</span>':''):'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz))
 else drawInstruments(alt,kmh,warp)
 function bearing(x,z){let a=Math.atan2(x,-z)+yaw;return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/pi)+8)%8]}
-let action=walking&&distance()<7?tag('E','Board '+escapedName()):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
+let action=walking&&recall?'Ship inbound · '+Math.ceil(recall.duration-recall.time)+' s':walking&&distance()<7?tag('E','Board '+escapedName()):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
 if(state==='approach'){
 let a=relative.clone().normalize(),dot=a.dot(vector())
 
@@ -3032,19 +3431,19 @@ action=tag('E','Rendezvous with Meridian')+(canLand()?tag('L',auto?'Manual contr
 }else if(warp){action='';put('#hint','');put('#meter','')}
 if(expiry>clock)put('#hint',notice)
 else if(inbound&&state==='flight')put('#hint',auto?'[P] MANUAL CONTROL':'W FORWARD　 /　Q DESCEND　 /　L AUTO LAND')
-else if(state==='flight'&&flight>=55)put('#hint','W + O　 /　'+(selected?describe(selected).name:'Quantum Overdrive')+(station&&range()>=820?'<br><br>'+nav:''))
+else if(state==='flight'&&flight>=55)put('#hint','W + O　 /　'+(selected?planetLabel(describe(selected)):'Quantum Overdrive')+(station&&range()>=820?'<br><br>'+nav:''))
 if(walking&&here)action+=tag('V',here.id==='sky'?'Align view':'Inspect')
 let low=nearGround()
 
-if(guide?.id==='ship'&&distance()<6.8)guide=null
+if(!recall&&guide?.id==='ship'&&distance()<6.8)guide=null
 let marker=$('#marker')
 drawSitePanel()
 marker.hidden=!(walking&&guide)
 if(!marker.hidden){
-let {x,z,title}=guide,dx=x-cam.position.x,dz=z-cam.position.z
+let {x,z,title}=publicSite(world,guide),dx=x-cam.position.x,dz=z-cam.position.z
 let dir=wrap(Math.atan2(dx,-dz)+yaw),d=hypot(dx,dz)
 cam.updateMatrixWorld()
-let ndc=V(x,max(0,ground(x,z))+(guide.id==='ship'?4:2.6),z).project(cam)
+let ndc=V(x,guide.id==='ship'?ship.position.y+4:max(0,ground(x,z))+2.6,z).project(cam)
 let off=!Number.isFinite(ndc.x+ndc.y)||ndc.z>1||ndc.z< -1
 let u=off?Math.sign(dir)*.78:max(-.78,min(.78,ndc.x)),v=off?0:max(-.51,min(.55,ndc.y))
 marker.style.left=50+u*50+'%';marker.style.top=50-v*50+'%'
@@ -3053,7 +3452,8 @@ put('#marker','<b>'+bearing(dx,dz)+'</b> '+title+'　'+metres(d))
 put('#act',action?'<span>'+action+'</span>':'')
 let controls=free?tag('WASD','Walk')+tag('SHIFT','Run'):state=='dock'?'':tag('WASD','Fly')+tag('SPACE / Q','Rise / descend')+tag('P',auto?'Manual':inbound||flight>=84.95||thrust<-.1?'Auto descend':'Auto ascend')
 if(state==='approach')controls=tag('WASD','Fly')+tag('R','Center')+tag('F','Boost')+tag('W + O','Overdrive')
-if(walking)controls=tag('F / LMB','Fire')+tag('1–2','Multi-gun · '+gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag('SPACE','Jump')+tag('G','Cycle sites')+tag('N','Rename ship')+'<button id="beacon">'+tag('B',guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
+if(state==='approach'||state==='flight'&&flight>=55)controls+=tag('X','Brake')
+if(walking)controls=tag('F / LMB',airEquipped?'Sample':'Fire')+tag('Q',airEquipped?'Detach intake':'Air intake')+tag('1–2',gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag('SPACE','Jump')+tag('G','Cycle sites')+tag('N','Rename ship')+'<button id="beacon">'+tag('B',!recall&&distance()>200?'Recall ship':guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
 else if(low)controls+=tag('G','Cycle sites')
 put('footer',warp?'':tag('J','Planetdex')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
 $('#hud').style.display=help?'':'none';$('footer').style.display=hideRow?'none':''
