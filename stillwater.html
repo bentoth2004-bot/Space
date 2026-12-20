@@ -4703,7 +4703,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
  if(batch.visible)scan(batch)
  ship.updateMatrixWorld(true)
  // Compare wildlife with the terrain, props and ship in the same nearest-hit list.
- if(!mounted&&fauna.visible){
+ if(fauna.visible){
   fauna.updateMatrixWorld(true)
   for(const animal of animals){
    if(!animal.a.visible||animal.a.position.distanceToSquared(start)>95*95)continue
@@ -4732,7 +4732,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
   seeAnimal(s)
   return
  }
- if(!mounted&&hit?.part)samplePart(hit.part)
+ if(hit?.part)samplePart(hit.part)
  if(!hit||(!hit.part&&!floors.includes(hit.object)))return
  if(mounted)detonate(point)
  damageSound(hit,gunMode===1)
@@ -4741,7 +4741,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
  if(soil){
   impact.y=ground(point.x,point.z)
   const depth=nacre.carve(impact,mode.radius,mode.depth,loot)
-  if(!mounted&&!hit.part&&!samples(world).core){
+  if(!hit.part&&!samples(world).core){
    if(depth>=coreDepth)collect('core','Surface core · 3 m')
    else notify('Core depth · '+(Math.floor(depth*10)/10).toFixed(1)+' / 3 m · Fire into the same cut',2)
   }
