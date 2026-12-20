@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#030911;color:white;font:12px Arial,sans-serif;user-select:none}canvas{display:block;cursor:grab}#hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#00182a55,transparent 19%,transparent 77%,#00101a77);text-shadow:0 2px 6px #00182199;letter-spacing:1px}
 header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px}small,#meter{font:11px monospace;letter-spacing:2px;text-transform:uppercase}#place{font-size:23px;margin-top:5px;font-weight:400;letter-spacing:.5px}#meter{position:absolute;right:3%;top:5%;text-align:right;line-height:2}footer,#act,#hint{position:absolute;bottom:4%;width:100%;text-align:center}footer{bottom:9%}kbd{font:11px monospace;padding:4px 7px;border:1px solid #fff9;border-radius:4px;background:#06202e40;margin:0 6px 0 17px}#act{bottom:12%;font-size:16px;letter-spacing:.5px}#act span{display:inline-block;background:#071e2acc;padding:14px 22px 14px 4px;border-radius:30px}#hint{top:5%;bottom:auto;font:11px monospace;letter-spacing:2px}#veil{position:absolute;inset:0;pointer-events:none}#dot{position:absolute;top:50%;left:50%;width:4px;height:4px;border-radius:100%;background:#fffd;box-shadow:0 0 3px #0007}
-#beacon{cursor:pointer;pointer-events:auto;font:inherit;letter-spacing:inherit;background:transparent;color:inherit;text-shadow:inherit;border:none;padding:6px 0}
+#beacon,#placeDoor{cursor:pointer;pointer-events:auto;font:inherit;letter-spacing:inherit;background:transparent;color:inherit;text-shadow:inherit;border:none;padding:6px 0}
 #marker{position:absolute;transform:translate(-50%,-115%);padding:6px 10px;background:#031823d9;color:#c5fffa;white-space:nowrap;border:1px solid #9af4e58c;border-radius:6px;font:12px monospace}
 #marker b{font-size:17px}#marker:after{content:'';position:absolute;left:50%;bottom:-10px;border:4px solid #aafff4;transform:translateX(-50%) rotate(45deg)}
 #hint{left:25%;width:50%;line-height:1.55}#place{text-transform:capitalize}#dex .viewSwitch{display:flex;width:max-content;background:#06141e;border:1px solid #87d6d544;border-radius:10px;padding:3px;margin-bottom:10px}
@@ -24,8 +24,7 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #atlas article span{font:12px/1.45 system-ui;color:#adbec7;margin:4px 0 12px}
 #atlas article button{display:flex;align-items:center;gap:7px;font-size:12px;padding:6px 10px;margin-top:auto;border-radius:20px}
 #atlas article button:not(:disabled):hover,#atlas article button.singing{background:#a6f4df;color:#092332}
-#hud.seated #meter{display:none}
-#hud.seated #act{bottom:26%}
+#hud.seated #meter{display:none}#hud.seated #act{bottom:26%}
 #hud.seated.trackingSite #act{bottom:33%}
 #hud.seated footer{bottom:0;padding:10px 0;background:#030d16dc;line-height:2;font-size:clamp(10px,.87vw,13px)}
 #hud.seated footer kbd{margin:0 4px 0 10px;padding:2px 5px}
@@ -142,6 +141,33 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #toy .row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 #toy .actions{text-align:right;margin-top:20px}
 </style>
+<style>
+#doors{width:min(820px,91vw);padding:24px;color:#e5f4f3;background:linear-gradient(146deg,#152f39,#071522 74%);border:1px solid #679d9c70;border-radius:18px;font:15px/1.5 system-ui;max-height:90vh}
+#doors::backdrop{background:#010912ae;backdrop-filter:blur(8px)}
+#doors[open]{display:flex;flex-direction:column;gap:18px}
+#doors.editing{width:min(470px,90vw)}
+#doors h2{margin:0;font:400 27px system-ui}
+#doors small{color:#8ed8cc;letter-spacing:1.6px}
+#doors button,#doors input{font:14px system-ui;color:inherit;padding:10px 15px;border-radius:8px;border:1px solid #86e8de45;background:#8ce8e810}
+#doors button{cursor:pointer}
+#doors button:hover{background:#8ce8e82b}
+#doors button.primary{background:#a3ecda;color:#092431;font-weight:600}
+#doors button.erase{color:#ffa991}
+#doors input{width:100%;margin-top:7px;background:#03121c}
+#doors .row{display:flex;gap:10px;align-items:center}
+#doors .row :first-child{margin-right:auto}
+#doors .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:13px;overflow:auto;padding:3px;scrollbar-color:#426069 #0d1d28}
+#doors .catalog button{text-align:left;padding:0 0 11px;overflow:hidden}
+#doors .catalog button[aria-pressed=true]{border-color:#9ff4d9;background:#3b787a41;box-shadow:0 0 0 1px #9ff4d9}
+#doors .catalog b,#doors .catalog span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px 12px 0}
+#doors .catalog b{font-size:16px;font-weight:500;margin-top:10px}
+#doors span{color:#a7c3ca;font-size:13px}
+#doors img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+#doors button img{border-radius:7px 7px 0 0;pointer-events:none}
+#doors form{display:grid;gap:16px;margin:0}
+#doors .empty{padding:32px 0;text-align:center;color:#b8d2da}
+</style>
+<dialog id="doors" aria-labelledby="doorTitle"></dialog>
 <dialog id="rename"><form><label for="shipName">Name your spaceship</label><input id="shipName" maxlength="24" autocomplete="off" required><div><button type="button">Cancel</button><button type="submit">Save name</button></div></form></dialog>
 <style>
 #plants{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:12px}
@@ -270,10 +296,10 @@ const sky=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{
 ...Object.fromEntries(['pole','feature','deep','highland','rimTint','ringA','ringB','beltPlane','offset'].map(k=>[k,{value:V()}])),
 ...Object.fromEntries(['tect','basin','climate','halo'].map(k=>[k,{value:new T.Vector4()}])),
 ...Object.fromEntries(['plates','satellites','mineral'].map(k=>[k,{value:Array.from({length:k==='plates'?22:8},()=>new T.Vector4())}])),
-vista:{value:0},realm:{value:0},storm:{value:0},belt:{value:0},thumbnail:{value:0},cities:{value:-1},incl:{value:0},belts:{value:0},sats:{value:0},binary:{value:0},dusk:{value:0},warp:{value:0},variant:{value:0},radius:{value:6371000},ocean:{value:C('#2384ba')},soilTint:{value:C('#79a94e')},skyTint:{value:C('#86ceff')},alt:{value:0},tm:{value:0},travel:{value:new T.Vector2()}},vertexShader:`
+aberration:{value:0},vista:{value:0},realm:{value:0},storm:{value:0},belt:{value:0},thumbnail:{value:0},cities:{value:-1},incl:{value:0},belts:{value:0},sats:{value:0},binary:{value:0},dusk:{value:0},warp:{value:0},variant:{value:0},radius:{value:6371000},ocean:{value:C('#2384ba')},soilTint:{value:C('#79a94e')},skyTint:{value:C('#86ceff')},alt:{value:0},tm:{value:0},travel:{value:new T.Vector2()}},vertexShader:`
 varying vec3 ray;
 void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
-varying vec3 ray;uniform float alt,tm,warp,variant,radius,cities,incl,belts,sats,binary,dusk;uniform vec3 ocean,soilTint,skyTint;uniform vec2 travel;
+varying vec3 ray;uniform float aberration,alt,tm,warp,variant,radius,cities,incl,belts,sats,binary,dusk;uniform vec3 ocean,soilTint,skyTint;uniform vec2 travel;
 ${quantumGLSL}
 float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=vec2(0,1);
 return mix(mix(mix(hash(i),hash(i+a.yxx),f.x),mix(hash(i+a.xyx),hash(i+a.yyx),f.x),f.y),
@@ -496,6 +522,25 @@ if(realm>0. && air>.01 && thumbnail<.5){
  c=mix(skyBase,c,smoothstep(.08,.95,air));
 }
 if(realm!=10.&&realm!=16.||vista>.5)c+=(realm==10.||realm==16.?1.-smoothstep(.0,.32,air):1.)*vec3(1.,.75,.43)*(pow(s,9.)*.52*air+pow(s,160.)*.8+smoothstep(.99945,.99965,s)*3.);
+// A smooth return to the ordinary local horizon keeps the approach continuous.
+if(aberration>0. && d.y<0. && h>.055){
+ float strength=smoothstep(.055,.54,h);
+ vec2 p=d.xz;
+ float az=atan(p.y,p.x);
+ if(aberration==1.)p.y*=1.+.42*strength;
+ if(aberration==2.)p*=1.+strength*(.12+.099*cos(3.*az+.52*tm));
+ if(aberration==3.)p.x*=1.+.68*strength;
+ if(aberration==4.)p*=1.+strength*(.14+.12*cos(6.*az));
+ d=normalize(vec3(p.x,d.y,p.y));
+}
+if(aberration>0. && air>.01 && thumbnail<.5){
+ float az=atan(d.z,d.x);
+ float freq=aberration+1.;
+ float track=.38+.21*sin(az*freq+.14*tm)+.07*sin(az*11.-tm*.23);
+ float diff=abs(d.y-track);
+ vec3 hue=aberration==1.?vec3(.04,.99,.9):aberration==2.?vec3(.95,.12,.65):aberration==3.?vec3(.95,.6,.14):vec3(.92,.19,.04);
+ c+=hue*air*(.21*exp(-7.*diff)+.63*exp(-144.*diff)+.32*exp(-270.*abs(diff-.04)))*(.4+.6*noise(d*15.+tm*.1));
+}
 float R=1.+h,k=1.-R*R*(1.-d.y*d.y);
 if(alt>20.){
 float haze=exp(-abs(k)*95.)*(1.-smoothstep(-.012,.012,d.y));
@@ -566,7 +611,296 @@ gl_FragColor.a=belts>0.&&t>0.?smoothstep(.0,.17,ringOpacity(u)):0.;
 }
 #include <colorspace_fragment>
 }`})
+// The same optical model drives the cockpit view and the archived still.
+const horizonMaterial=new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,transparent:true,vertexShader:sky.vertexShader,
+ uniforms:{epoch:{value:0},signature:{value:0},offsetView:{value:new T.Vector2()},archive:{value:0}},
+ fragmentShader:`
+ varying vec3 ray;
+ uniform float epoch,signature,archive;
+ uniform vec2 offsetView;
+ ${quantumGLSL}
+ float sat(float x){return clamp(x,0.,1.);}
+ mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+ float dust(vec2 p){
+  vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  vec3 b=vec3(i,signature);
+  return mix(mix(hash(b),hash(b+vec3(1,0,0)),f.x),mix(hash(b+vec3(0,1,0)),hash(b+vec3(1,1,0)),f.x),f.y);
+ }
+ float turbulence(vec2 p){
+  float n=0.,a=.54;
+  for(int j=0;j<4;j++){n+=a*dust(p);p=turn(.46)*p*2.15+1.6;a*=.49;}
+  return n;
+ }
+ vec3 stars(vec2 p,float scale){
+  vec2 cell=p*scale;
+  float m=hash(vec3(floor(cell),signature));
+  vec2 f=fract(cell)-.5;
+  float halo=exp(-dot(f,f)*mix(400.,55.,m));
+  return smoothstep(.925,1.,m)*halo*mix(vec3(.32,.68,1.),vec3(1.,.72,.4),fract(m*275.))*2.;
+ }
+ // Differential rotation, hot inner filaments and a brighter approaching limb.
+ vec3 plasma(float radius,float angle,float t,float side){
+  float u=max(.01,radius),flow=t*(1.55+signature*.6)/pow(max(u,.95),1.55);
+  vec2 pos=vec2(cos(angle+flow),sin(angle+flow));
+  float whorl=dust(pos*4.+u*2.);
+  float grains=turbulence(vec2(31.*u+whorl*1.6,pos.x*5.+pos.y*3.));
+  float rib=.5+.5*cos(u*129.+5.*whorl+grains*4.);
+  float heat=(.22+2.6*grains*grains)*(.55+.55*rib);
+  float mask=smoothstep(.86,1.52,u)*(1.-smoothstep(2.4,6.+signature*2.,u));
+  float d=heat*mask*(1.+.72*side)*4./max(1.,u*u);
+  vec3 tint=mix(vec3(1.,.135,.018),vec3(.62,.19,.95),smoothstep(.54,.91,signature));
+  return d*mix(tint,vec3(1.,.87,.56),sat(d*.28+.18*side))+.27*d*d*vec3(.54,.72,1.);
+ }
+ vec3 gravity(vec2 uv,float progress,float t){
+  float plunge=pow(progress,3.);
+  float size=archive>.5?.34:.105+.18*progress+.33*plunge+2.1*pow(progress,17.);
+  vec2 p=turn((signature-.5)*.81+.05*sin(.21*t)+plunge*.91)*(uv-offsetView)/size;
+  float r=max(length(p),.0001),a=atan(p.y,p.x);
+  float edge=abs(r-1.);
+  // Angular deflection rises steeply near the photon orbit.
+  float bend=1./max(r,.9)+.09/max(.018,edge);
+  vec2 skyPos=turn(.32*signature+.048*bend)*p*size*(1.-bend/max(1.,r));
+  float haze=turbulence(skyPos*3.3+signature*6.);
+  float lane=exp(-abs(skyPos.y+.49*skyPos.x+.39-.38*haze)*4.);
+  vec3 col=vec3(.001,.001,.004)+(.13*lane+.02)*haze*haze*vec3(.28,.44,.93);
+  col+=stars(skyPos,43.)+stars(skyPos,104.)*.43;
+  float inc=.135+.22*signature;
+  // Direct disc plus two images of its far side wrapped over and under the shadow.
+  float y=p.y+.075/(.25+r);
+  float annulus=length(vec2(p.x,y/inc));
+  float arc=1.08+inc*1.35+.06*sin(a*2.);
+  float rear=1.11+(r-arc)/(inc*(.68+.72*abs(sin(a)))+.035);
+  col+=plasma(rear,a,t,-cos(a))*smoothstep(.96,1.12,r)*(.56+.44*sin(a));
+  col+=vec3(.92,.44,.17)*(.009/(edge+.009)+.95*exp(-edge*160.));
+  col+=vec3(.3,.48,1.)*.22*exp(-abs(r-1.045)*148.);
+  col*=smoothstep(.991,1.004,r);
+  float front=1.-smoothstep(-.04,.04,y);
+  vec3 disc=plasma(annulus,atan(y/inc,p.x),t,-p.x/max(1.,annulus));
+  col+=disc*max(front,.28*smoothstep(1.,1.14,r));
+  col+=vec3(.89,.18,.04)*exp(-abs(y)*5.5)*(.21+.21*haze)*(1.-smoothstep(1.,7.,r))*smoothstep(.84,1.,r);
+  // Backlit fragments shear past the cockpit on offset, accelerating paths.
+  if(archive<.5){
+   vec2 debris=uv-offsetView;
+   float rail=atan(debris.y,debris.x)+.31*t+.28*log(length(debris)+.12);
+   vec2 grid=vec2(rail*14.,log(length(debris)+.12)*2.1-.63*t);
+   float id=hash(vec3(floor(grid),signature));
+   vec2 part=fract(grid)-.5;
+   float trail=exp(-abs(part.x)*58.-abs(part.y)*7.);
+   col+=vec3(1.,.53,.22)*trail*step(.64,id)*smoothstep(1.02,1.35,r)*(.28+progress*2.);
+  }
+  return col;
+ }
+ // Broken, redshifted echoes of the disc are dragged past the hull.
+ vec3 fracture(vec2 p,float t){
+  float r=max(length(p),.0001),a=atan(p.y,p.x);
+  float z=log(r)-t*1.57;
+  vec2 dir=vec2(cos(a),sin(a));
+  float warp=dust(dir*4.+z*.32+signature*6.);
+  float shear=.53*sin(z*1.65+t*.9+warp*5.)+.35*sin(a*3.+z);
+  vec2 field=vec2(a*2.1+shear,z);
+  float grain=turbulence(field*vec2(2.4,1.3));
+  float split=abs(grain-.5+.18*sin(5.*z+a*3.+warp*4.));
+  float seam=.0015/(split+.0018);
+  float veil=smoothstep(.15,.83,warp)*smoothstep(.04,.7,r);
+  vec3 red=vec3(1.,.049,.011),violet=vec3(.29,.023,.24);
+  vec3 c=mix(red,violet,warp)*(.26*pow(grain,3.)+seam*2.)*veil;
+  for(int j=0;j<5;j++){
+   float i=float(j),dist=fract(i*.2+t*.37+signature);
+   float ridge=dist*4.8-3.4+.46*sin(2.*a+i+t*1.2)+.55*shear+.47*grain;
+   float gap=log(r)-ridge;
+   float shards=pow(.5+.5*sin(a*11.+grain*4.+i*17.),2.);
+   float cut=exp(-abs(gap)*18.);
+   c*=1.-.94*smoothstep(-.18,.0,gap)*(1.-smoothstep(.0,.11,gap));
+   c+=mix(red,vec3(1.,.39,.12),shards)*shards*(.36*cut+.004/(abs(gap)+.004))*sin(dist*3.14159);
+  }
+  float abyss=.16+.045*sin(t*2.1)+.09*(warp-.5);
+  c+=red*.13*exp(-abs(r-abyss)*68.);
+  return c*smoothstep(abyss-.01,abyss+.04,r);
+ }
+ // A moving three-dimensional section of an eight-axis lattice. Mix pairs
+ // of coordinates in orthogonal planes, then intersect their opposing faces.
+ void couple(inout vec4 x,inout vec4 y,vec4 angle){
+  vec4 c=cos(angle),s=sin(angle),prev=x;
+  x=c*x-s*y;y=s*prev+c*y;
+ }
+ float extent(vec4 v){return max(max(v.x,v.y),max(v.z,v.w));}
+ float box8(vec4 x,vec4 y){return max(extent(abs(x)),extent(abs(y)));}
+ // Obsidian lamellae. Long gaps between plates expose another section
+ // of the same volume at a different time.
+ vec4 wall(vec2 p,float time,float distanceAlong,float layer,float chaos){
+  float k=layer,ph=signature*6.28+.86*k;
+  float t=time-.32*k;
+  vec2 aim=p-vec2(.17*sin(t*.58+ph),.12*cos(t*.81-ph));
+  vec2 uv=turn(.21*sin(t*.4+ph)+k*.68+.07*chaos*sin(t*2.7))*aim;
+  vec2 h=abs(uv);
+  bool lateral=h.x>h.y;
+  float z=(1.+k*.52)/max(.001,max(h.x,h.y));
+  float x=(lateral?uv.y:uv.x)*z;
+  float side=lateral?sign(uv.x):sign(uv.y);
+  float row=side*(lateral?18.:39.)+k*71.;
+  float clockRate=k<.5?1.:k<1.5?-.48:.17;
+  float run=z+distanceAlong*clockRate;
+  float bay=x*3.2;
+  float key=hash(vec3(floor(bay),row,signature));
+  vec2 cell=vec2(bay,run*.22+key*8.);
+  float slab=hash(vec3(floor(cell),row));
+  vec2 edge=min(fract(cell),1.-fract(cell));
+  float seam=min(edge.x,edge.y*8.);
+  float slit=abs(fract(bay*4.)-.5);
+  float grain=hash(vec3(floor(x*142.),row,floor(run*.14)));
+  float silver=.0035/(seam+.013)+.0008/(slit+.009);
+  float window=smoothstep(.835,.98,slab)*smoothstep(.0,.08,edge.x);
+  float occlusion=smoothstep(.0,.12,edge.y)*smoothstep(.0,.055,edge.x);
+  float backlight=pow(.5+.5*sin(.91*run+side+row),6.);
+  float dim=.5+.5*cos(z*1.12+ph-time*.4);
+  vec3 cold=vec3(.39,.55,.69),ash=vec3(1.,.72,.44);
+  vec3 tint=mix(cold,ash,smoothstep(.58,.93,key));
+  float reflectance=.001+.021*pow(grain,4.)+silver*(.025+.32*slab);
+  float shine=pow(max(0.,cos(bay*6.28)),58.)*.17+pow((1.-2.*slit),5.)*.062;
+  float edgeLight=exp(-abs(fract(run*.48)-.5)*142.)*smoothstep(.48,.98,key);
+  vec3 col=tint*((reflectance+shine)*(.04+dim*slab)*occlusion+window*(.03+.16*grain)+edgeLight*.43);
+  col+=tint*backlight*(.28+slab)*(.017/(.06+edge.x))*occlusion;
+  col*=.24+.76*smoothstep(.0,.15,abs(fract(run*.29+key)-.5));
+  float covered=k>1.5?1.:smoothstep(.18,.23,key)*smoothstep(.2,.25,slab);
+  return vec4(col*exp(-z*.058),covered*smoothstep(.15,.55,z));
+ }
+ vec3 passage(vec2 uv,float t,float chaos){
+  float phase=signature*6.283;
+  // A changing gravitational shear pulls the vanishing points apart.
+  float surge=.5+.5*sin(.91*t+phase);
+  float r=length(uv);
+  vec2 tide=vec2(.1*sin(t*.51+phase),.083*cos(t*.39-phase));
+  vec2 p=uv-tide;
+  p+=.046*sin(uv.yx*3.1+vec2(.43*t,.29*t))*surge;
+  p+=p*(.048+.036*surge)/(.068+dot(p,p));
+  p+=chaos*.019*sin(uv.yx*12.+t*4.);
+  float run=5.1*t+.092*t*t+1.8*sin(1.7*t+phase);
+  // A slowly drifting mass refracts the far walls, leaving nearby ones straight.
+  float lens=smoothstep(7.,13.,t)*(1.-smoothstep(20.,26.,t));
+  vec2 relative=p-vec2(.31*sin(.47*t+phase),.22*cos(.66*t));
+  float radius=length(relative);
+  float ring=lens*(.22+.055*sin(.83*t));
+  vec2 bent=p-relative*ring*ring/max(.012,radius*radius);
+  vec3 c=vec3(.0006,.001,.002);
+  for(int j=2;j>=0;j--){
+   vec4 layer=wall(bent,t,run,float(j),chaos);
+   c=mix(c,layer.rgb,layer.a);
+  }
+  // Alternate clock rates let a distant frame slide backwards through a near one.
+  float cycle=run*.33;
+  float shadow=1.-smoothstep(ring-.01,ring+.01,radius);
+  float horizon=abs(radius-ring);
+  c*=1.-shadow*lens;
+  c+=lens*vec3(.8,.71,.55)*(.003/(horizon+.003)+.04*exp(-horizon*12.))*(.5+.45*sin(relative.y*16.));
+  c+=.015*vec3(.64,.74,.96)*exp(-r*1.1);
+  vec2 skew=turn(.24*sin(.42*t+phase))*p;
+  vec4 A=vec4(skew,skew*turn(.78)),B=vec4(skew.yx,-skew.x,skew.y);
+  couple(A,B,vec4(.22,-.29,.17,-.13)*t+vec4(0.,1.1,phase,2.4));
+  vec4 axisA=vec4(.13,-.09,.075,.22),axisB=vec4(-.18,.19,-.09,.11);
+  couple(axisA,axisB,vec4(.22,-.29,.17,-.13)*t+vec4(0.,1.1,phase,2.4));
+  for(int j=12;j>=0;j--){
+   float k=float(j),depth=k+1.-fract(cycle);
+   float id=k+floor(cycle);
+   float seed=hash(vec3(id,signature,4.));
+   float lapse=.62*sin(t*.67+id*.29)+phase;
+   float z=depth*1.32;
+   vec4 x=z*(A+axisA),y=z*(B+axisB);
+   x.xy=turn(lapse*.37)*x.xy;
+   y.zw=turn(.56*cos(t*.48+id*.31))*y.zw;
+   float bound=box8(x,y);
+   float split=extent(abs(x))-extent(abs(y));
+   float gap=bound-(1.26+.26*seed);
+   float width=.078+.315*seed;
+   float strength=smoothstep(.04,.77,depth)*(1.-smoothstep(8.,13.,depth));
+   float edge=abs(gap);
+   float frame=smoothstep(-.012,.012,gap)*(1.-smoothstep(width-.01,width+.01,gap));
+   float rib=abs(fract(14.*gap)-.5);
+   float fac=pow(.5+.5*sin(lapse+2.*x.z+3.*y.y),3.);
+   float glint=.0047/(edge+.006)+.0015/(abs(gap-width)+.005);
+   float facing=step(0.,split);
+   float facet=(.04+.9*fac)*(.17+.83*facing);
+   float channel=abs(fract((x.w+y.y)*2.)-.5);
+   vec3 tint=mix(vec3(.29,.48,.65),vec3(1.,.8,.53),smoothstep(.1,.8,seed));
+   c=mix(c,vec3(.0006,.0009,.0013)+tint*facet*(.002/(rib+.045)+.028*step(.14,channel)),strength*frame);
+   c+=tint*strength*glint*(.025+fac*1.05)*exp(-edge*.68);
+   c+=tint*strength*.32*frame*exp(-abs(split)*19.);
+  }
+  float voidEdge=length(p);
+  float haze=.017*exp(-voidEdge*2.)*turbulence(p*5.+t*.08);
+  c=c*smoothstep(.025,.19,voidEdge)+haze*vec3(.54,.65,.82);
+  vec3 blood=vec3(1.,.095,.019);
+  return mix(c,c.r*1.44*blood+c.b*.16*vec3(.12,.19,.33),chaos);
+ }
+ void main(){
+  vec3 d=normalize(ray);
+  vec2 uv=d.xy/max(.03,-d.z);
+  float t=epoch,p=sat((t-11.)/24.);
+  vec3 c=vec3(0.);
+  float opacity=archive>.5?1.:smoothstep(.0,1.25,t);
+  if(t<35.){
+   vec2 gate=uv*turn(.3*t+signature);
+   if(t<11.){
+    float f=t/11.,r=length(gate),a=atan(gate.y,gate.x);
+    gate*=turn(.68*f*sin(3.*a+t)+f*.48/(r+.16));
+    vec3 wake=overdrive(gate,f*.81);
+    c=mix(wake,vec3(wake.b*1.45,wake.r*.39,wake.g*.54),smoothstep(.1,.58,f));
+    c*=smoothstep(.0,.08,f)*(1.-smoothstep(.66,1.,f));
+   }
+   if(t>7.)c+=gravity(uv,p,t*(.91-.17*p))*smoothstep(7.,11.,t);
+   c*=1.-smoothstep(32.,35.,t);
+  }
+  if(t>30.){
+   float rush=t-35.,tear=smoothstep(30.,36.,t)*(1.-smoothstep(38.,45.,t));
+   vec2 path=uv+tear*vec2(.058*sin(t*1.7)+.026*sin(t*4.1),.061*cos(t*2.35));
+   if(t<45.)c+=fracture(path,rush)*tear*.48;
+   c+=passage(path,rush,tear)*smoothstep(31.,36.,t);
+   // A narrow seam in the last vault opens out onto the exit world.
+   if(t>60.){
+    float opening=smoothstep(60.,66.,t);
+    vec2 slit=abs(turn(.13*(1.-opening))*uv);
+    float edge=max(slit.x-2.27*opening*opening,slit.y-1.6*opening);
+    c+=vec3(.81,.85,.85)*.007/(abs(edge)+.009)*smoothstep(60.,61.3,t)*(1.-opening);
+    opacity=mix(1.,smoothstep(-.09,.03,edge),smoothstep(60.,61.,t))*(1.-smoothstep(64.,66.,t));
+   }
+  }
+  c*=1.-.33*smoothstep(.42,1.8,length(uv));
+  gl_FragColor=vec4(c,opacity);
+  #include <colorspace_fragment>
+ }`})
+
 const globe=mesh(scene,new T.SphereGeometry(3400,48,32),sky,0,0,0);globe.renderOrder=-10
+const transitShell=mesh(scene,globe.geometry,horizonMaterial,0,0,0,.85,.85,.85)
+transitShell.visible=false;transitShell.renderOrder=-9
+const tidalLight=new T.PointLight(0xff3d14,0,2.1)
+tidalLight.position.set(0,.15,-.88);cab.add(tidalLight)
+let revealedExit=null
+function buffeting(t){
+ return S(30,36,t)*(1-S(41,49,t))*(.63+.24*sin(t*4.63)+.13*sin(t*8.15))
+}
+function passageView(){
+ transitShell.visible=!!rift
+ globe.visible=!rift||jump<1.3||jump>60
+ tidalLight.intensity=0
+ if(!rift){revealedExit=null;return}
+ const t=jump,shake=buffeting(t)
+ transitShell.position.copy(cam.position)
+ transitShell.quaternion.copy(cab.quaternion)
+ if(t<1.3&&rift.attitude){globe.quaternion.fromArray(rift.attitude);sky.uniforms.alt.value=rift.departureAlt??sky.uniforms.alt.value}
+ if(t>60){
+  if(!revealedExit){
+   revealedExit=afterPassage(baseWorld(rift.exit),rift)
+   skySetup(revealedExit,sky.uniforms)
+  }
+  globe.quaternion.setFromUnitVectors(V(0,-1,0),heading)
+  sky.uniforms.alt.value=revealedExit.radius*1000*(3.8+6*(1-S(60,66,t)))
+  orbitalTraits(revealedExit).moons.forEach((m,i)=>moonPosition(m,clock,sky.uniforms.satellites.value[i]))
+ }
+ let glow=S(27,34,t)*(1-S(61,66,t))
+ tidalLight.color.set(0xff300c).lerp(C('#91a1ab'),S(42,49,t))
+ tidalLight.intensity=glow*(.19+.78*shake+.14*sin(t*2.7))
+ tidalLight.position.x=.58*sin(t*2.1)
+}
 // Blend the distant globe into the streamed terrain behind the cockpit.
 const hazeMat=sky.clone();hazeMat.transparent=true;hazeMat.uniforms=sky.uniforms
 hazeMat.fragmentShader=hazeMat.fragmentShader.replace('vec4(c,1.)','vec4(c,smoothstep(350.,780.,alt))')
@@ -1150,7 +1484,71 @@ let trait=life===1?(time<1?'Cells appear as scattered flecks at the warm seep.':
 let size=(giant?2.45:.66+r()*.75)/Math.sqrt(w.g)
 return Object.assign(w,{maturity,trait,stage,niche,thermal,rings,climate,era,folk,civ,crawler,size,tilt:.14+r()*.34,day:Math.round(7+78*r()),scale:.61+r()*1.62,canopy:pick([w.palette[3],w.palette[2],w.palette[1]]),sunset:w.realm?false:r()<.32,history:w.id===origin?'Seasonal flooding favors trees whose roots tolerate prolonged waterlogging.':life?'The local lineage is estimated to be '+era+' old. '+niche[1]+' '+trait:'No confirmed lineage. '+niche[0]+' may limit the persistence of exposed organic material.'})}
 
+// Passage records have negative IDs. The planetary save format and route table stay intact.
+const crossingKey='stillwater.crossings.1'
+let crossings=[],rift=null,forceRift=false
+try{crossings=JSON.parse(localStorage.getItem(crossingKey)||'[]').filter(a=>a.id<0&&Number.isSafeInteger(a.exit)&&Number.isFinite(a.seed))}catch{}
+const bridgeByWorld=new Map(crossings.map(a=>[a.exit,a]))
+function newPassage(exit){
+ const names='Álmos Árpád Előd Ond Kond Tas Huba Töhötöm Levente Emese Enéh Réka Gyula Zoltán Taksony Géza Koppány Ajtony Bulcsú Botond Csanád Szabolcs Aba Vajk Sarolt Tarhos Kadosa Csaba Örs Fajsz Jutas Zsombor Kende Bors Solt Lél Zobor Ügyek Kurszán Tétény'.split(' ')
+ const seed=Math.floor(Math.random()*1e8),u=k=>hash2(seed,k,751)
+ let name
+ for(let k=0;!name;k++){
+  const n=names[(Math.floor(u(1)*names.length)+k)%names.length]+(k>=names.length?' '+(1+Math.floor(k/names.length)):'')
+  if(!crossings.some(h=>h.name===n))name=n
+ }
+ const tier=Math.floor(u(2)*3)
+ return {id:-1-crossings.length,name,exit,seed,tier,mass:Math.round(10**([1,2.4,6][tier]+u(3)*[.94,2.42,3.37][tier])),age:+(.12+u(4)*12.8).toFixed(2),distance:Math.round(10**(2+u(5)*6.7)),kind:crossings.length?((crossings.at(-1).kind+1+Math.floor(3*u(6)))%4):Math.floor(u(6)*4),x:0,y:0,velocity:1}
+}
+const anomalies=[
+ ['Suspended archipelago','Weak gravity holds shelves of stone above the ground. A standing jump here lasts about four seconds.','Island keepers','A family claims no land. It tends the moving shadow of a single island.'],
+ ['Tidal pulse','Gravity rises and ebbs every twelve seconds. Local animals lift from the ground on the ebb.','Pulse choirs','Every twelve seconds, the whole city takes one step together. The old measure of a life is a count of footfalls.'],
+ ['Spindle world','The elongated crust draws loose minerals into upright needles. Thin air and low gravity prolong each jump.','Needle guilds','Each household tunes one mineral spire. The city keeps its history as a chord heard at dawn.'],
+ ['Crown world','Dense gravity pins the tallest plants low. Concentric mineral crowns mark ancient pressure nodes.','Circle houses','Citizens build inward from the rim of a ring. The final room is left open to the sky.']
+]
+function afterPassage(w,h){
+ const [title,note,authority,story]=anomalies[h.kind]
+ w.bridge=h;w.g=[.24,.81,.39,1.96][h.kind]
+ w.history=note+' '+w.history
+ w.p=[...w.p];w.p[5]=note+' '+w.p[5]
+ w.palette=w.palette.slice()
+ w.palette[3]=['#7ffbff','#ff9be4','#edce82','#ffa17a'][h.kind]
+ if(w.culture){
+  w.culture={...w.culture,authority,work:story}
+  w.stage=['Cloud principalities','Choral republic','Resonant cities','Concentric commonwealth'][h.kind]
+  w.tradition=[['Shadows are living ancestors.','Every lull in gravity is a breath drawn by the world.','Each returning echo carries a fragment of a soul.','An unbroken circle is a promise of shelter.'][h.kind],w.tradition[1],w.tradition[2]]
+ }
+ if(h.kind===3)w.rings=1.8
+ if(h.kind===1&&w.life>=3)w.ecology+=' On the ebb, animals drift above the ground in a slow, synchronized wave.'
+ if(h.kind===3&&w.life>=2)w.ecology+=' Compact crowns resist the crushing weight of the air and hold close to the soil.'
+ return w
+}
+function localGravity(w){
+ return w.bridge?.kind===1?.81+.68*sin(clock*pi/6):w.g
+}
+function bridgeTerrain(w,add,x,y,z,n){
+ const kind=w.bridge.kind,c=w.palette[3],rock=w.palette[2],d=1+n*2.7
+ if(kind===0){
+  let h=8+24*n
+  add(stone,rock,x,y+h,z,d*2,d,d*2)
+  add(stone,w.palette[1],x,y+h+d*.49,z,d*2.13,d*.46,d*2.1)
+  for(let j=1;j<5;j++)add(leaf,j===3?c:rock,x+sin(j)*d*.5,y+h-j*d*.61,z,d/j,d/j,d/j)
+ }else if(kind===2){
+  for(let j=-2;j<=2;j++){
+   let height=d*(10-abs(j)*3)
+   add(trunk,rock,x+j*1.7,y+height*.43,z+sin(j),.72,height,.72)
+   add(cone,c,x+j*1.7,y+height*.96,z+sin(j),.5,2,.5)}
+ }else{
+  for(let j=0;j<16;j++){
+   let a=pi*j/8
+   add(leaf,j%4?rock:c,x+cos(a)*d*2,y+(kind===1?10:1)+sin(a*(kind===1?2:4))*d*.37,z+sin(a)*d*2,d*.48,kind===1?.56:d,d*.48)}
+ }}
+
 function describe(id){
+ const w=baseWorld(id),h=bridgeByWorld.get(id)
+ return h?afterPassage(w,h):w
+}
+function baseWorld(id){
 const spec=fifthIds.has(id)||frontierIds.has(id)?blueprint(id):null
 let n=0,f=()=>hash2(id,++n,9081),pick=a=>a[Math.floor(f()*a.length)],home=id===origin
 let name=home?'Nacre':pick('Ve Io Kel Ae Ur Xy Nim Tha Sol Ori Mir Ava Tal Fen El Vyr'.split(' '))+pick('la ri mon su the vel no phi ar va sei len u vi ai re'.split(' '))+pick('is um ea a on i us el os en ia eth yr'.split(' '))
@@ -1212,7 +1610,7 @@ return p.set(m.distance*(x*cos(m.node)-z*sin(m.node)),m.distance*sin(a)*sin(m.ti
 function skySetup(w,u){
 let o=orbitalTraits(w),home=w.id===origin
 for(let k of ['plates','pole','feature','deep','highland','ocean','rimTint','ringA','ringB','beltPlane','offset','tect','basin','climate','halo'])u[k].value=o[k]
-u.vista.value=renewed(w)?1:0;u.realm.value=w.realm||0;u.storm.value=u.belt.value=0;u.soilTint.value=o.soil;u.skyTint.value.set(home?'#65b4ff':w.palette[4])
+u.aberration.value=w.bridge?w.bridge.kind+1:0;u.vista.value=renewed(w)?1:0;u.realm.value=w.realm||0;u.storm.value=u.belt.value=0;u.soilTint.value=o.soil;u.skyTint.value.set(home?'#65b4ff':w.palette[4])
 u.cities.value=w.civ;u.belts.value=w.rings;u.sats.value=o.moons.length
 u.binary.value=!home&&hash2(w.id,1,1751)<.22?1:0;u.dusk.value=!home&&w.sunset?1:0
 u.variant.value=home?0:1+w.id%971;u.radius.value=w.radius*1000
@@ -1655,6 +2053,7 @@ const plantNote=w.id===origin?'Layered crowns shade the creek banks. Moss grows 
 const dominantReady=species.length?d.animal_main:floraKnown
 let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
 <div class="title"><h1>${w.name}</h1>${system}</div>
+${w.bridge?'<small>'+anomalies[w.bridge.kind][0]+'　 /　Via '+w.bridge.name+'</small><p>'+anomalies[w.bridge.kind][1]+'</p>':''}
 ${w.realm?realmNames[w.realm]+' · ':''}${w.p[0]}　 ·　${bio?w.stage:'Survey in progress'}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p></div></div>
 
 <div class="stats">${stat('Planet age',w.age+' billion yr')+stat('Gravity',w.g+' g')+stat('Temperature',w.thermal+' °C')+stat('Local day',w.day+' h')}</div>
@@ -1687,24 +2086,71 @@ const DEX_SORTS=[['g','Gravity',w=>w.g],['thermal','Surface temperature',w=>w.th
 const dexFilterTests={
 life0:w=>w.life===0,life1:w=>w.life===1,life2:w=>w.life===2,life3:w=>w.life===3,life4:w=>w.life===4,
 rings:w=>w.rings>0}
-let dexFilter={on:true,picked:new Set(),sort:null,dir:1},dexId=world.id
+let dexFilter={on:true,type:"planet",picked:new Set(),sort:null,dir:1},dexId=world.id
 function dexPasses(w){
 if(!landed(w))return false
 if(DEX_FILTERS[0].chips.some(([k])=>dexFilter.picked.has(k))&&!surveyData(w).bio)return false
 return DEX_FILTERS.every(g=>{let on=g.chips.filter(([k])=>dexFilter.picked.has(k)).map(([k])=>dexFilterTests[k]);return !on.length||on.some(t=>t(w))})}
+const holeSizes=['Stellar','Intermediate','Supermassive']
+const holeSorts=[['mass','Mass'],['age','Age'],['distance','Distance']].map(([key,title])=>[key,title,h=>h[key]])
+function showCrossing(h){
+ const exit=describe(h.exit)
+ const stat=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>'
+ $('#entry').innerHTML=`<small>Black hole　 /　${h.date}</small><div class="title"><h1>${h.name}</h1><small>${holeSizes[h.tier]}</small></div>
+ <canvas id="singularity" width="1000" height="476" style="width:100%;height:auto;border-radius:12px;cursor:default;margin-top:12px"></canvas>
+ <div class="stats">${stat('Mass',h.mass.toLocaleString()+' M☉')+stat('Age',h.age+' billion yr')+stat('Distance bridged',h.distance.toLocaleString()+' ly')}</div>
+ <h3>Far side　 /　${anomalies[h.kind][0]}</h3><button id="farSide">${planetLabel(exit)}　↗</button>`
+ $('#entry').scrollTop=0
+ $('#farSide').onclick=()=>{setDexType('planet');showDex(h.exit)}
+ const cv=$('#singularity'),w=cv.width,b=cv.height
+ const scene=new T.Scene(),lens=new T.PerspectiveCamera(60,w/b,.1,4500)
+ const mat=horizonMaterial.clone()
+ mat.uniforms.epoch.value=14;mat.uniforms.signature.value=hash2(h.seed,2,88)
+ mat.uniforms.archive.value=1;mat.uniforms.offsetView.value.set(0,0)
+ mesh(scene,globe.geometry,mat,0,0,0)
+ let old=ren.getRenderTarget(),target=new T.WebGLRenderTarget(w,b,{depthBuffer:false})
+ target.texture.colorSpace=T.SRGBColorSpace
+ const pix=new Uint8Array(w*b*4),ct=cv.getContext('2d'),img=ct.createImageData(w,b)
+ ren.setRenderTarget(target);ren.render(scene,lens)
+ ren.readRenderTargetPixels(target,0,0,w,b,pix);ren.setRenderTarget(old)
+ for(let row=0;row<b;row++)img.data.set(pix.subarray(row*w*4,(row+1)*w*4),(b-1-row)*w*4)
+ ct.putImageData(img,0,0);target.dispose();mat.dispose()
+}
+function setDexType(type){
+ dexFilter.type=type;dexFilter.picked.clear();dexFilter.sort=null;dexFilter.dir=1
+}
 function renderEntries(){
-let entries=book.some(a=>a.id===world.id)?book:[{id:world.id},...book]
-let filtering=dexFilter.on&&dexFilter.picked.size>0
-let shown=entries.map(a=>({a,b:describe(a.id)})).filter(({b})=>!filtering||dexPasses(b))
-if(dexFilter.on&&dexFilter.sort){let get=DEX_SORTS.find(s=>s[0]===dexFilter.sort)[2];shown.sort((x,y)=>landed(x.b)&&landed(y.b)?(get(x.b)-get(y.b))*dexFilter.dir:Number(landed(y.b))-Number(landed(x.b)))}
-let sortChips='<div class="chips">'+DEX_SORTS.map(([k,l])=>{let on=dexFilter.sort===k;return '<button class="chip'+(on?' on':'')+'" data-sort="'+k+'" aria-pressed="'+on+'">'+l+(on?(dexFilter.dir>0?' ↑':' ↓'):'')+'</button>'}).join('')+'</div>'
-let panel=!dexFilter.on?'':'<div id="filterPanel">'+DEX_FILTERS.map(g=>'<h3>'+g.group+'</h3><div class="chips">'+g.chips.map(([k,l])=>'<button class="chip'+(dexFilter.picked.has(k)?' on':'')+'" data-filter="'+k+'" aria-pressed="'+dexFilter.picked.has(k)+'">'+l+'</button>').join('')+'</div>').join('')+'<h3>Sort</h3>'+sortChips+'<p><small>'+shown.length+' of '+entries.length+' shown</small><button class="chip" id="clearFilters">Clear</button></p></div>'
-$('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+b.palette[1]+'"></i>'+planetLabel(b)+'</button>').join(''):'<p class="empty">No planets match these filters.</p>')}
+ const holes=dexFilter.on&&dexFilter.type==='hole'
+ let entries=book.some(a=>a.id===world.id)?book:[{id:world.id},...book]
+ let shown=holes?crossings.map(b=>({a:b,b})):entries.map(a=>({a,b:describe(a.id)}))
+ if(!dexFilter.on)shown.push(...crossings.map(b=>({a:b,b})))
+ else if(dexFilter.picked.size)shown=shown.filter(({b})=>holes?dexFilter.picked.has('m'+b.tier):dexPasses(b))
+ const sorts=holes?holeSorts:DEX_SORTS
+ if(dexFilter.on&&dexFilter.sort){
+  const get=sorts.find(s=>s[0]===dexFilter.sort)[2]
+  shown.sort((x,y)=>holes||landed(x.b)&&landed(y.b)?(get(x.b)-get(y.b))*dexFilter.dir:Number(landed(y.b))-Number(landed(x.b)))}
+ const chip=(type,key,text,on)=>'<button class="chip'+(on?' on':'')+'" data-'+type+'="'+key+'" aria-pressed="'+on+'">'+text+'</button>'
+ const group=(title,chips)=>'<h3>'+title+'</h3><div class="chips">'+chips.join('')+'</div>'
+ const groups=holes?[{group:'Mass class',chips:holeSizes.map((v,i)=>['m'+i,v])}]:DEX_FILTERS
+ const panel=!dexFilter.on?'':'<div id="filterPanel">'+
+ group('Type',[chip('type','planet','Planet',!holes),chip('type','hole','Black hole',holes)])+
+ groups.map(g=>group(g.group,g.chips.map(([k,l])=>chip('filter',k,l,dexFilter.picked.has(k))))).join('')+
+ group('Sort',sorts.map(([k,l])=>chip('sort',k,l+(dexFilter.sort===k?(dexFilter.dir>0?' ↑':' ↓'):''),dexFilter.sort===k)))+
+ '<p><small>'+shown.length+' of '+(holes?crossings.length:entries.length)+' shown</small><button class="chip" id="clearFilters">Clear</button></p></div>'
+ $('#entries').innerHTML=panel+(shown.length?shown.map(({a,b})=>'<button data-id="'+a.id+'" class="'+(a.id===dexId?'active':'')+'"><i style="background:'+(a.id<0?'radial-gradient(circle,#030512 40%,#ffc587 56%,#8c3647 75%,#140713)':b.palette[1])+'"></i>'+(a.id<0?b.name:planetLabel(b))+'</button>').join(''):'<p class="empty">'+(holes&&!crossings.length?'No completed crossings.':'No matches.')+'</p>')
+}
 function toggleFilters(){
 dexFilter.on=!dexFilter.on
 let t=$('#filterToggle');t.textContent='Filters: '+(dexFilter.on?'on':'off');t.classList.toggle('on',dexFilter.on);t.setAttribute('aria-pressed',dexFilter.on)
 renderEntries()}
 $('#entries').onclick=e=>{
+let type=e.target.closest('[data-type]')
+if(type){
+ setDexType(type.dataset.type)
+ if(dexFilter.type==='planet')showDex(world.id)
+ else if(crossings.length)showDex(crossings.at(-1).id)
+ else{dexId=null;renderEntries();closeLife();$('#entry').innerHTML='<h3>Black holes</h3><p>Cross an event horizon to record a passage.</p>'}
+ return}
 let c=e.target.closest('[data-filter],[data-sort],#clearFilters')
 if(c){
 if(c.id==='clearFilters'){dexFilter.picked.clear();dexFilter.sort=null;dexFilter.dir=1}
@@ -1718,12 +2164,15 @@ reading=true;clearInput()
 if(weatherAudio)weatherAudio.gain.gain.setTargetAtTime(0,audio.currentTime,.11)
 if(audio){rumble.setTargetAtTime(0,audio.currentTime,.13);tone.setTargetAtTime(0,audio.currentTime,.13)}
 document.exitPointerLock?.();$('#dex').hidden=false
-let w=describe(id),index=book.findIndex(a=>a.id===id)
-$('#count').textContent=String(book.length).padStart(3,'0')+' LOGGED · '+book.filter(a=>a.landed!==false).length+' LANDED'+(saved?'':' · SESSION ONLY')
+const kind=id<0?'hole':'planet'
+if(dexFilter.type!==kind)setDexType(kind)
+let w=id<0?crossings.find(h=>h.id===id):describe(id),index=book.findIndex(a=>a.id===id)
+$('#count').textContent=String(book.length+crossings.length).padStart(3,'0')+' LOGGED · '+book.filter(a=>a.landed!==false).length+' LANDED'+(saved?'':' · SESSION ONLY')
 let useAtlas=$('#entry').classList.contains('mapping')
 $('#entry').classList.remove('mapping')
 dexId=id;renderEntries()
 closeLife()
+if(id<0){showCrossing(w);return}
 let record=recordHTML(w,index)
 let info=record.infoHTML||('<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Visual contact</small><h1>'+planetLabel(w)+'</h1><p>Land to identify this planet and download the ship survey.</p></div></div><div class="stats pending">'+['Name','Age','Gravity','Temperature','Local day'].map(k=>'<div><small>'+k+'</small><b>—</b></div>').join('')+'</div>'+samplePanel(w,true)+'<button id="returnContact">'+(selected===id?'Clear course':'Plot course')+'</button>')
 $('#entry').innerHTML=`<div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><div id="atlas" hidden></div><div id="info">${info}</div>`
@@ -2343,6 +2792,10 @@ for(let [k,v] of [['position',points],['color',colors]])geo.setAttribute(k,new T
 geo.computeVertexNormals();let floor=mesh(g,geo,surface,0,0,0);floor.receiveShadow=true
 let [o,lo,hi,accent]=world.palette,kind=world.life,scale=world.size
 if(seedValue!==origin){
+if(world.bridge&&lod<3){
+ const n=hash2(i,j,seedValue^7531),x=x0+16+32*n,z=z0+18+29*hash2(j,i,seedValue^1229)
+ if(n>.48&&dist(nearest(x,z),x,z)>24&&hypot(x-5,z)>19)bridgeTerrain(world,add,x,max(0,height(x,z)),z,n)
+}
 if(world.realm&&lod<3){
  for(const id of ['ruin','prism','abyss']){
   const site=landmarksById[id]
@@ -2866,13 +3319,14 @@ function drawInstruments(alt,kmh,progress){
  const warp=state==='warp'
  const inSpace=alt>=100000
  const planet=warp?target:world
- const value=warp||inSpace?planetLabel(planet).toUpperCase():alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M'
- const detail=warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?(landed(planet)?planet.p[0].toUpperCase():'VISUAL ONLY'):''
- const speed=warp?'—':Math.round(kmh).toLocaleString('en-US')
+ const value=rift?(jump>=35?'—':jump<11?'SIGNAL LOST':rift.name.toUpperCase()):warp||inSpace?planetLabel(planet).toUpperCase():alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M'
+ const detail=rift?(jump>=35?(jump>60?'REACQUIRING':'NO TELEMETRY'):inFall()?((1+10*(1-(jump-11)/24)**2).toFixed(2)+' Rₛ'):'LENSING'):warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?(landed(planet)?planet.p[0].toUpperCase():'VISUAL ONLY'):''
+ const speed=inFall()?(1/(.012+1-((jump-11)/24)**2)).toFixed(2)+'×':warp?'—':Math.round(kmh).toLocaleString('en-US')
  const heading=(Math.round(-yaw*180/pi)%360+360)%360,bank=Math.round(roll*180/pi),tilt=Math.round(pitch*180/pi)
  const powered=keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.Space||keys.KeyQ
  const drive=inSpace&&!warp&&state!=='dock'?(keys.KeyX?'BRAKE':auto?'AUTO':powered?(keys.KeyF?'BOOST':'THRUST'):kmh>=.5?'GLIDE':'IDLE'):'SPEED'
- const key=[value,detail,speed,heading,bank,tilt,drive].join('|')
+ const dp=detoxPct()
+ const key=[value,detail,speed,heading,bank,tilt,drive,dp===null?'':Math.round(dp*100)].join('|')
  if(key===lastDisplay)return
  lastDisplay=key
  const mint='#87fbe6',gold='#ffb562',ice='#edffff',line='#345966'
@@ -2891,11 +3345,15 @@ function drawInstruments(alt,kmh,progress){
  for(let i=-12;i<=12;i++)rect(x+i*17-4,222,8,i%6?12:24,i===0?gold:line)
  }
  if(detail){
- label(warp?'DESTINATION':'NEAREST PLANET',250,64,35,mint,446)
+ label(rift?'BLACK HOLE':warp?'DESTINATION':'NEAREST PLANET',250,64,35,mint,446)
  label(value,250,159,70,ice,442)
  label(detail,250,236,40,gold,442)
  }else readout(250,'ALTITUDE',value)
- readout(1150,drive+'  ·  km/h',speed)
+ if(dp!==null){
+ label('DETOXIFYING PILOT',1150,68,35,mint,446)
+ label(Math.round(dp*100)+'%',1150,181,86,ice,442)
+ for(let i=-12;i<=12;i++)rect(1150+i*17-4,222,8,i%6?12:24,(i+12)/24<=dp?mint:line)
+ }else readout(1150,inFall()?'TIME DILATION':drive+'  ·  km/h',speed)
  // Bank and pitch ladder with a fixed aircraft symbol.
  dc.save();dc.translate(700,126)
  dc.beginPath();dc.arc(0,0,105,0,2*pi);dc.clip()
@@ -3092,6 +3550,60 @@ box(consoleStand,trim,0,.407,0,.72,.814,.28)
 box(consoleStand,black,0,1.08,0,1.94,.58,.21)
 const orbitPanel=screen(-3.614,1.08,-4.498,1.83,.47,.64)
 let well=new T.PointLight(0x74d9ff,4,6);well.position.set(0,.9,0);room.add(well)
+// Station mirror on the wall beside the couches: a planar reflection. A mirrored camera renders the room into a target that the glass samples, clipped to the room side of the wall.
+// The pilot's body only exists in this reflection: the figure sits on layer 1, which the first-person camera never draws.
+const MIRROR={x:7.18,y:1.9,z:-1.44,ang:-1.37}
+const mirrorPos=new T.Vector3(MIRROR.x,MIRROR.y,MIRROR.z),mirrorNormal=new T.Vector3(Math.sin(MIRROR.ang),0,Math.cos(MIRROR.ang))
+const mirrorMat=new T.ShaderMaterial({
+uniforms:{tDiffuse:{value:null},textureMatrix:{value:new T.Matrix4()}},
+vertexShader:'uniform mat4 textureMatrix;varying vec4 vUv;void main(){vUv=textureMatrix*vec4(position,1.0);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+fragmentShader:'uniform sampler2D tDiffuse;varying vec4 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv.xy/vUv.w);gl_FragColor=vec4(c.rgb*vec3(.92,.98,1.0),1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})
+const mirrorGlass=mesh(room,new T.PlaneGeometry(1.2,2),mirrorMat,MIRROR.x,MIRROR.y,MIRROR.z)
+mirrorGlass.rotation.y=MIRROR.ang
+mesh(room,new T.PlaneGeometry(1.36,2.16),trim,MIRROR.x-mirrorNormal.x*.015,MIRROR.y,MIRROR.z-mirrorNormal.z*.015).rotation.y=MIRROR.ang
+// Classic green alien: egg head, large slanted black eyes, slim limbs. Faces -z, the same way the camera looks at yaw 0.
+const alien=group(room),SKIN='#6fd65a',SKIN_DARK='#4f9e45',EYE='!#05080a'
+box(alien,SKIN,0,.98,0,.34,.5,.2)
+box(alien,SKIN,0,1.3,0,.1,.12,.1)
+box(alien,SKIN_DARK,0,.66,0,.24,.18,.18)
+for(const s of[-1,1]){
+ bar(alien,SKIN,V(s*.19,1.2,0),V(s*.3,.86,0),.085)
+ bar(alien,SKIN,V(s*.1,.64,0),V(s*.11,.08,0),.1)
+ box(alien,SKIN_DARK,s*.12,.04,-.05,.12,.08,.26)
+ ball(alien,EYE,s*.12,1.56,-.25,.09,.15,.05).rotation.z=-s*.45}
+ball(alien,SKIN,0,1.56,0,.3,.4,.27)
+alien.traverse(o=>o.layers.set(1))
+const mirrorCam=new T.PerspectiveCamera(),mirrorRT=new T.WebGLRenderTarget(2,2),mirrorSize=new T.Vector2()
+mirrorCam.layers.enable(1)
+function mirrorUpdate(){
+ alien.position.set(px,0,pz);alien.rotation.y=yaw
+ if(state!=='room')return
+ const n=mirrorNormal,view=mirrorPos.clone().sub(cam.position)
+ const fwd=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion)
+ if(view.dot(n)>0||view.length()>8||view.clone().normalize().dot(fwd)<-.05)return
+ const look=cam.position.clone().add(fwd)
+ mirrorCam.position.copy(view.clone().reflect(n).negate().add(mirrorPos))
+ mirrorCam.up.copy(new T.Vector3(0,1,0).applyQuaternion(cam.quaternion).reflect(n))
+ mirrorCam.updateMatrixWorld()
+ mirrorCam.lookAt(mirrorPos.clone().sub(look).reflect(n).negate().add(mirrorPos))
+ mirrorCam.near=cam.near;mirrorCam.far=cam.far
+ mirrorCam.projectionMatrix.copy(cam.projectionMatrix)
+ mirrorCam.updateMatrixWorld()
+ const plane=new T.Plane().setFromNormalAndCoplanarPoint(n,mirrorPos).applyMatrix4(mirrorCam.matrixWorldInverse)
+ const clip=new T.Vector4(plane.normal.x,plane.normal.y,plane.normal.z,plane.constant),pm=mirrorCam.projectionMatrix.elements
+ const q=new T.Vector4((Math.sign(clip.x)+pm[8])/pm[0],(Math.sign(clip.y)+pm[9])/pm[5],-1,(1+pm[10])/pm[14])
+ const c=clip.multiplyScalar(2/clip.dot(q))
+ pm[2]=c.x;pm[6]=c.y;pm[10]=c.z+1-.003;pm[14]=c.w
+ mirrorGlass.updateMatrixWorld(true)
+ mirrorMat.uniforms.textureMatrix.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse).multiply(mirrorGlass.matrixWorld)
+ ren.getDrawingBufferSize(mirrorSize)
+ const rw=Math.max(1,Math.floor(mirrorSize.x/2)),rh=Math.max(1,Math.floor(mirrorSize.y/2))
+ if(mirrorRT.width!==rw||mirrorRT.height!==rh)mirrorRT.setSize(rw,rh)
+ const prev=ren.getRenderTarget()
+ mirrorGlass.visible=false
+ ren.setRenderTarget(mirrorRT);ren.render(scene,mirrorCam);ren.setRenderTarget(prev)
+ mirrorGlass.visible=true
+ mirrorMat.uniforms.tDiffuse.value=mirrorRT.texture}
 // Observation-deck vape: rests on the coffee table, is held in front of the camera when picked up, and puffs smoke.
 const vape=group(room,3.77,.84,-.82),vapeBody=group(vape),vapeMouth=group(vapeBody,0,.27,0),vapeRest=vape.position.clone(),vapeTilt=new T.Quaternion().setFromEuler(new T.Euler(-.85,0,.25))
 vapeBody.rotation.x=pi/2;vape.rotation.y=.4
@@ -3146,18 +3658,30 @@ if(!tripTex||tripTex.image.width!==size.x||tripTex.image.height!==size.y){tripTe
 ren.copyFramebufferToTexture(new T.Vector2(0,0),tripTex)
 tripU.tex.value=tripTex;tripU.amount.value=trip;tripU.time.value=clock;tripU.res.value.copy(size)
 let clear=ren.autoClear;ren.autoClear=false;ren.render(tripScene,tripCam);ren.autoClear=clear}
+let wasInRoom=false,detoxFrom=0,detoxHold=0
+// Detox lock: after leaving the observation deck intoxicated, the ship stays idle until the trip has faded out (plus a short hold at 100%).
+// The cockpit's speed readout shows the progress; the same trip decay drives the screen effect, so both finish together.
+function detoxUpdate(dt){
+if(detoxFrom<=0)return
+if(trip<=.002){detoxHold+=dt;if(detoxHold>.8){detoxFrom=0;detoxHold=0}}}
+const detoxPct=()=>detoxFrom>0?(trip<=.002?1:min(1,1-trip/detoxFrom)):null
 function vapeUpdate(dt){
 let inRoom=state==='room'
+if(wasInRoom&&!inRoom&&state==='flight'&&trip>.02){detoxFrom=trip;detoxHold=0}
+if(inRoom)detoxFrom=0
+wasInRoom=inRoom
 if(vapeHeld&&!inRoom)vapeDrop()
 if(vapeHeld){vape.position.copy(cam.position).add(V(.28,-.24,-.5).applyQuaternion(cam.quaternion));vape.quaternion.copy(cam.quaternion).multiply(vapeTilt)}
 vapeCooldown=max(0,vapeCooldown-dt)
 if(!inRoom){tripLatched=false;tripDeep=false;vapePuffs=0}
 let target=inRoom&&tripLatched?(tripDeep?2:1):0
 trip=trip<target?min(target,trip+dt/7):max(target,trip-dt/2.5)
+detoxUpdate(dt)
 smokeUpdate(dt)}
 // Observation-deck planet scan: a cheat-style full survey of the current world. The scan spot is the rim nearest the planet window, the point the player faces on arrival.
 const scanSpot={x:0,z:-6.9},TAU=pi*2
 const nearScan=()=>state==='room'&&hypot(px-scanSpot.x,pz-scanSpot.z)<1.5
+const planetScanned=()=>!!indexByPlanet.get(world.id)?.scanned
 const scanMark=mesh(room,new T.RingGeometry(.3,.4,64),new T.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:.6,depthWrite:false}),scanSpot.x,.02,scanSpot.z).rotateX(-pi/2)
 mesh(room,new T.CircleGeometry(.12,32),new T.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:.35,depthWrite:false}),scanSpot.x,.021,scanSpot.z).rotateX(-pi/2)
 const SCAN_TIME=5.4,SCAN_END=1.7
@@ -3222,6 +3746,7 @@ function unlockPlanet(w){
 }
 function scanStart(){
  if(scanning||!nearScan())return
+ if(planetScanned()){notify('This planet is already fully surveyed',3);return}
  const w=world
  logWorld(false)
  clearInput();document.exitPointerLock?.()
@@ -3273,6 +3798,7 @@ try{shipName=localStorage.getItem(nameKey)?.trim().slice(0,24)||shipName}catch{}
 function escapedName(){
 return shipName.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function nameShip(){
+if(state!=='room'){notify('Rename the ship from the observation deck',3);return}
 clearInput();document.exitPointerLock?.();nameInput.value=shipName
 rename.showModal();nameInput.select()}
 rename.querySelector('button').onclick=()=>rename.close()
@@ -3287,9 +3813,11 @@ updateDisplays(world);rename.close()}
 function updateDisplays(w){
 for(let [i,m] of [sign,orbitPanel].entries()){
 let c=m.image.getContext('2d')
-c.fillStyle='#061725';c.fillRect(0,0,1024,256);c.fillStyle='#7ed6cc';c.font='34px monospace'
-c.fillText('ORBITAL TRACK     /     680 KM'[i],42,58)
-c.fillStyle='white';c.font='600 80px system-ui';c.fillText([shipName.toUpperCase(),planetLabel(w).toUpperCase()][i],42,161,934)
+c.fillStyle='#061725';c.fillRect(0,0,1024,256)
+let title=[shipName,planetLabel(w)][i].toUpperCase(),size=110
+c.font='600 '+size+'px system-ui'
+while(size>40&&c.measureText(title).width>934){size-=4;c.font='600 '+size+'px system-ui'}
+c.fillStyle='white';c.fillText(title,42,150)
 c.fillStyle='#eab475';c.fillRect(42,204,934,5);m.needsUpdate=true}}
 updateDisplays(world)
 ren.shadowMap.enabled=true
@@ -4135,9 +4663,17 @@ rumble=channel(120,0);tone=channel(53,0,true)
 }
 let state='walk',px=0,pz=11.5,yaw=0,pitch=-.085,flight=0,dock=0,clock=0,steps=0,keys={},drag=false,muted=false,help=true,hideRow=false,fade=0
 let lastLook=-10
-function look(dx,dy){if(rename.open||toyDialog.open||reading||state==='warp')return;if(dx||dy){lastLook=clock;settling=0}yaw-=dx*.0023;pitch=max(-pi/2,min(pi/2,pitch-dy*.0023))}
-$('footer').onclick=e=>{if(e.target.closest('#beacon')){beacon();e.target.blur()}}
-onmousedown=e=>{if(rename.open||toyDialog.open||reading||e.target.closest('#beacon'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if(state==='walk'&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
+function look(dx,dy){
+if(doorDialog.open||doorTrip)return
+if(inFall()){rift.x=clampView(rift.x-dx*.0019);rift.y=clampView(rift.y+dy*.0019);return}
+if(rename.open||toyDialog.open||reading||state==='warp'||detoxFrom>0)return;if(dx||dy){lastLook=clock;settling=0}yaw-=dx*.0023;pitch=max(-pi/2,min(pi/2,pitch-dy*.0023))}
+function placeDoorHere(){
+ if(state!=='walk'||doorTrip||doorDialog.open||reading||rename.open||toyDialog.open||detoxFrom>0)return
+ if(jumpHeight>.08){notify('Touch down to place a door',2);return}
+ editDoor()
+}
+$('footer').onclick=e=>{if(e.target.closest('#placeDoor')){placeDoorHere();return}if(e.target.closest('#beacon')){beacon();e.target.blur()}}
+onmousedown=e=>{if(doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if(state==='walk'&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
 onmouseup=()=>{drag=trigger=shipTrigger=false}
 onmousemove=e=>{if(document.pointerLockElement||drag)look(e.movementX,e.movementY)}
 function clearInput(){keys={};shipTrigger=shipTap=false;drag=trigger=queuedShot=false}
@@ -4165,6 +4701,7 @@ px=sx+sin(a)*d;pz=sz+cos(a)*d;yaw=a+2.35
 if(nacre.clear(px,pz))break}}}
 // The field and Planetdex use the same procedural plant geometry.
 function growPlant(world,add,cone,trunk,x,y,z,h,partner,pal){
+if(world.bridge?.kind===3)h*=.57
 const [,lo,hi,accent]=world.palette
 if(pal){
 add(trunk,'#584134',x,y+h*.29,z,h*.047,h*.58,h*.047)
@@ -4481,6 +5018,248 @@ function cycleSites(){
 let list=siteList(world),n=list.findIndex(s=>s.id===guide?.id)+1
 if(n===list.length){guide=null;expiry=0}else pinSite(list[n])}
 let recall=null
+// The location list is small and synchronous. Keep the larger photographs
+// in a separate store so they never crowd out the planet or position saves.
+const doorDialog=$('#doors'),doorKey='stillwater.doors.1'
+let doors=[],doorTrip=null,doorModels=new Map(),doorDB
+try{doors=JSON.parse(localStorage.getItem(doorKey)||'[]').filter(d=>Number.isSafeInteger(d.planet)&&typeof d.id==='string'&&typeof d.name==='string'&&[d.x,d.z,d.yaw,d.pitch,d.depth].every(Number.isFinite))}catch{}
+function storeDoors(){
+ try{localStorage.setItem(doorKey,JSON.stringify(doors));return true}
+ catch{notify('Door changes are temporary · Browser storage unavailable',5);return false}
+}
+function doorPhoto(id,value){
+ if(!doorDB)doorDB=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('stillwater.views',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('photos')
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=req.onblocked=reject
+ })
+ return doorDB.then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction('photos',value===undefined?'readonly':'readwrite'),photos=tx.objectStore('photos')
+  const req=value===undefined?photos.get(id):value===null?photos.delete(id):photos.put(value,id)
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=reject
+ })).catch(()=>null)
+}
+function safeDoor(text){
+ const node=document.createElement('span');node.textContent=text;return node.innerHTML
+}
+function doorSnapshot(){
+ const cv=document.createElement('canvas'),source=ren.domElement
+ cv.width=640;cv.height=360
+ const h=min(source.width*9/16,source.height),w=h*16/9
+ const visible=grip.visible
+ try{
+  grip.visible=false;ren.render(scene,cam)
+  cv.getContext('2d').drawImage(source,(source.width-w)/2,(source.height-h)/2,w,h,0,0,640,360)
+  return cv.toDataURL('image/jpeg',.78)
+ }catch{return ''}finally{grip.visible=visible}
+}
+function doorPicture(img,d,photo){
+ img.alt=''
+ const p=describe(d.planet).palette
+ img.style.background='linear-gradient('+p[4]+','+p[3]+' 58%,'+p[2]+' 59%,'+p[0]+')'
+ if(photo)img.src=photo
+ else doorPhoto(d.id).then(url=>{if(url)img.src=url})
+}
+function doorLocation(d){
+ return describe(d.planet).name+'　·　'+Math.round(Math.abs(d.x))+(d.x<0?' W　':' E　')+Math.round(Math.abs(d.z))+(d.z>0?' S':' N')
+}
+function doorPanel(title,content,edit){
+ clearInput();document.exitPointerLock?.()
+ doorDialog.classList.toggle('editing',edit)
+ doorDialog.innerHTML='<div class="row"><div><small>Meridian　 /　'+(edit?'Surface door':'Station')+'</small><h2 id="doorTitle">'+title+'</h2></div><button id="leaveDoors" aria-label="Close">✕</button></div>'+content
+ $('#leaveDoors').onclick=()=>doorDialog.close()
+ if(!doorDialog.open)doorDialog.showModal()
+}
+doorDialog.onclose=()=>clearInput()
+function editDoor(d,fromMaster=false){
+ const fresh=!d,photo=fresh?doorSnapshot():null
+ if(fresh){
+  d={planet:world.id,id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),x:px,z:pz,depth:depthM,yaw,pitch,
+   name:world.name+' '+String(doors.filter(q=>q.planet===world.id).length+1).padStart(2,'0')}
+ }
+ doorPanel(fresh?'Place door':'Edit door',`<form><img><span>${doorLocation(d)}</span><label>Door name<input maxlength="36" autocomplete="off" required></label>
+ <div class="row">${fresh?'<span>Save this spot and view</span>':'<button type="button" class="erase">Remove</button>'}<button type="button" id="cancelDoor">Cancel</button><button class="primary">${fresh?'Place door':'Save'}</button></div></form>`,true)
+ const field=doorDialog.querySelector('input')
+ field.value=d.name;field.select();field.focus()
+ doorPicture(doorDialog.querySelector('img'),d,photo)
+ const done=()=>fromMaster?doorCatalog(d.id):doorDialog.close()
+ $('#cancelDoor').onclick=done
+ if(!fresh){
+  const remove=doorDialog.querySelector('.erase')
+  remove.onclick=()=>{remove.textContent='Confirm removal';remove.onclick=()=>{
+   doors=doors.filter(q=>q.id!==d.id)
+   if(storeDoors())doorPhoto(d.id,null)
+   done()
+  }}
+ }
+ doorDialog.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  if(!field.value.trim()){field.focus();return}
+  d.name=field.value.trim()
+  if(fresh){
+   doors.unshift(d)
+   if(photo)doorPhoto(d.id,photo)
+   // Step back only when the approach to the new threshold is unobstructed.
+   for(let i=1;i<=9;i++){
+    let x=d.x+sin(yaw)*i*.27,z=d.z+cos(yaw)*i*.27
+    if(!nacre.clear(x,z)||hypot(x-sx,z-sz)<3.5||abs(ground(x,z)-ground(px,pz))>.45)break
+    px=x;pz=z
+   }
+   pitch=-.11;savePosition()
+  }
+  if(storeDoors()&&!fromMaster)notify(fresh?'Door placed · Return through the master door on Meridian':'Door renamed',4)
+  done()
+ }
+}
+function doorCatalog(id){
+ if(!doors.length){
+  doorPanel('Master door','<div class="empty">No destinations yet<br>Press <kbd>T</kbd> on foot to place your first door.</div>',false);return
+ }
+ let active
+ doorPanel('Master door','<div class="catalog"></div><div class="row"><span id="doorStatus"></span><button id="doorEdit">Edit</button><button class="primary" id="doorGo">Open door　→</button></div>',false)
+ const grid=doorDialog.querySelector('.catalog')
+ for(const d of doors){
+  const button=document.createElement('button')
+  button.innerHTML='<img loading="lazy"><b></b><span></span>'
+  button.querySelector('b').textContent=d.name
+  button.querySelector('span').textContent=doorLocation(d)
+  doorPicture(button.firstChild,d)
+  grid.append(button)
+  button.onclick=()=>{
+   active?.button.setAttribute('aria-pressed','false')
+   active={d,button};button.setAttribute('aria-pressed','true')
+   $('#doorStatus').textContent=doorLocation(d)
+  }
+  if(!active||id===d.id)button.click()
+ }
+ active.button.scrollIntoView({block:'nearest'})
+ $('#doorEdit').onclick=()=>editDoor(active.d,true)
+ $('#doorGo').onclick=()=>{
+  const {d,button}=active
+  doorDialog.close();startDoor(d,button.firstChild)
+ }
+}
+// A pair of sliding pressure doors on the starboard side of the observatory.
+const master=group(room,3.54,.02,-5.24),portalTint='!#80ffdc'
+master.rotation.y=-.595
+const nearMaster=()=>state==='room'&&hypot(px-master.position.x,pz-master.position.z)<2.65
+function threshold(parent,lit){
+ for(let side of [-1,1]){
+  box(parent,trim,side*1.04,1.58,0,.24,3.16,.36)
+  box(parent,white,side*1.12,1.59,0,.13,3.08,.41)
+  box(parent,lit,side*.934,1.53,.186,.035,2.95,.055)
+  box(parent,brass,side*1.05,.17,0,.33,.32,.5)
+  for(let y of [.53,2.54])box(parent,brass,side*1.05,y,.198,.21,.068,.04)
+ }
+ box(parent,deckBlack,0,3.08,0,2.38,.29,.45)
+ box(parent,lit,0,2.946,.223,1.88,.038,.045)
+ box(parent,brass,0,.035,0,2.27,.07,.53)
+ box(parent,lit,0,.073,.18,1.91,.013,.044)
+}
+threshold(master,portalTint)
+const panels=[-1,1].map(side=>{
+ const m=group(master,side*.46,0,.075)
+ box(m,deckBlack,0,1.5,0,.92,2.96,.14)
+ box(m,'#244553',0,1.54,.08,.82,2.58,.036)
+ box(m,brass,-side*.395,1.5,.11,.022,2.86,.035)
+ box(m,portalTint,-side*.449,1.5,.109,.016,2.83,.022)
+ for(let j=0;j<20;j++){
+  const a=pi*(j+.5)/20
+  box(m,j%5===0?portalTint:brass,side*(.56*sin(a)-.46),1.6+.56*cos(a),.12,.025,.076,.032).rotation.z=-side*a
+ }
+ return m
+})
+function doorPlaque(parent,name){
+ const c=document.createElement('canvas');c.width=768;c.height=100
+ const ctx=c.getContext('2d');ctx.fillStyle='#061826';ctx.fillRect(0,0,768,100)
+ ctx.textAlign='center';ctx.font='600 55px system-ui';ctx.fillStyle='#b8ffed';ctx.fillText(name,384,70,710)
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
+ return mesh(parent,new T.PlaneGeometry(2.06,.268),new T.MeshBasicMaterial({map:tex}),0,3.08,.229)
+}
+doorPlaque(master,'M A S T E R   D O O R')
+const doorView=document.createElement('canvas');doorView.width=640;doorView.height=360
+const viewTexture=new T.CanvasTexture(doorView);viewTexture.colorSpace=T.SRGBColorSpace
+const windowPane=mesh(master,new T.PlaneGeometry(1.86,2.96),new T.MeshBasicMaterial({map:viewTexture}),0,1.5,-.05)
+windowPane.visible=false
+function startDoor(d,img){
+ const c=doorView.getContext('2d'),p=describe(d.planet).palette
+ let bg=c.createLinearGradient(0,0,0,360)
+ bg.addColorStop(0,p[4]);bg.addColorStop(.63,p[3]);bg.addColorStop(1,p[0])
+ c.fillStyle=bg;c.fillRect(0,0,640,360)
+ doorTrip={d,t:0,x:px,z:pz,a:yaw,b:pitch}
+ function draw(){
+  if(doorTrip?.d!==d||!img.naturalWidth)return
+  c.drawImage(img,0,0,640,360);viewTexture.needsUpdate=true
+ }
+ img.loading='eager';img.onload=draw;draw()
+ windowPane.visible=true;viewTexture.needsUpdate=true
+ clearInput()
+ if(audio&&!muted)for(const hz of [128,192,257]){
+  const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime
+  o.frequency.setValueAtTime(hz*.65,t);o.frequency.exponentialRampToValueAtTime(hz,t+1.6)
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.032,t+.85);v.gain.exponentialRampToValueAtTime(.0001,t+2.55)
+  o.connect(v).connect(audio.destination);o.start();o.stop(t+2.6)
+ }
+}
+function passDoor(dt){
+ const trip=doorTrip,t=trip.t+=dt,a=master.rotation.y
+ const aim=S(0,.68,t),slide=S(.54,1.55,t),walk=S(1.28,2.49,t),r=2.2-2.14*walk
+ px=mix(trip.x,master.position.x+sin(a)*r,aim)
+ pz=mix(trip.z,master.position.z+cos(a)*r,aim)
+ yaw=trip.a+wrap(a-trip.a)*aim;pitch=mix(trip.b,-.055,aim)*(1-walk)
+ panels.forEach((g,i)=>g.position.x=(i?1:-1)*(.46+slide*.96))
+ const height=2*(r+.05)*Math.tan(cam.fov*pi/360)
+ viewTexture.repeat.set(1.86/(height*cam.aspect),2.96/height)
+ viewTexture.offset.set((1-viewTexture.repeat.x)*.5,(1-viewTexture.repeat.y)*.5+.18/height)
+ if(t<2.45)return
+ const d=trip.d
+ doorTrip=null;windowPane.visible=false
+ panels.forEach((g,i)=>g.position.x=(i?1:-1)*.46)
+ if(d.planet!==world.id)changeWorld(describe(d.planet))
+ state='walk';inbound=auto=false;recall=guide=station=selected=null;arrived=''
+ jumpHeight=jumpSpeed=flight=jump=dock=settling=roll=thrust=cruise=0
+ skid.set(0,0);charge=0;depthM=d.depth
+ px=d.x;pz=d.z;yaw=d.yaw;pitch=d.pitch
+ nacre.stream(px,pz,false)
+ const spot=landingSpot()
+ sx=spot.x;sz=spot.z;ship.rotation.y=yaw
+ nacre.clearLanding(sx,sz,true)
+ clearInput();fade=.54;savePosition()
+ notify(safeDoor(d.name)+'　 /　'+world.name,3)
+}
+function nearbyDoors(){
+ const walking=state==='walk', visible=walking||state==='seat'||state==='flight'&&flight<15,x=walking?px:sx,z=walking?pz:sz
+ let nearest=null,best=2.8
+ for(const [d,m] of doorModels){
+  if(d.planet!==world.id||!visible||hypot(x-d.x,z-d.z)>145||!doors.includes(d)){
+   land.remove(m)
+   m.sign.geometry.dispose();m.sign.material.map.dispose();m.sign.material.dispose()
+   doorModels.delete(d)
+  }
+ }
+ if(!visible)return
+ for(const d of doors){
+  if(d.planet!==world.id)continue
+  const gap=hypot(x-d.x,z-d.z)
+  if(gap>145)continue
+  let m=doorModels.get(d)
+  if(m&&m.title!==d.name){
+   m.remove(m.sign);m.sign.geometry.dispose();m.sign.material.map.dispose();m.sign.material.dispose()
+   m.sign=doorPlaque(m,d.name);m.title=d.name
+  }
+  if(!m){
+   m=group(land,d.x,0,d.z);threshold(m,portalTint);m.rotation.y=d.yaw
+   m.sign=doorPlaque(m,d.name);m.title=d.name
+   doorModels.set(d,m)
+  }
+  m.position.y=world.realm===3?max(ground(d.x,d.z),-d.depth):max(-.31,ground(d.x,d.z))
+  m.visible=gap>.38
+  if(walking&&gap<best){nearest=d;best=gap}
+ }
+ return nearest
+}
+
 function landingSpot(){
  // Prefer level, dry ground in front of the player. Keep the wings clear.
  let best,score=Infinity
@@ -5034,7 +5813,11 @@ if(w.realm===6&&!people){
 }
 a.visible=hypot(ax-xp,az-zp)<155
 if(!a.visible)return
-if(!['main','people','bug'].includes(s.type))return animateSpecies(m,w,xp,zp,ax,az)
+if(!['main','people','bug'].includes(s.type)){
+ animateSpecies(m,w,xp,zp,ax,az)
+ if(w.bridge?.kind===1&&s.type!=='fish')a.position.y+=3.8*S(.54,.18,localGravity(w))
+ return
+}
 let v=clock*(w.biome?(.58+.27*w.district):1)*(crawl?.11:.32)/Math.sqrt(w.size),rest=crawl&&sin(v*2+i*.11)<-.48
 let phase=crawl?v+.46*sin(v*2):v
 let angle=people?i*1.25+.24*sin(clock*.4):phase+i*.17
@@ -5058,6 +5841,7 @@ if(w.biome&&s.type==='main'&&!crawl){
  targetY+=w.realm===8?8*pow(.5+.5*cos(clock*1.32+ax*.15+az*.34),6):w.realm===11?7*pow(max(0,cos(clock*.91)),10):w.realm===16?4*sin(clock*.45+i):1.6*sin(clock*.81+i)
  a.rotation.z=.21*sin(clock+i)
 }
+if(w.bridge?.kind===1&&!people)targetY+=3.8*S(.54,.18,localGravity(w))
 if(abs(a.position.x-x)>25||abs(a.position.z-z)>25)a.position.y=targetY
 a.position.set(x,max(y,mix(a.position.y,targetY,crawl?.58:.18)),z)
 a.rotation.y=people?Math.atan2(x-xp,z-zp):-angle+pi
@@ -5079,21 +5863,69 @@ function steerVelocity(velocity,target,dt,braking){
  }else velocity.multiplyScalar(exp(-.04*dt))
 }
 function vector(){return V(-sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch))}
-function engage(){
-if(!['flight','approach'].includes(state)||flight<55){notify('Quantum Overdrive · Reach space first');return}
-if(!keys.KeyW){notify('Fly forward with W and press O');return}
+const inFall=()=>rift&&jump>=11&&jump<35
+function finishPassage(){
+ if(!bridgeByWorld.has(rift.exit)){
+  const {x,y,velocity,course,attitude,departureAlt,...h}=rift
+  h.date=new Date().toLocaleDateString()
+  crossings.push(h);bridgeByWorld.set(h.exit,h)
+  try{localStorage.setItem(crossingKey,JSON.stringify(crossings))}catch{saved=false}
+ }
+ let dest=revealedExit||describe(rift.exit)
+ rift=null;clearInput();changeWorld(dest);fade=0
+ notify('Crossing recorded · '+dest.bridge.name+'   /   '+anomalies[dest.bridge.kind][0],5)
+}
+function runPassage(dt,forward,side){
+ let was=inFall(),prev=jump
+ if(was){
+  const p=cl((jump-11)/24),resist=key('KeyX')||forward<0
+  rift.velocity=mix(rift.velocity,resist?.46+p*.35:forward>0?(keys.KeyF?3.7:1.75):1,1-exp(-2.2*dt))
+  rift.x=clampView(rift.x-side*.48*dt)
+  rift.y=clampView(rift.y+(key('KeyQ')-key('Space'))*.46*dt)
+ }
+ jump+=dt*(was?rift.velocity:1)
+ if(jump>=66){finishPassage();return}
+ if(was&&!inFall()){clearInput();savePosition()}
+ if(jump>=11&&prev<11)clearInput()
+ const t=jump,p=cl((t-11)/24),u=cl((t-35)/24),unbound=1-S(.79,1,p)
+ const a=horizonMaterial.uniforms
+ a.epoch.value=t;a.signature.value=hash2(rift.seed,2,88)
+ a.offsetView.value.set(rift.x*unbound+.064*sin(t*.4)*sin(pi*p),rift.y*unbound+.045*cos(t*.81)*sin(pi*p))
+ roll=(.11*sin(t*.52)+p**4*.42)*S(7,14,t)*(1-S(32,35,t))
+}
+function clampView(v){return max(-.66,min(.66,v))}
+function passageSound(){
+ if(!audio||muted)return
+ const p=cl((jump-11)/24),u=cl((jump-35)/24)
+ const pulse=(.5+.5*cos(jump*(3+.7*p)))**8
+ const gain=1-S(61,66,jump),jolt=buffeting(jump)
+ rumble.setTargetAtTime(gain*(.17+.46*p+.36*pulse+.52*jolt),audio.currentTime,.12)
+ tone.setTargetAtTime(gain*(.025+.094*pulse+.035*sin(pi*u)+.056*jolt),audio.currentTime,.12)
+}
+
+function engage(escaping=false){
+if(!escaping&&(!['flight','approach'].includes(state)||flight<55)){notify('Quantum Overdrive · Reach space first');return}
+if(!escaping&&!keys.KeyW){notify('Fly forward with W and press O');return}
 heading.copy(vector())
-let id=selected
+const intercept=!escaping&&(forceRift||Math.random()<1/30)
+let id=intercept?null:selected
+forceRift=false
+if(escaping){id=rift.course;rift=null;clearInput();fade=.54}
 if(!id){
 // One of each family per expedition cycle. Start with three unfamiliar worlds.
 const prior=book.filter(a=>a.gen===6||a.gen===7||a.gen===8),used=prior.length%16
 const avoid=new Set(prior.slice(used?-used:-1).map(a=>newRealm(a.id)))
 if(prior.length<3)for(let k=1;k<=6;k++)avoid.add(k)
+const seekCity=intercept&&Math.random()<.48
+let tries=0
 do{
  id=1+Math.floor(hash2(Math.round(heading.x*10000)+world.id,Math.round(heading.y*10000+heading.z*8000),book.length+serial++)*2147483645)
-}while(id===origin||id===world.id||indexByPlanet.has(id)||journal['world-'+id]||legacy[id]||avoid.has(newRealm(id)))
+tries++
+}while(id===origin||id===world.id||indexByPlanet.has(id)||bridgeByWorld.has(id)||journal['world-'+id]||legacy[id]||(!intercept&&avoid.has(newRealm(id)))||(seekCity&&tries<48&&newRealm(id)!==13))
 registerEighth(id)}
+if(intercept){rift=newPassage(id);rift.course=selected;rift.attitude=globe.quaternion.toArray();rift.departureAlt=sky.uniforms.alt.value;clearInput()}
 selected=null;target=describe(id);state='warp';jump=0;align=0;auto=false;roll=cruise=thrust=0;station=null;expiry=0
+savePosition()
 if(audio&&!muted){
 for(let k of [1,1.51,2.01]){
 let osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
@@ -5158,13 +5990,14 @@ logWorld()
 const resumeKey='stillwater.position.1'
 let nextSave=0,lastMode='',saveWarning=false
 function savePosition(){
+if(doorTrip)return
 nextSave=clock+2;lastMode=state
 try{
 localStorage.setItem(resumeKey,JSON.stringify({
 planet:world.id,state,px,pz,sx,sz,recalling:!!recall,shipYaw:ship.rotation.y,yaw,pitch,roll,clock,lastLook,
 flight,auto,route,cruise,thrust,inbound,settling,station,dock,lockStart:lockStart?.toArray(),lockAngle,lockPitch,
 depthM,jetReserve,jumpHeight,jumpSpeed,jump,destination:target?.id,destinationGen:target?.gen,planetGen:world.gen,heading:heading.toArray(),relative:relative.toArray(),transitVelocity:transitVelocity.toArray(),orbitalVelocity:orbitalVelocity.toArray(),
-selected,serial,guide,muted,help,
+selected,serial,guide,muted,help,rift,forceRift,
 ...(renewed(world)&&state==='walk'?{iceVelocity:skid.toArray(),stormCharge:charge}:{})
 }))
 }catch{
@@ -5198,6 +6031,8 @@ if(data.state==='approach'&&vec(data.transitVelocity))transitVelocity.fromArray(
 if(data.state==='flight'&&vec(data.orbitalVelocity))orbitalVelocity.fromArray(data.orbitalVelocity)
 ship.rotation.y=data.shipYaw
 target=data.state==='warp'?describe(data.destination):null
+forceRift=!!data.forceRift
+if(target&&data.rift?.exit===target.id&&Number.isFinite(data.rift.seed))rift=data.rift
 lockStart=data.state==='dock'?V().fromArray(data.lockStart):undefined
 ;({state,px,pz,sx,sz,yaw,pitch,roll,clock,lastLook,flight,auto,route,cruise,thrust,inbound,settling,
 station,dock,lockAngle,lockPitch,jumpHeight,jumpSpeed,jump,selected,serial,muted,help}=data)
@@ -5219,13 +6054,36 @@ window.addEventListener('pagehide',savePosition)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition()})
 
 onkeydown=e=>{
-if(viewer.open)return
+if(viewer.open||doorDialog.open||doorTrip)return
 if(scanning||rename.open||toyDialog.open||e.repeat)return
+if(detoxFrom>0&&!['KeyJ','KeyM','KeyH'].includes(e.code))return
+if(rift){
+ if(e.code==='KeyM'){muted=!muted;if(muted)audio?.suspend();else sound();return}
+ if(inFall()){
+  if(e.code==='KeyO'){engage(true);return}
+  if(e.code==='KeyR'){rift.x=rift.y=0;return}
+  keys[e.code]=true
+ }
+ return
+}
+if(!reading&&keys.KeyW&&(e.key==='?'||e.code==='Slash'&&e.shiftKey)){
+ e.preventDefault();forceRift=true;savePosition();notify('Next overdrive · Black hole guaranteed',4);return
+}
 if(e.code==='KeyC'&&cab.visible&&!reading){openToy();return}
 if(!reading&&e.code==='KeyN'){e.preventDefault();nameShip();return}
 if(e.code=='KeyJ'){if(reading)closeDex();else showDex();return}
 if(reading){if(e.code=='Escape')closeDex();return}
 if(state==='warp')return
+// U: unstick. Puts the farmer back beside the ship, the same placement as leaving the seat.
+if(e.code==='KeyU'&&(state==='walk'||state==='room')){e.preventDefault();enter('walk');savePosition();return}
+if(e.code==='KeyT'&&state==='walk'){
+ e.preventDefault();placeDoorHere();return
+}
+if(e.code==='KeyE'&&nearMaster()&&!vapeHeld){e.preventDefault();doorCatalog();return}
+if(e.code==='KeyE'&&state==='walk'&&(recall||distance()>=7||depthM>=4)){
+ const d=nearbyDoors()
+ if(d){e.preventDefault();editDoor(d);return}
+}
 keys[e.code]=true
 if(e.code==='KeyZ'&&cannonReady())shipTap=true
 if(state==='walk'){
@@ -5272,11 +6130,14 @@ const key=k=>keys[k]?1:0,tag=(a,b)=>'<kbd>'+a+'</kbd>'+b
 let last=performance.now()
 function frame(now){
 requestAnimationFrame(frame)
-let dt=min(.08,(now-last)/1000);last=now;if(reading||rename.open||toyDialog.open)return;clock+=dt
+let dt=min(.08,(now-last)/1000);last=now;if(doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
+if(doorTrip)passDoor(dt)
+if(detoxFrom>0)clearInput()
 let rate=keys.KeyF?5:1
 look((key('ArrowRight')-key('ArrowLeft'))*dt*750,(key('ArrowDown')-key('ArrowUp'))*dt*600)
 let forward=key('KeyW')-key('KeyS'),side=key('KeyD')-key('KeyA')
-if(state==='warp'){
+if(rift)runPassage(dt,forward,side)
+else if(state==='warp'){
 jump+=dt
 if(jump>=7.4){changeWorld(target);fade=.74}}
 let approaching=state==='approach'
@@ -5287,9 +6148,9 @@ if(approaching){
  approach(dt,forward,side)
  if(dt>0)kmh=start.distanceTo(relative)*3600/dt
 }
-let warp=state==='warp'?jump/7.4:0
-sky.uniforms.warp.value=warp
-cam.fov=67+sin(warp*pi)*31;cam.updateProjectionMatrix()
+let warp=rift?max(.001,jump/66):state==='warp'?jump/7.4:0
+sky.uniforms.warp.value=rift?0:warp
+cam.fov=rift?67+22*sin(pi*cl(jump/11))+(25*S(24,38,jump)+7*buffeting(jump)+7*S(47,59,jump))*(1-S(59,66,jump)):67+sin(warp*pi)*31;cam.updateProjectionMatrix()
 align=max(0,align-dt*.24)
 if(state=='flight'&&!approaching){
 let climb=auto?route:max(-1,min(1,key('Space')-key('KeyQ')+forward*sin(pitch)))
@@ -5367,7 +6228,7 @@ if(walking&&env){
  }
  if(b===5&&env.storm>.7){dx+=dt*.41*sin(clock+pz*.04);dz+=dt*.34*cos(clock+px*.04)}
 }
-function open(a,b){if(inside)return hypot(a,b)<7.35&&hypot(abs(a)-3.47,b+.94)>.87&&hypot(abs(a)-4.86,b+2.72)>.66&&hypot(a+3.72,b+4.64)>1&&hypot(abs(a)-2.8,b-5.44)>.7&&!(b>6&&abs(a)<2.7)&&!(abs(abs(a)-4)<1.65&&abs(b-1)<.89)
+function open(a,b){if(inside)return hypot(a-master.position.x,b-master.position.z)>1.17&&hypot(a,b)<7.35&&hypot(abs(a)-3.47,b+.94)>.87&&hypot(abs(a)-4.86,b+2.72)>.66&&hypot(a+3.72,b+4.64)>1&&hypot(abs(a)-2.8,b-5.44)>.7&&!(b>6&&abs(a)<2.7)&&!(abs(abs(a)-4)<1.65&&abs(b-1)<.89)
 return (recall||hypot(a-sx,b-sz)>3.22)&&nacre.clear(a,b)}
 if(open(px+dx,pz))px+=dx;if(open(px,pz+dz))pz+=dz
 if(walking&&world.realm===4){
@@ -5376,7 +6237,7 @@ if(walking&&world.realm===4){
   jumpSpeed=min(7,jumpSpeed+dt*6);jetReserve=max(0,jetReserve-dt*.72)
  }
 }
-if(walking){jumpSpeed-=9.81*world.g*dt;jumpHeight=max(0,jumpHeight+jumpSpeed*dt);if(!jumpHeight)jumpSpeed=0}
+if(walking){jumpSpeed-=9.81*localGravity(world)*dt;jumpHeight=max(0,jumpHeight+jumpSpeed*dt);if(!jumpHeight)jumpSpeed=0}
 cam.position.set(px,jumpHeight+(inside?0:max(-.31,ground(px,pz)))+1.68+bob,pz)
 if(walking&&world.realm===3){
  const bottom=ground(px,pz)
@@ -5395,12 +6256,19 @@ charm.position.y=-.35+zero*(.15+.05*sin(clock*1.3));charm.rotation.z=sin(clock*.
 let drift=free?0:zero*sin(clock*.56)*.013+burn*.0025*sin(clock*52)
 cam.rotation.set(pitch+drift,yaw,free?0:roll+drift,'YXZ')
 if(!free)cam.position.y+=drift*.68
+if(rift){
+ const j=jump,b=buffeting(j),rush=S(30,36,j)*(1-S(60,66,j))
+ cam.rotateX(b*(.012*sin(j*18.)+.006*sin(j*33.)))
+ cam.rotateY(b*(.015*cos(j*14.)+.006*sin(j*37.)))
+ cam.rotateZ(.055*b*sin(j*5.2)+.024*rush*sin(j*1.36))
+ cam.translateZ(.049*rush+.018*b*sin(j*11.))
+}
 globe.rotation.set(inside?.59:inbound?.36*S(78,85,t):.36*S(38,81,t),0,0)
 if(state==='approach')globe.quaternion.copy(approachQ)
 else if(warp)globe.quaternion.copy(cam.quaternion)
 else if(align)globe.quaternion.slerp(approachQ,S(0,1,align))
 hazeShell.visible=alt>350&&alt<780;hazeShell.position.copy(cam.position);globe.position.copy(cam.position);sky.uniforms.alt.value=alt;sky.uniforms.tm.value=clock;orbitalTraits(world).moons.forEach((m,i)=>moonPosition(m,clock,sky.uniforms.satellites.value[i]));sky.uniforms.travel.value.set(sx*.000002,sz*.000002)
-cab.visible=!free;room.visible=inside;if(inside){for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
+passageView();cab.visible=!free;room.visible=inside;if(inside){for(let [m,a] of pots)m.rotation.z=a+.021*sin(clock+a*19);well.intensity=4+.36*sin(clock*.8)}land.visible=alt<780;space.visible=!!station&&!inside&&range()<3300
 if(space.visible){
 space.position.set(station.x,cam.position.y+station.y-alt,station.z)
 space.rotation.set(0,station.heading,0);wheel.rotation.z=clock*.027}
@@ -5412,10 +6280,11 @@ ripples.position.z=.19*sin(clock*1.6)
 if(walking&&world.id===origin)dust.forEach((m,i)=>m.position.y+=dt*.19*sin(clock+i))
 ambientTrack(walking,inside,alt,env)
 if(audio&&!muted){
-rumble.setTargetAtTime(.57*burn+.8*sin(warp*pi),audio.currentTime,.16);tone.setTargetAtTime(.064*burn+.024*(state=='dock'),audio.currentTime,.2)}
+if(rift)passageSound();else{rumble.setTargetAtTime(.57*burn+.8*sin(warp*pi),audio.currentTime,.16);tone.setTargetAtTime(.064*burn+.024*(state=='dock'),audio.currentTime,.2)}}
 fade=max(0,fade-dt*1.4)
-let veil=$('#veil'),cloud=0
-veil.style.background=fade?(state==='approach'?'#ddfaff':'#071221'):'#eff8ff';veil.style.opacity=max(fade,cloud)
+let veil=$('#veil'),cloud=doorTrip?.54*S(2.26,2.44,doorTrip.t):0
+
+veil.style.background=doorTrip?'#efffff':rift?'#000006':fade?(state==='approach'?'#ddfaff':'#071221'):'#eff8ff';veil.style.opacity=max(fade,cloud)
 let name=walking?(abs(px-14)<3&&pz<-27?'Prism Cave':hypot(px+20,pz+16)<9?'Mosslight Grove':px<-7&&abs(pz-creek(px))<2?'Fern Creek':abs(bank(px,pz))<2?'Stillwater Run':hypot(px,pz)>23?'Whisperpine Forest':'Stillwater Valley'):inside?'Meridian Observatory':state=='dock'?'Quantum-gravity lock':state=='seat'?escapedName()+'   /   Ready':t>=84.9?'Meridian Orbit':thrust<-.03?'Descent':t<15?'Lift-off':t<40?'Cloud layer':t<59?'Stratosphere':t<73?'Edge of space':'Orbital insertion'
 function put(s,v){let a=$(s);if(a._v!==v){a.innerHTML=v;a._v=v}}
 put('#hint','')
@@ -5434,14 +6303,14 @@ if(here)name=publicSite(world,here).title
 if(state==='approach')name=planetLabel(world)
 if(warp)name='Quantum Overdrive'
 if(flight>=84.9&&state==='flight')name=planetLabel(world)+' orbit'
-put('#place',name);put('#zone',free?(inside?planetLabel(world)+' &nbsp; / &nbsp; Orbit':world.name+' &nbsp; / &nbsp; '+world.g+' g'):escapedName()+' &nbsp; / &nbsp; '+(state=='dock'?'Docking':auto?'Autopilot':'Manual'))
+put('#place',name);put('#zone',free?(inside?planetLabel(world)+' &nbsp; / &nbsp; Orbit':world.name+' &nbsp; / &nbsp; '+(+localGravity(world).toFixed(2))+' g'):escapedName()+' &nbsp; / &nbsp; '+(state=='dock'?'Docking':auto?'Autopilot':'Manual'))
 let nav=station?'Meridian '+Math.round(range())+' M '+bearing(station.x-sx,station.z-sz)+(abs(station.y-alt)>20?(station.y>alt?' ABOVE':' BELOW'):''):''
 if(station&&state=='flight'&&range()>=820)put('#hint',nav)
 $('#hud').classList.toggle('seated',!free)
 if(free)put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N'+(airEquipped?'<br><span style="color:#dbceff">INTAKE · '+(airCharge?Math.round(100*(1-airCharge/.95))+'%':samples(world).air?'LOGGED':'READY')+'</span>':''):'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz))
 else drawInstruments(alt,kmh,warp)
 function bearing(x,z){let a=Math.atan2(x,-z)+yaw;return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/pi)+8)%8]}
-let action=walking&&recall?'Ship inbound · '+Math.ceil(recall.duration-recall.time)+' s':walking&&distance()<7?(depthM>=4?tag('SPACE','Surface to board'):tag('E','Board '+escapedName())):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearScan()?tag('E','Scan planet'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
+let action=walking&&recall?'Ship inbound · '+Math.ceil(recall.duration-recall.time)+' s':walking&&distance()<7?(depthM>=4?tag('SPACE','Surface to board'):tag('E','Board '+escapedName())):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearScan()&&!planetScanned()?tag('E','Scan planet'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
 if(state==='approach'){
 let a=relative.clone().normalize(),dot=a.dot(vector())
 
@@ -5464,6 +6333,12 @@ if(walking&&env&&expiry<=clock){
  if(b===2&&env.hot)put('#hint','HOT FISSURE · MOVE TO DARK CRUST')
  if(b===5)put('#hint','RESONANCE '+[1,2,3].filter(i=>samples(world)['echo'+i]).length+' / 3　 ·　PULSE CRYSTAL TIPS')
 }
+const surfaceDoor=nearbyDoors()
+if(inside&&!vapeHeld){
+ if(nearMaster())action=tag('E','Master door · '+doors.length+' saved')
+ else if(expiry<=clock&&!nearDoor()&&!nearScan()&&!nearVape())put('#hint','MASTER DOOR　'+Math.round(hypot(master.position.x-px,master.position.z-pz))+' M '+bearing(master.position.x-px,master.position.z-pz))
+}
+if(surfaceDoor&&(recall||distance()>=7||depthM>=4))action=tag('E','Edit door · '+safeDoor(surfaceDoor.name))
 if(walking&&here)action+=tag('V',world.realm===13&&['wonder','twin'].includes(here.id)?'Use gate':here.id==='wonder'?'Record':here.id==='sky'?'Align view':'Inspect')
 let low=nearGround()
 
@@ -5481,17 +6356,24 @@ let u=off?Math.sign(dir)*.78:max(-.78,min(.78,ndc.x)),v=off?0:max(-.51,min(.55,n
 marker.style.left=50+u*50+'%';marker.style.top=50-v*50+'%'
 put('#marker','<b>'+bearing(dx,dz)+'</b> '+title+'　'+metres(d))
 }
+if(rift){
+ put('#zone',jump<11?'OVERDRIVE　 /　INTERCEPT':'BLACK HOLE　 /　INFALL')
+ put('#place',jump<11?'Gravitational interference':rift.name)
+ put('#hint',inFall()?(jump>29?'EVENT HORIZON IMMINENT':'GRAVITATIONAL CAPTURE'):'')
+ action=inFall()?tag('O','Escape via Quantum Overdrive')+tag('W / S','Dive / resist')+tag('R','Center'):''
+}
 put('#act',action?'<span>'+action+'</span>':'')
-let controls=free?tag('WASD','Walk')+tag('SHIFT','Run'):state=='dock'?'':tag('WASD','Fly')+tag('SPACE / Q','Rise / descend')+tag('P',auto?'Manual':inbound||flight>=84.95||thrust<-.1?'Auto descend':'Auto ascend')
+let controls=free?tag('WASD','Walk')+tag('SHIFT','Run')+(state==='room'?tag('N','Rename ship'):''):state=='dock'?'':tag('WASD','Fly')+tag('SPACE / Q','Rise / descend')+tag('P',auto?'Manual':inbound||flight>=84.95||thrust<-.1?'Auto descend':'Auto ascend')
 if(state==='approach')controls=tag('WASD','Fly')+tag('R','Center')+tag('F','Boost')+tag('W + O','Overdrive')
 if(state==='approach'||state==='flight'&&flight>=55)controls+=tag('X','Brake')
 if(cannonReady())controls=tag('Z / LMB','Ship blast')+controls
-if(walking)controls=tag('F / LMB',airEquipped?'Sample':'Fire')+tag('Q',airEquipped?'Detach intake':'Air intake')+tag('1–2',gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag(world.realm===3&&ground(px,pz)<0?'C / SPACE':'SPACE',world.realm===3&&ground(px,pz)<0?'Dive / rise':world.realm===4?'Jump / thrust':'Jump')+tag('G','Cycle sites')+tag('N','Rename ship')+'<button id="beacon">'+tag('B',!recall&&distance()>200?'Recall ship':guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
+if(walking)controls='<button id="placeDoor">'+tag('T','Place door')+'</button>'+tag('F / LMB',airEquipped?'Sample':'Fire')+tag('Q',airEquipped?'Detach intake':'Air intake')+tag('1–2',gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag(world.realm===3&&ground(px,pz)<0?'C / SPACE':'SPACE',world.realm===3&&ground(px,pz)<0?'Dive / rise':world.realm===4?'Jump / thrust':'Jump')+tag('G','Cycle sites')+'<button id="beacon">'+tag('B',!recall&&distance()>200?'Recall ship':guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
 else if(low)controls+=tag('G','Cycle sites')
 put('footer',warp?'':tag('J','Planetdex')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
-$('#hud').style.display=help?'':'none';$('footer').style.display=hideRow?'none':''
+$('#hud').style.opacity=rift?1-S(34.85,35.65,jump):1
+$('#hud').style.display=doorTrip?'none':rift?(jump<35.65?'':'none'):help?'':'none';$('footer').style.display=hideRow?'none':''
 $('footer').classList.toggle('onFoot',walking)
 if(clock>=nextSave||state!==lastMode)savePosition()
-watchWildlife(walking);updateGun(dt,walking);vapeUpdate(dt);ren.render(scene,cam);if(trip>.002)tripPass();if(warp)lensCharm(warp)}
+watchWildlife(walking);updateGun(dt,walking);vapeUpdate(dt);mirrorUpdate();ren.render(scene,cam);if(trip>.002)tripPass();if(warp&&!rift)lensCharm(warp)}
 requestAnimationFrame(frame)
 </script></html>
