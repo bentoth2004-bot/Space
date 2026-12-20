@@ -14,9 +14,11 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #entry.mapping #peopleLink{display:none}
 #hud.seated #meter{display:none}
 #hud.seated #act{bottom:26%}
+#hud.seated.trackingSite #act{bottom:33%}
 #hud.seated footer{bottom:0;padding:10px 0;background:#030d16dc;line-height:2;font-size:clamp(10px,.87vw,13px)}
 #hud.seated footer kbd{margin:0 4px 0 10px;padding:2px 5px}
 #hud.seated{background:linear-gradient(#00182a55,transparent 19%)}
+footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}footer.onFoot kbd{padding:3px 4px;margin:0 4px 0 8px;background:#0823349c}
 </style>
 <div id="hud"><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
@@ -1070,7 +1072,47 @@ scale:{b:['Basking reptiles line up on warm rock each morning, turning their fri
 hybrid:{b:['Gliders launch from the shoreline rocks, spread their fins, and skim the waves for surface insects.','They rest on floating reed mats by day and paddle ashore at dusk to lay eggs.','Pairs glide in synchronized arcs, adjusting their fins until each stroke matches.','When the surf rises, they dive into wet sand and hold their breath until the wave drops.','Young gliders ride the outgoing tide on driftwood, learning to steer before they can fly.'],g:['reach the far island before the tide turns.','lay eggs in the warm sand above the high-water line.','build a floating colony on the reed mats.','stay in the shallows long enough to keep their skin moist.','find a rock pool where the young can grow fins.']},
 float:{b:['Filter feeders drift on the morning wind, their trailing tendrils combing the air for spores.','They pulse their bells to rise and sink, moving between wind layers to stay in the richest current.','Clusters drift together at night and form lantern-like groups that glow faintly in the dark.','When a larger float passes too close, they release a cloud of glowing droplets to confuse it.','Each float tracks the wind pattern of the season, rising and falling with it like a tide.'],g:['follow the cloud currents to the coast where the spores are thickest.','collect enough spores to sustain the colony through the dry season.','release their young into high winds, where they can spread far from the parent.','find a sheltered updraft where they can rest without drifting out to sea.','keep the old tendril bundles intact for the next generation.']},
 people:{b:['Citizens meet in the market square each morning to trade news and seed stock.','Field crews mark the flood lines on stone pillars, keeping a record of each season.','Children are sent to the water channels to learn how the floods change the banks.','Elders read the sky before every harvest and advise where the crops should go.','Visitors are greeted with a shared meal, and each guest leaves a small gift at the threshold.'],g:['keep the cities supplied through the dry season.','build a seawall before the next major flood.','preserve the old songs and rituals for the generations to come.','bring new settlers into the valley without losing the old customs.','map every river channel so the next generation can farm safely.']}}
+const planetEdits=new Map()
+const propKey=(x,z)=>x.toFixed(4)+','+z.toFixed(4)
 function planet(seedValue){
+// Keep cuts separate from the seeded generator so rebuilding a tile never shifts its props.
+const damage=planetEdits.get(seedValue)||{cuts:new Map(),gone:new Set()}
+planetEdits.set(seedValue,damage)
+const cutAt=(x,z)=>damage.cuts.get(x+','+z)||0
+function surfaceHeight(x,z){
+ if(!damage.cuts.size)return height(x,z)
+ const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j
+ const a=cutAt(i,j),b=cutAt(i+1,j),c=cutAt(i,j+1),d=cutAt(i+1,j+1)
+ if(!(a||b||c||d))return height(x,z)
+ const p=height(i,j)+a,q=height(i+1,j+1)+d
+ return u>v?p*(1-u)+q*v+(height(i+1,j)+b)*(u-v):p*(1-v)+q*u+(height(i,j+1)+c)*(v-u)
+}
+function carve(point,radius,depth){
+ const {x,z}=point,delta=new Map()
+ for(let i=Math.floor(x-radius);i<=x+radius;i++)for(let j=Math.floor(z-radius);j<=z+radius;j++){
+  const t=hypot(i-x,j-z)/radius
+  if(t>=1)continue
+  const k=i+','+j,old=cutAt(i,j)
+  const next=max(-18,old-depth*(1-t*t)*(.77+Math.random()*.4))
+  damage.cuts.set(k,next);delta.set(k,next-old)
+ }
+ // Change shared edge vertices in both tiles, including their skirts.
+ for(const {g,geo} of tiles.values()){
+  if(abs(g.position.x+32-x)>32+radius||abs(g.position.z+32-z)>32+radius)continue
+  const {position:p,color:c}=geo.attributes
+  for(let n=0;n<p.count;n++){
+   const u=p.getX(n)+g.position.x,v=p.getZ(n)+g.position.z
+   if(abs(u-x)>radius||abs(v-z)>radius)continue
+   const dy=delta.get(u+','+v)
+   if(!dy)continue
+   p.setY(n,p.getY(n)+dy)
+   const tint=C(world.strata?.tint||'#986342').multiplyScalar(.45+.42*hash2(u,v,seedValue))
+   c.setXYZ(n,tint.r,tint.g,tint.b)
+  }
+  p.needsUpdate=c.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()
+ }
+}
+
 const noise=(x,z,size)=>field(x,z,size,seedValue)
 const locations=siteList(world),landmarksById=Object.fromEntries(locations.map(s=>[s.id,s]))
 const pool=landmarksById.pool,town=landmarksById.town,bed=landmarksById.bed
@@ -1150,14 +1192,17 @@ const sea=box(land,seedValue===origin?'#36c7c7':world.palette[0],0,-.1,0,1800,.2
 function build(i,j,lod){
 let x0=i*64,z0=j*64,g=group(land,x0,0,z0),step=[1,2,4,8][lod],points=[],colors=[],trees=[],sets=new Map(),rng=hash2(i,j,seedValue)*4294967296
 function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
+let treeRoot=null,structureRoot=null
 function add(geo,c,x,y,z,w,h,d){
+const id=treeRoot||structureRoot||propKey(x,z)
+if(damage.gone.has(id))return
 if(!sets.has(geo))sets.set(geo,[])
-sets.get(geo).push([c,x-x0,y,z-z0,w,h,d])}
+sets.get(geo).push([c,x-x0,y,z-z0,w,h,d,id,!!treeRoot])}
 let row=[]
 for(let a=0;a<=64;a+=step){
 let next=[]
 for(let b=0;b<=64;b+=step){
-let x=x0+a,z=z0+b,y=height(x,z),pt=[a,y,b],k=b/step
+let x=x0+a,z=z0+b,y=height(x,z),pt=[a,y+cutAt(x,z),b],k=b/step
 next.push(pt)
 if(!a||!b)continue
 let tint=y<.29?'#c5ad79':y>92?'#e7f2ff':y>62?'#737f88':y>7?'#427863':sin(x*.44)+cos(z*.52)>.7?'#9ebd54':'#79a94e'
@@ -1169,7 +1214,9 @@ else if(world.partner&&verdure(x,z)>.65)tint=world.palette[2]}
 function face(A,B,D,c){
 points.push(...A,...B,...D)
 let v=C(c).multiplyScalar(.82+hash2(x,z,points.length)*.29)
-for(let t=0;t<3;t++)colors.push(v.r,v.g,v.b)}
+for(let u of [A,B,D]){
+ if(damage.cuts.size&&cutAt(x0+u[0],z0+u[2])){let soil=C(world.strata?.tint||'#986342').multiplyScalar(.45+.42*hash2(x0+u[0],z0+u[2],seedValue));colors.push(soil.r,soil.g,soil.b)}
+ else colors.push(v.r,v.g,v.b)}}
 let p=row[k-1],q=row[k],s=next[k-1]
 face(p,q,pt,tint);face(pt,s,p,tint)
 function skirt(u,v){let a=[u[0],u[1]-22,u[2]],b=[v[0],v[1]-22,v[2]];face(u,v,a,tint);face(a,b,v,tint)}
@@ -1217,7 +1264,7 @@ if(d<11&&zone!==bed)continue
 let fertile=(zone===bed&&d<42?d>6:noise(x,z,38)*.36+rich*.64>(world.thermal>33?.64:.52))&&y<55&&dist(town,x,z)>23
 h*=.5+rich
 if(kind>=2&&fertile){
-trees.push([x,z,.35])
+treeRoot=propKey(x,z);trees.push([x,z,.35])
 if(world.under!==1||rich<=.57||zone===bed)add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
 if(world.g>1.3)add(cone,hi,x,y+h*.14,z,.76,h*.48,.76)
 if(world.thermal<0)add(cone,world.palette[4],x,y+h*.38,z,h*.26,h*.55,h*.26)
@@ -1246,6 +1293,7 @@ add(leaf,lo,x,y+h*.95,z,h*.23,h*.095,h*.23)}
 else if(world.food==='fan trees'){
 for(let a=-1;a<=1;a++)add(leaf,a?hi:accent,x+a*h*.14,y+h*.83,z,h*.135,h*(a?.22:.37),h*.09)}
 else for(let a=0;a<3;a++)add(leaf,a===2?accent:lo,x,y+h*(.6+a*.18),z,h*(.35-a*.065),h*.12,h*.2)
+treeRoot=null
 }else if(n%3===0){
 let w=rand()*2+.32
 add(world.form==2||world.form==1?cone:stone,n%4?hi:accent,x,y,z,w,w*(world.form===2?4:1.6),w)}}
@@ -1260,9 +1308,9 @@ else{
 if(lod<3)for(let t=0;t<(lod==2?72:154);t++){
 let x=x0+rand()*64,z=z0+rand()*64,h=4+rand()*10,y=height(x,z)-.23,pal=rand()<.5?['#15534e','#1c7060','#369161']:['#133e43','#205952','#287960']
 if(y>65||dist(nearest(x,z),x,z)<12||water(x,z)<1.6||hypot(x-2,z-3)<13||hypot(x-14,z+32)<12||hypot(x+20,z+16)<8||noise(x,z,56)<.24)continue
-trees.push([x,z,h*.045])
+treeRoot=propKey(x,z);trees.push([x,z,h*.045])
 add(trunk,'#584134',x,y+h*.29,z,h*.047,h*.58,h*.047)
-for(let k=0;k<3;k++)add(cone,pal[k],x,y+h*(.47+k*.165),z,h*(.245-k*.043),h*.45,h*(.245-k*.043))}
+for(let k=0;k<3;k++)add(cone,pal[k],x,y+h*(.47+k*.165),z,h*(.245-k*.043),h*.45,h*(.245-k*.043));treeRoot=null}
 if(lod==0)for(let t=0;t<2900;t++){
 let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),w=.1+rand()*.32
 if(abs(x)<26&&z>-34&&z<19)continue
@@ -1336,6 +1384,7 @@ for(let k=0;k<7;k++)add(stone,hi,cx+k*1.7-5,y,cz+4,2,2+rand()*5,2)
 let level=world.civ
 for(let k=0;k<7+level*5;k++){
 let a=k*2.4,x=cx+cos(a)*(15+k*.59),z=cz+sin(a)*(15+k*.59),b=max(0,height(x,z)),v=(.4+rand())*[4,15,37,85][level]
+structureRoot=propKey(x,z)
 if(world.culture){
 let {style,tier}=world.culture
 v*=.69+.28*(tier%3)
@@ -1352,12 +1401,13 @@ else {
 add(level===2?cube:trunk,hi,x,b+v*.4,z,4,v*1.3,4)
 for(let a=1;a<level*4+3;a++)add(trunk,a%3?world.palette[4]:accent,x,b+v*a/(level*4+3),z,3.8-a*.092,.38,3.8)
 add(level===1?cone:stone,lo,x,b+v,z,3.9+level,v*.19,3.9+level)}
-trees.push([x,z,2.4])}
+trees.push([x,z,2.4]);structureRoot=null}
 if(level===3)for(let k=0;k<40;k++){
 let a=k*pi/20;add(stone,k%4?hi:accent,cx+cos(a)*37,y+83+sin(a)*10,cz+sin(a)*37,4.7,1.3,4.7)}
 }}}
 for(let [geometry,arr] of sets){
 let m=new T.InstancedMesh(geometry,plants,arr.length),mat=new T.Matrix4()
+m.userData.parts=arr.map(a=>[a[7],a[8]])
 arr.forEach(([c,x,y,z,w,h,d],n)=>{m.setMatrixAt(n,mat.makeScale(w,h,d).setPosition(x,y,z));m.setColorAt(n,C(c))})
 m.castShadow=m.receiveShadow=lod==0;g.add(m)}
 return {g,geo,trees,lod}}
@@ -1401,10 +1451,10 @@ sx=x;sz=z;sun.target.position.set(x,height(x,z),z);sun.position.copy(sun.target.
 function clear(x,z){
 let a=Math.floor(x/64),b=Math.floor(z/64)
 for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
-let t=tiles.get(i+','+j);if(t&&t.trees.some(([u,v,w])=>hypot(u-x,v-z)<w+.19&&(!clearing||hypot(u-clearing.x,v-clearing.z)>9)))return false}
-return seedValue!==origin||!(z<-26&&z>-44&&abs(x-14)<6.4&&(abs(x-14)>1.56||z<-39))}
+let t=tiles.get(i+','+j);if(t&&t.trees.some(([u,v,w])=>hypot(u-x,v-z)<w+.19&&!damage.gone.has(propKey(u,v))&&(!clearing||hypot(u-clearing.x,v-clearing.z)>9)))return false}
+return seedValue!==origin||!(z<-26&&z>-44&&abs(x-14)<6.4&&(abs(x-14)>1.56||z<-39)&&!damage.gone.has('cave'+(z<-39?'end':Math.sign(x-14)+','+Math.round((-28-z)/1.6))))}
 function dispose(){for(let t of tiles.values())discard(t);tiles.clear();land.remove(sea);surface.dispose();plants.dispose();cone.dispose();trunk.dispose()}
-return {height,water,stream,clear,clearLanding,dispose}}
+return {height:surfaceHeight,water,stream,clear,clearLanding,dispose,tiles,damage,carve,trunk,cone}}
 let nacre=planet(475),ground=nacre.height,bank=nacre.water
 let ripples=group(land)
 const batch=group(land)
@@ -1425,14 +1475,16 @@ for(let i=0;i<38;i++){
 let a=i*2.4,x=-20+sin(a)*(4+r()*5),z=-16+cos(a)*(4+r()*5),y=ground(x,z),w=.6+r()*1.6
 rock(batch,'#405453',x,y,z,w,w*.86,w)
 rock(batch,'#77ad44',x,y+w*.48,z,w*.94,w*.54,w*.96)
-if(i%4==0){tube(batch,'#513a30',x,y+3,z,.32,6,.68);for(let j=0;j<6;j++)rock(batch,j%2?'#9bb647':'#659e38',x+r()*5-2.5,y+6+r()*2,z+r()*5-2.5,3,2,3)}}
+if(i%4==0){let first=batch.children.length;tube(batch,'#513a30',x,y+3,z,.32,6,.68);for(let j=0;j<6;j++)rock(batch,j%2?'#9bb647':'#659e38',x+r()*5-2.5,y+6+r()*2,z+r()*5-2.5,3,2,3)
+for(const part of batch.children.slice(first))part.userData.part=['grove'+i,true]}}
 for(let i=0;i<9;i++){
 let z=-28-i*1.6
-for(let j of [-1,1])rock(batch,'#424857',14+j*4,2,z,1.9+r()*.5,4+r(),2.6)
+for(let j of [-1,1])rock(batch,'#424857',14+j*4,2,z,1.9+r()*.5,4+r(),2.6).userData.part=["cave"+j+","+i,false]
 rock(batch,'#384154',14,6+r(),z,5.6,2.4,2.7)
 rock(batch,'#6b9647',14,7+r(),z,5.3,2.3,2.7)
 for(let j=0;j<4;j++)ball(batch,'!#67ffed',14+(j%2?1:-1)*(1.55+r()*.6),ground(14,z)+.25,z+r(),.18,.4+r()*.64,.19).rotation.z=r()-.5}
-rock(batch,'#333746',14,2,-42,5,6,3)
+rock(batch,'#333746',14,2,-42,5,6,3).userData.part=['caveend',false]
+for(const m of batch.children)m.userData.part??=['home'+propKey(m.position.x,m.position.z),false]
 let glow=new T.PointLight(0x24ffee,14,9);glow.position.set(14,2,-37);land.add(glow)
 function combine(root){
 let list=new Map()
@@ -1440,6 +1492,7 @@ for(let a of root.children){if(!a.isMesh||a.material.transparent)continue
 let k=a.geometry.uuid+a.material.uuid;if(!list.has(k))list.set(k,[]);list.get(k).push(a)}
 for(let arr of list.values()){if(arr.length<3)continue
 let m=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length)
+if(root===batch)m.userData.parts=arr.map(a=>a.userData.part)
 arr.forEach((a,i)=>{a.updateMatrix();m.setMatrixAt(i,a.matrix);root.remove(a)});root.add(m)}}
 combine(batch);combine(ripples)
 const white='#e8ece8',dark='#233545',black='#102334',orange='#ff5825',light='!#a9ffff',glass='#103653'
@@ -1545,6 +1598,47 @@ const displayTex=new T.CanvasTexture(displayCanvas),dc=displayCanvas.getContext(
 displayTex.colorSpace=T.SRGBColorSpace
 displayTex.generateMipmaps=false;displayTex.minFilter=T.LinearFilter
 mesh(deck,new T.PlaneGeometry(.7,.146),new T.MeshBasicMaterial({map:displayTex,fog:false}),0,0,.014)
+// A raised navigation strip keeps the main flight instruments visible.
+const sitePanel=group(deck,0,.135,-.012)
+fascia(sitePanel,alloy,0,-.006,0,.566,.104,.04,.021)
+fascia(sitePanel,graphite,0,-.004,.005,.556,.096,.008,.018)
+const siteCanvas=document.createElement('canvas')
+siteCanvas.width=1040;siteCanvas.height=152
+const siteInk=siteCanvas.getContext('2d'),siteTexture=new T.CanvasTexture(siteCanvas)
+siteTexture.colorSpace=T.SRGBColorSpace
+siteTexture.generateMipmaps=false;siteTexture.minFilter=T.LinearFilter
+mesh(sitePanel,new T.PlaneGeometry(.52,.076),new T.MeshBasicMaterial({map:siteTexture,fog:false}),0,0,.01)
+let lastSiteReadout=''
+function drawSitePanel(){
+ const active=!!guide&&guide.id!=='ship'&&(state==='seat'||state==='flight'&&flight<84.9)
+ sitePanel.visible=active
+ $('#hud').classList.toggle('trackingSite',active)
+ if(!active)return
+ const dx=guide.x-sx,dz=guide.z-sz,d=hypot(dx,dz)
+ const angle=Math.round(wrap(Math.atan2(dx,-dz)+yaw)*180/pi)
+ const rangeText=metres(d),near=d<=guide.radius
+ const key=[guide.title,rangeText,angle,near].join('|')
+ if(lastSiteReadout===key)return
+ lastSiteReadout=key
+ const c=siteInk,mint='#87fbe6',gold='#ffb562'
+ c.fillStyle='#061923';c.fillRect(0,0,1040,152)
+ c.save();c.translate(83,76)
+ c.strokeStyle='#38616a';c.lineWidth=5
+ c.beginPath();c.arc(0,0,59,0,pi*2);c.stroke()
+ c.fillStyle=near?mint:gold
+ c.rotate(angle*pi/180);c.beginPath()
+ if(near)c.arc(0,0,23,0,pi*2)
+ else{c.moveTo(0,-46);c.lineTo(32,32);c.lineTo(0,15);c.lineTo(-32,32)}
+ c.fill();c.restore()
+ c.fillStyle='#345966';c.fillRect(766,18,3,116)
+ c.font='600 35px monospace';c.fillStyle=mint;c.textAlign='left'
+ c.fillText(near?'ON SITE':abs(angle)<3?'AHEAD':(angle<0?'LEFT ':'RIGHT ')+abs(angle)+'°',173,52)
+ c.textAlign='center';c.fillText('GROUND',900,52)
+ c.fillStyle='#edffff';c.font='600 54px monospace'
+ c.fillText(rangeText,900,118,228)
+ c.textAlign='left';c.fillText(guide.title,173,118,564)
+ siteTexture.needsUpdate=true
+}
 let lastDisplay=''
 function drawInstruments(alt,kmh,progress){
  const warp=state==='warp'
@@ -1874,6 +1968,202 @@ land.traverse(a=>{if(a.isMesh&&!a.material.transparent&&!a.material.isMeshBasicM
 ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true
 let dust=[]
 for(let i=0;i<180;i++)dust.push(ball(land,'!#fff6b0',r()*54-32,r()*3+.4,r()*50-35,.022,.022,.022))
+// Field multi-gun. The weapon follows the camera only on foot.
+const gunModes=[
+ {name:'Pulse',color:'#67fff1',delay:.24,radius:1.55,depth:.85},
+ {name:'Blast',color:'#ff9c40',delay:.73,radius:3.85,depth:2.1}]
+let gunMode=0,trigger=false,queuedShot=false,fireDelay=0,kick=0
+const grip=group(scene),gun=group(grip),ion=new T.MeshBasicMaterial({color:0x67fff1,fog:false})
+gun.rotation.y=.23;gun.rotation.x=.14
+function barrel(c,z,r,d){const a=tube(gun,c,0,0,z,r,d,r,10);a.rotation.x=pi/2;return a}
+barrel(graphite,-.17,.064,.39)
+barrel(alloy,-.333,.07,.084)
+barrel(ion,-.382,.061,.018)
+barrel(black,-.414,.072,.054)
+barrel(ion,-.443,.049,.008)
+for(let i=0;i<5;i++)barrel(i===2?ion:dark,-.135-i*.031,.077,.018)
+fascia(gun,graphite,0,-.013,.16,.193,.18,.27,.034)
+fascia(gun,white,0,-.004,.126,.202,.176,.198,.036)
+fascia(gun,orange,0,-.005,.147,.206,.181,.024,.038)
+fascia(gun,dark,0,-.007,.182,.183,.154,.034,.029)
+fascia(gun,black,0,.006,.19,.139,.081,.013,.012)
+box(gun,graphite,0,-.147,.105,.105,.2,.125).rotation.x=.29
+for(const s of [-1,1]){
+ box(gun,alloy,s*.063,.088,.016,.026,.022,.211)
+ box(gun,ion,s*.063,.101,.016,.009,.004,.161)
+ box(gun,orange,s*.072,.012,-.184,.022,.062,.197)
+ for(let i=0;i<4;i++)box(gun,black,s*.102,.009,-.038+i*.03,.005,.054,.014).rotation.x=-.26
+}
+const cells=Array.from({length:7},(_,i)=>box(gun,ion,(i-3)*.016,.005,.197,.01,.039,.004))
+const bolt=group(scene),flare=ball(gun,ion,0,0,-.46,.08,.08,.11)
+box(bolt,ion,0,0,0,1,1,1)
+const halo=new T.MeshBasicMaterial({transparent:true,opacity:.23,depthWrite:false,blending:T.AdditiveBlending})
+box(bolt,halo,0,0,0,4,4,1)
+const rubble=group(land),debris=[],probe=new T.Mesh(),shotRay=new T.Raycaster(),chipMats=new Map()
+function chipMaterial(color){
+ const hex=color.getHex()
+ if(!chipMats.has(hex))chipMats.set(hex,new T.MeshStandardMaterial({color,flatShading:true}))
+ return chipMats.get(hex)
+}
+function clearDebris(){rubble.clear();debris.length=0;bolt.visible=false;kick=0}
+function toss(m,v,spin,life,radius=0,fall=null){
+ if(debris.length>=160)rubble.remove(debris.shift().m)
+ debris.push({m,v,spin,life,radius,fall,scale:m.scale.clone()})
+}
+function shatter(point,color,n,size,force,volume){
+ for(let i=0;i<n;i++){
+  const a=Math.random()*pi*2,s=size*(.18+Math.random()*.82),d=Math.random()*force
+  const m=mesh(rubble,i%3?leaf:stone,chipMaterial(color.clone().multiplyScalar([.65,1,1.3][i%3])),point.x+cos(a)*s,point.y+s,point.z+sin(a)*s,s,s*(.42+Math.random()),s*.64)
+  if(volume){
+   const fragment=V(cos(a),Math.random()*1.6-.8,sin(a)).normalize().multiplyScalar(.18+Math.random()*.61)
+   if(volume.m.geometry.type==='CylinderGeometry'||volume.m.geometry===cube)fragment.multiplyScalar(.5)
+   m.position.copy(fragment.applyMatrix4(volume.matrix))
+  }
+  toss(m,V(cos(a)*d,force*(.3+Math.random()),sin(a)*d),V(Math.random()*9,Math.random()*8,-5),1.2+Math.random()*2,s*.6)
+ }
+}
+function moveDebris(dt){
+ const gravity=9.81*world.g
+ for(let i=debris.length-1;i>=0;i--){
+  const item=debris[i],{m,v,spin,fall,radius}=item
+  item.life-=dt
+  if(item.life<=0){rubble.remove(m);debris.splice(i,1);continue}
+  if(fall&&!fall.landed){
+   fall.rate+=gravity*1.5*sin(fall.angle+.14)/fall.length*dt
+   fall.angle+=fall.rate*dt
+   m.quaternion.setFromAxisAngle(fall.axis,fall.angle)
+   const tip=V(0,fall.length,0).applyQuaternion(m.quaternion).add(m.position)
+   if(tip.y<=ground(tip.x,tip.z)+fall.width||fall.angle>=pi*.58){
+    fall.landed=true;shatter(tip,fall.tint,9,.21,2.4)
+   }
+  }else if(v){
+   v.y-=gravity*dt;m.position.addScaledVector(v,dt)
+   const base=max(0,ground(m.position.x,m.position.z))+radius
+   if(m.position.y<base){
+    m.position.y=base;v.y=abs(v.y)*.31;v.x*=.63;v.z*=.63;spin.multiplyScalar(.6)
+    if(v.lengthSq()<.25)item.v=null
+   }
+   m.rotateX(spin.x*dt);m.rotateY(spin.y*dt);m.rotateZ(spin.z*dt)
+  }
+  if(item.life<.55)m.scale.copy(item.scale).multiplyScalar(item.life/.55)
+ }
+}
+// Broad phase against instance centres, then intersect only candidate polygons.
+function fireGun(){
+ const mode=gunModes[gunMode],dir=vector(),start=cam.position.clone()
+ fireDelay=mode.delay;kick=1
+ shotRay.set(start,dir);shotRay.far=85;shotRay.near=.04
+ const ray=shotRay.ray,parts=[],hits=[],floors=[],matrix=new T.Matrix4(),center=V()
+ function scan(root){
+  root.updateMatrixWorld(true)
+  for(const m of root.children){
+   if(!m.visible)continue
+   if(!m.isInstancedMesh&&!m.userData.part){floors.push(m);continue}
+   const geo=m.geometry
+   if(!geo.boundingSphere)geo.computeBoundingSphere()
+   for(let n=0;n<(m.isInstancedMesh?m.count:1);n++){
+    if(m.isInstancedMesh){m.getMatrixAt(n,matrix);matrix.premultiply(m.matrixWorld)}
+    else matrix.copy(m.matrixWorld)
+    const radius=geo.boundingSphere.radius*matrix.getMaxScaleOnAxis()
+    if(!radius)continue
+    center.setFromMatrixPosition(matrix)
+    if(center.distanceToSquared(start)>(95+radius)**2||ray.distanceSqToPoint(center)>(radius+14)**2)continue
+    const [id,tree]=m.isInstancedMesh?m.userData.parts[n]:m.userData.part
+    const part={id,tree,m,n,radius,center:center.clone(),matrix:matrix.clone()}
+    parts.push(part)
+    // Fine grass and water glints clear with the soil instead of intercepting the beam.
+    if(!tree&&(radius<.14||(geo.type==='CylinderGeometry'&&matrix.elements[0]<.10)||geo===cube&&matrix.elements[5]<.025))continue
+    if(ray.distanceSqToPoint(center)>radius*radius)continue
+    probe.geometry=geo;probe.material=m.material;probe.matrixWorld.copy(matrix)
+    const list=[];probe.raycast(shotRay,list)
+    for(const hit of list){hit.part=part;hits.push(hit)}
+   }
+  }
+ }
+ for(const {g} of nacre.tiles.values())if(abs(g.position.x+32-px)<122&&abs(g.position.z+32-pz)<122)scan(g)
+ if(batch.visible)scan(batch)
+ ship.updateMatrixWorld(true)
+ shotRay.intersectObjects([...floors,ship],true,hits)
+ const hit=hits[0],point=hit?hit.point:ray.at(85,V())
+ const muzzle=flare.getWorldPosition(V()),length=muzzle.distanceTo(point)
+ bolt.position.lerpVectors(muzzle,point,.5);bolt.lookAt(point);bolt.scale.set(.012,.012,length)
+ if(!muted&&audio){
+  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+  osc.type='triangle';osc.frequency.setValueAtTime([1050,390][gunMode],now)
+  osc.frequency.exponentialRampToValueAtTime(46,now+.19);gain.gain.setValueAtTime(.21,now)
+  gain.gain.exponentialRampToValueAtTime(.001,now+.28);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.3)
+ }
+ if(!hit||(!hit.part&&!floors.includes(hit.object)))return
+ const soil=!hit.part||gunMode===1&&point.y-ground(point.x,point.z)<mode.radius
+ const impact=point.clone()
+ if(soil){
+  impact.y=ground(point.x,point.z)
+  nacre.carve(impact,mode.radius,mode.depth)
+  shatter(impact,C(world.strata?.tint||'#9b724e'),gunMode===0?13:29,mode.radius*.17,5)
+ }
+ const targets=new Set(),groups=new Map()
+ if(hit.part)targets.add(hit.part.id)
+ for(const p of parts){
+  if(!groups.has(p.id))groups.set(p.id,[])
+  groups.get(p.id).push(p)
+  if((gunMode===1&&p.center.distanceTo(point)<mode.radius+p.radius*.42)||
+     soil&&hypot(p.center.x-impact.x,p.center.z-impact.z)<mode.radius&&abs(p.center.y-impact.y)<p.radius+1)targets.add(p.id)
+ }
+ let budget=60
+ for(const id of [...targets].sort((a,b)=>groups.get(b)[0].radius-groups.get(a)[0].radius)){
+  const cluster=groups.get(id),tree=cluster[0].tree
+  nacre.damage.gone.add(id)
+  const trunkPart=tree&&cluster.find(p=>p.m.geometry===nacre.trunk||p.m.geometry.type==='CylinderGeometry'&&p.m.parent===batch)
+  let crown,cut,base,top,axis
+  if(trunkPart){
+   const h=trunkPart.matrix.elements[5]
+   base=trunkPart.center.y-h/2
+   cut=base+h*max(.12,min(.78,(point.y-base)/h))
+   crown=group(rubble,trunkPart.center.x,cut,trunkPart.center.z)
+   top=cut;axis=V(-cos(yaw),0,sin(yaw))
+  }
+  for(const p of cluster){
+   const {m,n,center,matrix,radius}=p,tint=m.material.color.clone()
+   if(m.instanceColor)m.getColorAt(n,tint)
+   if(m.isInstancedMesh){m.setMatrixAt(n,new T.Matrix4().makeScale(0,0,0));m.instanceMatrix.needsUpdate=true}
+   else m.visible=false
+   if(crown){
+    const piece=mesh(crown,m.geometry,chipMaterial(tint),0,0,0)
+    matrix.decompose(piece.position,piece.quaternion,piece.scale)
+    piece.position.sub(crown.position)
+    if(p===trunkPart){
+     const stub=mesh(rubble,m.geometry,piece.material,center.x,(base+cut)/2,center.z,piece.scale.x,cut-base,piece.scale.z)
+     toss(stub,null,null,10)
+     piece.scale.y-=cut-base;piece.position.y=piece.scale.y/2
+     shatter(crown.position,tint,10,.14,3.8)
+    }
+    top=max(top,cut+piece.position.y+piece.scale.y*.38)
+   }else if(budget>0&&radius>.13){
+    const count=min(budget,max(2,Math.round(radius*10)))
+    shatter(center,tint,count,min(.78,radius*.37),gunMode===1?8:5,p);budget-=count
+   }
+  }
+  if(crown){
+   const len=max(.5,top-cut)
+   toss(crown,V(sin(-yaw)*.7,0,-cos(yaw)*.7),V(),9,.19,{axis,length:len,angle:0,rate:.65,width:len*.13,tint:C('#856041')})
+  }
+ }
+ ren.shadowMap.needsUpdate=true
+}
+function updateGun(dt,walking){
+ grip.visible=walking
+ fireDelay=max(0,fireDelay-dt);kick=max(0,kick-dt*7)
+ if(debris.length)moveDebris(dt)
+ if(!walking){bolt.visible=trigger=queuedShot=false;return}
+ grip.position.copy(cam.position);grip.quaternion.copy(cam.quaternion)
+ gun.position.set(.32+.009*sin(steps),-.21+.006*cos(steps*2)+kick*.018,-.63+kick*.05)
+ gun.rotation.x=.14+kick*.12
+ if(!fireDelay&&(trigger||queuedShot||keys.KeyF)){queuedShot=false;fireGun()}
+ ion.color.set(gunModes[gunMode].color);halo.color.copy(ion.color)
+ cells.forEach((m,i)=>m.visible=i<7*(1-fireDelay/gunModes[gunMode].delay))
+ bolt.visible=flare.visible=kick>.39
+}
+
 let audio,rumble,wind,tone
 function sound(){
 if(muted)return
@@ -1891,10 +2181,10 @@ let state='walk',px=0,pz=11.5,yaw=0,pitch=-.085,flight=0,dock=0,clock=0,steps=0,
 let lastLook=-10
 function look(dx,dy){if(rename.open||toyDialog.open||reading||state==='warp')return;if(dx||dy){lastLook=clock;settling=0}yaw-=dx*.0023;pitch=max(-pi/2,min(pi/2,pitch-dy*.0023))}
 $('footer').onclick=e=>{if(e.target.closest('#beacon')){beacon();e.target.blur()}}
-onmousedown=e=>{if(rename.open||toyDialog.open||reading||e.target.closest('#beacon'))return;sound();drag=true;if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
-onmouseup=()=>drag=false
+onmousedown=e=>{if(rename.open||toyDialog.open||reading||e.target.closest('#beacon'))return;sound();drag=true;if(state==='walk'&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
+onmouseup=()=>{drag=trigger=false}
 onmousemove=e=>{if(document.pointerLockElement||drag)look(e.movementX,e.movementY)}
-function clearInput(){keys={};drag=false}
+function clearInput(){keys={};drag=trigger=queuedShot=false}
 onkeyup=e=>{delete keys[e.code]}
 onblur=clearInput
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)clearInput()})
@@ -2441,6 +2731,7 @@ let osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
 osc.frequency.setValueAtTime(36*k,now);osc.frequency.exponentialRampToValueAtTime(480*k,now+5.9);osc.frequency.exponentialRampToValueAtTime(64*k,now+7.6)
 gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.034,now+3);gain.gain.linearRampToValueAtTime(0,now+8);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+8)}}}
 function changeWorld(w){
+clearDebris()
 inbound=false
 nacre.dispose();guide=null;arrived='';world=w;populate(w);nacre=planet(w.id);ground=nacre.height;bank=nacre.water
 let home=w.id===origin
@@ -2534,6 +2825,10 @@ if(e.code=='KeyJ'){if(reading)closeDex();else showDex();return}
 if(reading){if(e.code=='Escape')closeDex();return}
 if(state==='warp')return
 keys[e.code]=true
+if(state==='walk'){
+ if(e.code==='KeyF')queuedShot=true
+ if(['Digit1','Digit2'].includes(e.code))gunMode=Number(e.code.slice(-1))-1
+}
 if(e.code==='KeyG'&&nearGround())cycleSites()
 if(e.code==='KeyV'&&state==='walk')survey()
 if(e.code==='KeyB')beacon()
@@ -2704,7 +2999,8 @@ let low=nearGround()
 
 if(guide?.id==='ship'&&distance()<6.8)guide=null
 let marker=$('#marker')
-marker.hidden=!(guide&&(low||state==='flight'&&flight<84.9))
+drawSitePanel()
+marker.hidden=!(walking&&guide)
 if(!marker.hidden){
 let {x,z,title}=guide,dx=x-cam.position.x,dz=z-cam.position.z
 let dir=wrap(Math.atan2(dx,-dz)+yaw),d=hypot(dx,dz)
@@ -2718,11 +3014,12 @@ put('#marker','<b>'+bearing(dx,dz)+'</b> '+title+'　'+metres(d))
 put('#act',action?'<span>'+action+'</span>':'')
 let controls=free?tag('WASD','Walk')+tag('SHIFT','Run'):state=='dock'?'':tag('WASD','Fly')+tag('SPACE / Q','Rise / descend')+tag('P',auto?'Manual':inbound||flight>=84.95||thrust<-.1?'Auto descend':'Auto ascend')
 if(state==='approach')controls=tag('WASD','Fly')+tag('R','Center')+tag('F','Boost')+tag('W + O','Overdrive')
-if(walking)controls=tag('WASD','Walk')+tag('SHIFT','Run')+tag('SPACE','Jump')+tag('G','Cycle sites')+tag('N','Rename ship')+'<button id="beacon">'+tag('B',guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
+if(walking)controls=tag('F / LMB','Fire')+tag('1–2','Multi-gun · '+gunModes[gunMode].name)+tag('WASD','Walk')+tag('SHIFT','Run')+tag('SPACE','Jump')+tag('G','Cycle sites')+tag('N','Rename ship')+'<button id="beacon">'+tag('B',guide?.id==='ship'?'Hide beacon':'Find ship')+'</button>'
 else if(low)controls+=tag('G','Cycle sites')
 put('footer',warp?'':tag('J','Planetdex')+controls+(state=='dock'?'':tag(document.pointerLockElement?'MOUSE':'CLICK',free?'Look around':'Steer'))+(inFlight?tag('F','Boost'):'')+tag('M',muted?'Sound on':'Mute')+tag('H','Hide display'))
 $('#hud').style.display=help?'':'none';$('footer').style.display=hideRow?'none':''
+$('footer').classList.toggle('onFoot',walking)
 if(clock>=nextSave||state!==lastMode)savePosition()
-vapeUpdate(dt);ren.render(scene,cam);if(trip>.002)tripPass();if(warp)lensCharm(warp)}
+updateGun(dt,walking);vapeUpdate(dt);ren.render(scene,cam);if(trip>.002)tripPass();if(warp)lensCharm(warp)}
 requestAnimationFrame(frame)
 </script></html>
