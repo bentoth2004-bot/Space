@@ -1546,9 +1546,15 @@ displayTex.colorSpace=T.SRGBColorSpace
 displayTex.generateMipmaps=false;displayTex.minFilter=T.LinearFilter
 mesh(deck,new T.PlaneGeometry(.7,.146),new T.MeshBasicMaterial({map:displayTex,fog:false}),0,0,.014)
 let lastDisplay=''
-function drawInstruments(altitude,gravity,approaching){
+function drawInstruments(alt,kmh,progress){
+ const warp=state==='warp'
+ const inSpace=alt>=100000
+ const planet=warp?target:world
+ const value=warp||inSpace?planet.name.toUpperCase():alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M'
+ const detail=warp?'TRANSIT '+Math.round(progress*100)+'%':inSpace?planet.p[0].toUpperCase():''
+ const speed=warp?'—':Math.round(kmh).toLocaleString('en-US')
  const heading=(Math.round(-yaw*180/pi)%360+360)%360,bank=Math.round(roll*180/pi),tilt=Math.round(pitch*180/pi)
- const key=[altitude,gravity,heading,bank,tilt,approaching].join('|')
+ const key=[value,detail,speed,heading,bank,tilt].join('|')
  if(key===lastDisplay)return
  lastDisplay=key
  const mint='#87fbe6',gold='#ffb562',ice='#edffff',line='#345966'
@@ -1566,8 +1572,12 @@ function drawInstruments(altitude,gravity,approaching){
  label(value,x,181,86,ice,442)
  for(let i=-12;i<=12;i++)rect(x+i*17-4,222,8,i%6?12:24,i===0?gold:line)
  }
- readout(250,approaching?'TO SURFACE':'ALTITUDE',altitude)
- readout(1150,approaching?'TERRAIN':'G-FORCE',gravity)
+ if(detail){
+ label(warp?'DESTINATION':'NEAREST PLANET',250,64,35,mint,446)
+ label(value,250,159,70,ice,442)
+ label(detail,250,236,40,gold,442)
+ }else readout(250,'ALTITUDE',value)
+ readout(1150,'SPEED  ·  km/h',speed)
  // Bank and pitch ladder with a fixed aircraft symbol.
  dc.save();dc.translate(700,126)
  dc.beginPath();dc.arc(0,0,105,0,2*pi);dc.clip()
@@ -2566,7 +2576,13 @@ if(state==='warp'){
 jump+=dt
 if(jump>=7.4){changeWorld(target);fade=.74}}
 let approaching=state==='approach'
-if(approaching)approach(dt,forward,side)
+// Approach uses planet-relative kilometres. Local flight and docking use metres.
+let kmh=0
+if(approaching){
+ const start=relative.clone()
+ approach(dt,forward,side)
+ if(dt>0)kmh=start.distanceTo(relative)*3600/dt
+}
 let warp=state==='warp'?jump/7.4:0
 sky.uniforms.warp.value=warp
 cam.fov=67+sin(warp*pi)*31;cam.updateProjectionMatrix()
@@ -2590,15 +2606,18 @@ sz+=(-strafe*sin(yaw)-cruise*cos(yaw))*v
 if(!station&&flight>=84.9&&thrust>=0){
 let a=yaw;station={x:sx-sin(a)*530,z:sz-cos(a)*530,y:680000,heading:a}}
 if(range()<102&&range()<hypot(ox-station.x,oz-station.z,elevation(old)-station.y)){sx=ox;sz=oz;flight=old;cruise=thrust=0}
+if(dt>0)kmh=hypot(sx-ox,sz-oz,elevation(flight)-elevation(old))*3.6/dt
 if(flight===0&&climb<=0){
 inbound=false;settling=1.6;logWorld();state='seat';auto=false;thrust=cruise=roll=0;ship.rotation.y=yaw}
 if(inbound&&flight>=85)inbound=false
 if(auto&&clock-lastLook>3){let target=-.06-.46*S(3,20,flight)+.27*S(23,51,flight)+.085*S(57,85,flight)
 pitch=mix(pitch,target,1-exp(-dt*(inbound?.65:1.8)))}}
 if(state=='dock'){
+const ox=sx,oz=sz,oy=mix(lockStart.y,station.y,S(0,16,dock))
 dock=min(16,dock+dt*rate)
 let u=S(0,16,dock),a=station.heading
 sx=mix(lockStart.x,station.x+sin(a)*26,u);sz=mix(lockStart.z,station.z+cos(a)*26,u)
+if(dt>0)kmh=hypot(sx-ox,sz-oz,mix(lockStart.y,station.y,u)-oy)*3.6/dt
 yaw=lockAngle+wrap(a-lockAngle)*S(0,6,dock);pitch=lockPitch*(1-S(0,5,dock));roll=0
 if(dock>=16){flight=85;enter('room')}}
 if(state!=='seat')settling=0
@@ -2668,10 +2687,7 @@ let nav=station?'Meridian '+Math.round(range())+' M '+bearing(station.x-sx,stati
 if(station&&state=='flight'&&range()>=820)put('#hint',nav)
 $('#hud').classList.toggle('seated',!free)
 if(free)put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N':'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz))
-else if(!warp)drawInstruments(
- state==='approach'?Math.round(alt/1000).toLocaleString()+' KM':alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M',
- state==='approach'?world.p[0].toUpperCase():zero>.9?'0.00 G':(world.g*(1-zero)+.48*burn).toFixed(2)+' G',
- state==='approach')
+else drawInstruments(alt,kmh,warp)
 function bearing(x,z){let a=Math.atan2(x,-z)+yaw;return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/pi)+8)%8]}
 let action=walking&&distance()<7?tag('E','Board '+escapedName()):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
 if(state==='approach'){
