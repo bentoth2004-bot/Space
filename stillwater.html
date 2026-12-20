@@ -45,7 +45,24 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #hud.armed #dot:after{content:'';position:absolute;inset:-11px;border:2px solid #ffc480;border-radius:50%;box-shadow:0 0 6px #0007;clip-path:polygon(0 0,40% 0,40% 40%,60% 40%,60% 0,100% 0,100% 40%,60% 40%,60% 60%,100% 60%,100% 100%,60% 100%,60% 60%,40% 60%,40% 100%,0 100%,0 60%,40% 60%,40% 40%,0 40%)}
 #hud.armed.charging #dot:after{opacity:.36;transform:rotate(45deg)}
 </style>
-<div id="hud"><div id="extracted" role="status" hidden></div><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
+<style>
+#hail{position:absolute;left:3%;top:19%;width:min(310px,29vw);padding:14px 17px;color:#e5f4fa;border-radius:4px 14px 14px 4px;background:linear-gradient(112deg,#061522fa,#0a2737ed);border:1px solid #78ddd64a;border-left:3px solid #75ffdf;font:14px/1.48 Arial;box-shadow:0 10px 24px #02070c35}
+#hail small{color:#7fffe3;font:11px monospace;letter-spacing:1.6px;text-transform:uppercase}
+#hail strong{display:block;color:white;font-size:17px;margin:6px 0}
+#hail b{display:inline-block;margin-top:8px;color:#ffdc94;font:13px monospace}
+#hail div{border-top:1px solid #95d5de40;margin-top:10px;padding-top:10px;color:#a6f5ee}
+
+#hud.boarding>:is(header,#marker,#act,#meter,#hint,footer){display:none!important}
+#boardHud{display:none;position:absolute;inset:5% 3%;font:13px monospace;color:#d9fffa}
+.boarding #boardHud{display:block}
+#boardHud small{color:#ffb596}
+#boardHud div{color:white;font:22px Arial;margin:7px 0}
+#boardHud aside{position:absolute;bottom:0;text-align:center;width:100%;font-size:12px}
+#wounds{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,transparent 35%,#fa261932 63%,#ff230ad9 100%);box-shadow:inset 0 0 55px #ff392f}
+#combatBar{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);padding:9px 16px 14px;min-width:215px;text-align:center;background:#050e1dd9;color:#ffe4ae;letter-spacing:1px;font:12px monospace}
+#combatBar:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#77faf4;width:var(--charge)}
+#confirmHit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffc480;opacity:0;font:32px monospace}
+</style><div id="wounds"></div><div id="hud"><div id="boardHud"></div><div id="combatBar" hidden></div><div id="confirmHit">×</div><aside id="hail" hidden></aside><div id="extracted" role="status" hidden></div><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
 #dex{position:fixed;inset:0;z-index:5;background:#010912ae;backdrop-filter:blur(12px);padding:5vh 8vw;font:15px/1.53 system-ui;color:#d4e4e6}
 #dex section{height:100%;max-width:1020px;margin:auto;background:linear-gradient(140deg,#142933,#07121c 68%);border:1px solid #94d9ff30;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:26% auto;grid-template-rows:72px 1fr}
@@ -220,6 +237,29 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #workInfo #fit:disabled{background:#1b333f;color:#96b5bc;cursor:default}
 #workInfo #fitNote{font-size:13px;color:#90ead3}
 </style>
+<style>
+#warpAdmin{width:min(440px,90vw);border:1px solid #487078;border-radius:16px;background:linear-gradient(140deg,#102e38,#06121e 64%);color:#e9ffff;padding:24px;text-align:left;box-shadow:0 20px 70px #0009}
+#warpAdmin::backdrop{background:#010a15a8;backdrop-filter:blur(5px)}
+#warpAdmin small{color:#8cebd9}
+#warpAdmin h2{margin:8px 0;font:24px Arial}
+#warpAdmin p{font:14px/1.45 Arial;color:#b1c8ce;margin:0 0 16px}
+#warpAdmin button{display:flex;align-items:center;width:100%;margin:7px 0 0;gap:14px;border:1px solid #ffffff25;border-radius:8px;background:#05131c88;color:#daf4fa;padding:12px;text-align:left;font:16px Arial;cursor:pointer}
+#warpAdmin button:hover,#warpAdmin button:focus-visible{background:#214853;outline:1px solid #75dedc}
+#warpAdmin button[aria-pressed=true]{border-color:#77efd9;color:#90ffe4;background:#113937}
+#warpAdmin button[aria-pressed=true]:after{content:'✓';margin-left:auto}
+#warpAdmin span{padding:5px 8px;background:#ffffff12;border-radius:5px;font:13px monospace}
+#warpAdmin em{display:block;color:#abc3ce;font:12px Arial;margin-top:3px}
+#warpAdmin section{margin-top:16px;font:11px monospace;color:#92b8c5}
+</style>
+<dialog id="warpAdmin" aria-labelledby="adminTitle">
+<small>STILLWATER　/　ADMIN</small><h2 id="adminTitle">Next warp</h2>
+<p>Choose one guaranteed encounter. Normal odds resume after the next warp.</p>
+<button data-event="freighter"><span>1</span><div>Freighter mayday<em>Board the Vigil and clear the ship</em></div></button>
+<button data-event="courier"><span>2</span><div>Item request<em>Recover cargo for a passing pilot</em></div></button>
+<button data-event="hole"><span>3</span><div>Black hole<em>Enter a gravitational rift</em></div></button>
+<button data-event="off"><span>0</span><div>Off<em>Use normal encounter chances</em></div></button>
+<section>ESC / BACKTICK　 Close without changing</section>
+</dialog>
 <dialog id="workshop" aria-labelledby="workTitle">
 <div class="top"><button id="workClose">Close　 Esc</button><small>Meridian　 /　 Engineering</small><h2 id="workTitle">Upgrade workbench</h2></div>
 <div class="body"><div id="workList"></div><div id="workInfo"></div></div>
@@ -1004,12 +1044,14 @@ const realmOf=id=>1+Math.floor(hash2(id,722,18493)*6)
 // keep all generation decisions independent of visit order and animation time.
 // Gen 6 shares the family lottery with gen 5, but never changes a recorded seed.
 const fifthIds=new Set(),sixthIds=new Set()
+const ninthIds=new Set()
+function registerNinth(id){ninthIds.add(id);registerEighth(id)}
 const eighthIds=new Set()
 function registerEighth(id){eighthIds.add(id);registerSeventh(id)}
 const seventhIds=new Set()
 function registerSeventh(id){seventhIds.add(id);registerSixth(id)}
 function registerSixth(id){sixthIds.add(id);fifthIds.add(id)}
-function renewed(w){return (w.gen===6||w.gen===7||w.gen===8)&&!!w.biome}
+function renewed(w){return (w.gen===6||w.gen===7||w.gen>=8)&&!!w.biome}
 const newRealm=id=>1+Math.floor(hash2(id,309,77471)*16)
 const provinces5=[
  {name:'Aurora icefields',form:8,palette:'082756 84cde8 275282 9cffe0 192b60',temp:-38,g:.76,weather:'Snow',fog:.0038,tone:718,wind:2400,plants:30,props:5,style:2,
@@ -1088,7 +1130,7 @@ function setBiome(w){
 // Gen 7 adds one trackable endemic lineage to animal-bearing worlds.
 // Its habitat, specimen plate, call and encounter share one species record.
 function adaptLife(w){
- if((w.gen!==7&&w.gen!==8)||w.life<3)return w
+ if((w.gen!==7&&w.gen!==8&&w.gen!==9)||w.life<3)return w
  const adaptations=[
  null,
  ['Bromeliad prowler','Canopy hunter','Leaf-shaped ear fans break up its outline under the canopy.','It stalks insects shaken loose by rain.'],
@@ -1113,7 +1155,7 @@ function adaptLife(w){
  const family=[1,2,6,7,9,14].includes(b)?'runner':[3,8,10,15,16].includes(b)?'ribbon':'wing'
  const marking=Math.floor(hash2(w.id,b,870)*8),race=['Opal','Banded','Dusky','Silver','Goldcrest','Pale','Dappled','Speckled'][marking]
  w.endemic.push({type:'local8',id:8,family,form,color,marking,name:race+' '+name.toLowerCase(),habit,behavior,goal,size:(1.08+form*.56)/Math.sqrt(w.g)})
- return w.gen===8?diversifyAliens(w):w
+ return w.gen>=8?diversifyAliens(w):w
 }
 // Body plans are drawn without replacement from each habitat's preferred lineages.
 // Keep the species key independent of the model so that encounters, calls and scans agree.
@@ -1152,7 +1194,8 @@ function diversifyAliens(w){
  ]
  const picks=[...pool].map(Number),names=prefixes.split(' ')
  const rand=(i,j)=>hash2(w.id,i*37+j,87411)
- const count=3+Math.floor(rand(9,1)*3)
+ if(w.gen===9&&b===1)picks.push(2,4,7,8)
+ const count=w.gen===9&&b===1?7+Math.floor(rand(9,1)*4):3+Math.floor(rand(9,1)*3)
  // Retain a familiar local species and the earlier signature animal.
  w.endemic=[w.endemic[0],w.endemic.at(-1)]
  for(let i=0;i<count;i++){
@@ -1408,7 +1451,7 @@ function finishTerrain(w){
 }
 
 const inherited=new Set(),legacyTerrain=new Set([origin])
-try{for(let a of JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]')){if(a.gen===8&&a.id!==origin)registerEighth(a.id);if(a.gen===7&&a.id!==origin)registerSeventh(a.id);if(a.gen===6&&a.id!==origin)registerSixth(a.id);if(a.gen===5&&a.id!==origin)fifthIds.add(a.id);if(a.gen===4&&a.id!==origin)frontierIds.add(a.id);if(!a.gen)inherited.add(a.id);if((a.gen||1)<3)legacyTerrain.add(a.id)}}catch{}
+try{for(let a of JSON.parse(localStorage.getItem('stillwater.planetdex.1')||'[]')){if(a.gen===9&&a.id!==origin)registerNinth(a.id);if(a.gen===8&&a.id!==origin)registerEighth(a.id);if(a.gen===7&&a.id!==origin)registerSeventh(a.id);if(a.gen===6&&a.id!==origin)registerSixth(a.id);if(a.gen===5&&a.id!==origin)fifthIds.add(a.id);if(a.gen===4&&a.id!==origin)frontierIds.add(a.id);if(!a.gen)inherited.add(a.id);if((a.gen||1)<3)legacyTerrain.add(a.id)}}catch{}
 const niches=[
 ['Heat pulses','Insulating air pockets keep tissues cool during short bursts of heat.','cinder vents','A skin of black glass seals a much older red flow. Gas still escapes through its cooling cracks.'],
 ['Salinity','Salt is stored in disposable outer layers that peel away after each dry season.','salt crowns','Hollow terraces mark the levels of successive pools. The latest crystals are still translucent.'],
@@ -1552,7 +1595,34 @@ return Object.assign(w,{maturity,trait,stage,niche,thermal,rings,climate,era,fol
 
 // Passage records have negative IDs. The planetary save format and route table stay intact.
 const crossingKey='stillwater.crossings.1'
-let crossings=[],rift=null,forceRift=false
+let crossings=[],rift=null,queuedWarp='off',transitEvent='off'
+const warpAdmin=$('#warpAdmin'),warpChoices=['off','freighter','courier','hole'],warpPrefs='stillwater.nextWarp.1'
+function selectWarp(choice){
+ queuedWarp=choice
+ try{localStorage.setItem(warpPrefs,choice)}catch{}
+ if(warpAdmin.open)warpAdmin.close()
+ notify(['Normal warp odds restored','Next warp · Freighter mayday','Next warp · Item request','Next warp · Black hole'][warpChoices.indexOf(choice)],4)
+}
+warpAdmin.querySelectorAll('button').forEach(button=>button.onclick=()=>selectWarp(button.dataset.event))
+warpAdmin.onclose=()=>{clearInput();last=performance.now()}
+window.addEventListener('keydown',e=>{
+ const toggle=(e.code==='Backquote'||e.key===String.fromCharCode(96))&&!e.ctrlKey&&!e.metaKey&&!e.altKey
+ if(!warpAdmin.open&&(!toggle||e.target.closest?.('input,textarea,[contenteditable=true]')))return
+ e.stopImmediatePropagation()
+ if(toggle||e.code==='Escape'){
+  e.preventDefault()
+  if(e.repeat)return
+  if(warpAdmin.open){warpAdmin.close();return}
+  clearInput()
+  if(document.pointerLockElement)document.exitPointerLock()
+  for(const button of warpAdmin.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.event===queuedWarp))
+  warpAdmin.showModal()
+  warpAdmin.querySelector('[aria-pressed=true]').focus()
+ }else if(/^(Digit|Numpad)[0-3]$/.test(e.code)){
+  e.preventDefault()
+  if(!e.repeat)selectWarp(warpChoices[+e.code.slice(-1)])
+ }
+},true)
 try{crossings=JSON.parse(localStorage.getItem(crossingKey)||'[]').filter(a=>a.id<0&&Number.isSafeInteger(a.exit)&&Number.isFinite(a.seed))}catch{}
 const bridgeByWorld=new Map(crossings.map(a=>[a.exit,a]))
 function newPassage(exit){
@@ -1630,7 +1700,7 @@ let people=pick(['Iru','Nai','Oru','Vesh','Tela','Uma','Seli']),tradition=pick([
 ['The ancestors are believed to travel in rain. Families catch the first drops in a shared basin.','Potters press family histories into the rims of water bowls.','is tonal. A rising vowel distinguishes a spring from the act of remembering.'],
 ['Each mountain is a sleeping witness. Vows are spoken toward its summit.','Stonecutters tune hollow towers to the prevailing wind.','pairs whistles with hand signs so neighbors can speak across a gorge.'],
 ['Dusk marks a daily return of the departed. The last light is observed in silence.','Households exchange woven maps at the end of each season.','uses separate verb endings for events seen, heard or inferred.']])
-return finishBiome(diversify({...(spec?{gen:eighthIds.has(id)?8:seventhIds.has(id)?7:sixthIds.has(id)?6:fifthIds.has(id)?5:4,realm:spec.type,district:spec.v,...(spec.atlas?{biome:spec.atlas}:{})}:{}),id,name,form,p,life,g,age,palette,micro,animal,people,tradition,food,ecology:home?'Whisperpines shade the creek. Moss cushions store rainfall, feeding the grove long after the banks dry.':ecology[0].toUpperCase()+ecology.slice(1),stage:['No life detected','Microbial mats','Complex flora','Animal communities','Settled civilization'][life],air:life>=3?'nitrogen, oxygen and water vapor':p[4],composition:[first,second,100-first-second].map((v,i)=>v+'% '+p[i+1]).join(' · '),radius:home?6371:Math.round(3300+g*3100+f()*1000)}))}
+return finishBiome(diversify({...(spec?{gen:ninthIds.has(id)?9:eighthIds.has(id)?8:seventhIds.has(id)?7:sixthIds.has(id)?6:fifthIds.has(id)?5:4,realm:spec.type,district:spec.v,...(spec.atlas?{biome:spec.atlas}:{})}:{}),id,name,form,p,life,g,age,palette,micro,animal,people,tradition,food,ecology:home?'Whisperpines shade the creek. Moss cushions store rainfall, feeding the grove long after the banks dry.':ecology[0].toUpperCase()+ecology.slice(1),stage:['No life detected','Microbial mats','Complex flora','Animal communities','Settled civilization'][life],air:life>=3?'nitrogen, oxygen and water vapor':p[4],composition:[first,second,100-first-second].map((v,i)=>v+'% '+p[i+1]).join(' · '),radius:home?6371:Math.round(3300+g*3100+f()*1000)}))}
 const orbitCache=new WeakMap()
 function orbitalTraits(w){
 if(orbitCache.has(w))return orbitCache.get(w)
@@ -1695,7 +1765,7 @@ function saveBook(){
 function logWorld(touchdown=true){
  let a=indexByPlanet.get(world.id)
  if(!a){
-  a={id:world.id,gen:world.gen||3,date:new Date().toLocaleDateString(),landed:false}
+  a={id:world.id,gen:world.gen||3,hunterModels:world.gen>=9,predators:world.gen>=9,date:new Date().toLocaleDateString(),landed:false}
   book.push(a);indexByPlanet.set(a.id,a);saveBook()
  }
  if(!touchdown||landed(world))return
@@ -1738,13 +1808,14 @@ function publicSite(w,s){
  if(!s||s.id==='sky')return s
  const d=samples(w),id=s.id
  const wildlife={pool:['fish','bird','hybrid'],den:['fur'],veil:['float'],sun:['scale'],ridge:['main']}
- const required=id.startsWith('local')?[id]:wildlife[id]
+ const present=type=>w.gen!==9||siteSpecies.get(w)?.has(type)
+ const required=id.startsWith('local')?[id]:wildlife[id]?.filter(present)
  let title,clue
  if(required&&(w.life>=3||w.id===origin)&&required.some(k=>!d['animal_'+k])){
   title=({pool:'Shallows',den:'Burrows',sun:'Basking grounds',veil:'Drift zone',ridge:'Highland range'})[id]||'Wildlife range '+id.slice(5)
   clue='Watch for movement and keep wildlife in view to record it.'
- }else if(id==='bed'&&w.life>=2&&(!d.plant||w.life>=3&&!d.animal_bug)){
-  title='Sheltered grove';clue='Sample the growth here and look for pollinators.'
+ }else if(id==='bed'&&w.life>=2&&(!d.plant||w.life>=3&&present('bug')&&!d.animal_bug)){
+  title='Sheltered grove';clue=present('bug')?'Sample the growth here and look for pollinators.':'Sample the growth here.'
  }else if(id==='bed'&&w.life===1&&!d.core){
   title='Shallow basin';clue='Collect a core to check for microscopic life.'
  }else if(['rock','bed','cave','spire'].includes(id)&&(!d.rock0||!d.rock1||!d.rock2||!d.core)){
@@ -1810,7 +1881,7 @@ function atlasCollection(w,fauna,known,d){
   cards+=entry('plant',w.id===origin?'Whisperpines':w.food,'Flora')
   if(w.partner)cards+=entry('partner',w.partner,'Flora')
  }
- for(const i of known)cards+=entry(i,fauna[i].name,fauna[i].habit,true)
+ for(const i of known)cards+=entry(i,fauna[i].name,fauna[i].habit+(hostileType(w,fauna[i])?' · Hostile':''),true)
  if(w.life===4&&d.rock0&&d.rock1&&d.rock2)cards+=entry('citizen','The '+w.people,'Civilization')
  const note=cards?'Select a specimen to rotate and zoom.':surveyData(w).bio?'No large life forms detected.':'Observe wildlife or sample plants to add their models here.'
  return '<div class="fieldCollection"><h3>Specimen collection</h3><p>'+note+'</p><div>'+cards+'</div></div>'
@@ -1867,6 +1938,7 @@ y+=h}
 core+='</g>'+path('M66 2v100M62 2h8M62 52h8M62 102h8','none','#789da3')
 let specimen=circle(55,55,52,'#122c36','stroke="#64868a"')+circle(55,55,45,'none','stroke="#4a666b" stroke-dasharray="1 4"')
 let dominant=w.id===origin?w.animal:['None detected',w.micro,flora,w.animal,w.animal][w.life]
+if(w.life>=3)dominant=catalog(w).find(s=>s.type==='main')?.name||dominant
 if(w.life===0){
 for(let j=0;j<33;j++){
 let a=rand()*6.28,r=rand()*36,x=55+cos(a)*r,y=55+sin(a)*r
@@ -2316,7 +2388,7 @@ function closeLife(){lifeOpen=null;$('#lifeCard').hidden=true}
 $('#lcClose').onclick=closeLife
 $('#lifeCard').onclick=e=>{if(e.target.id==='lifeCard')closeLife()}
 
-const sitesCache=new WeakMap()
+const sitesCache=new WeakMap(),siteSpecies=new WeakMap()
 const lore={
 main:{b:['Grazers rotate through the herd so no animal stays long on the exposed edge.','At first light the herd walks the shoreline in a slow loop, reading the wind for predators.','Young animals ride at the center while adults chew in tight rings.','They stamp shallow grooves into soft ground, and later herds follow the same paths to water.','Before a storm the herd drops flat and hums low so members can find each other in blowing dust.'],g:['reach the next seep before the wet season ends.','stay large enough to outpace hunters on the open plain.','carry seeds across the pastures in their coats.','find a sheltered basin where the young can be raised.','outlast the drought by storing water in their bodies.']},
 mainAir:{b:['Foragers ride the afternoon thermals in wide spirals, dropping only to feed on sugar-rich spores.','Groups split at dusk and re-form the next morning above the same pale ridge.','Each forager circles a flower patch twice, then moves on, never returning to one it has emptied.','When two flocks cross, they sing a rising note, and the answer decides whether they merge.','On still days they hang close to the cliffs, drifting on the updraft and nipping at mineral crust.'],g:['carry spores between distant basins before the rains.','build the largest feeding colony on the highest ridge.','find a river bend where the young can learn to glide.','move the heaviest pollen loads to the coast before the tide.','keep the old migration route of the flock alive for the next generation.']},
@@ -4526,7 +4598,8 @@ function priceFor(id){
  const level=ranks[id]
  return Object.entries(upgrades[id][3]).map(([key,units])=>[key,units*[1,2,3,5,8][level]])
 }
-function stockRecord(stock,levels){return JSON.stringify({...stock,upgrades:levels})}
+const requests=Object.create(null)
+function stockRecord(stock,levels){return JSON.stringify({...stock,upgrades:levels,requests})}
 function paintWorkbench(message=''){
  let section='',html=''
  for(const [id,[category,name]] of Object.entries(upgrades)){
@@ -4569,6 +4642,10 @@ function useWorkbench(){
 let cargoSaved=true,pickupTimer,recent=emptyStock()
 try{
  const stored=JSON.parse(localStorage.getItem(storageKey)||'{}')
+ for(const [id,q] of Object.entries(stored.requests||{})){
+  if(/^\d+$/.test(id)&&['mayday','raid'].includes(q?.stage)&&typeof q.crew==='boolean'&&Number.isInteger(q.mask)&&q.mask>=0&&q.mask<=127)requests[id]=q
+  if(/^\d+$/.test(id)&&['hail','locate','return'].includes(q?.stage)&&Number.isInteger(q.item)&&q.item>=0&&q.item<6&&Number.isInteger(q.pilot)&&q.pilot>=0&&q.pilot<8&&Number.isInteger(q.units)&&q.units>=24&&q.units<=46)requests[id]=q
+ }
  for(const k in ranks)if(Number.isInteger(stored.upgrades?.[k])&&stored.upgrades[k]>=0&&stored.upgrades[k]<=5)ranks[k]=stored.upgrades[k]
  for(const k in inventory)if(Number.isSafeInteger(stored[k])&&stored[k]>=0)inventory[k]=stored[k]
 }catch{cargoSaved=false}
@@ -4694,6 +4771,13 @@ function fireGun(mounted=false,selectedMode=gunMode){
    }
   }
  }
+ if(boarding){
+  for(const m of bugs)if(!m.dead){
+   const h=shotRay.intersectObject(m.a,true)[0]
+   if(h){h.animal=m;hits.push(h)}
+  }
+  shotRay.intersectObjects([bulk,breach,boarding.q.crew?refuge:crate],true,hits)
+ }else{
  for(const {g} of nacre.tiles.values()){
   const x=g.position.x+32,z=g.position.z+32
   if(abs(x-start.x)>range+60||abs(z-start.z)>range+60)continue
@@ -4712,6 +4796,7 @@ function fireGun(mounted=false,selectedMode=gunMode){
   }
  }
  shotRay.intersectObjects(mounted?floors:[...floors,ship],true,hits)
+ }
  const hit=hits[0],point=hit?hit.point:ray.at(range,V())
  const muzzle=mounted?V(1.05,-.65,-2.1).applyQuaternion(cam.quaternion).add(start):flare.getWorldPosition(V()),length=muzzle.distanceTo(point)
  bolt.position.lerpVectors(muzzle,point,.5);bolt.lookAt(point);bolt.scale.set(mounted?.13:.012,mounted?.13:.012,length)
@@ -4724,12 +4809,14 @@ function fireGun(mounted=false,selectedMode=gunMode){
   osc.frequency.exponentialRampToValueAtTime(46,now+.15);gain.gain.setValueAtTime(.088,now)
   gain.gain.exponentialRampToValueAtTime(.001,now+.28);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.3)
  }
+ if(boarding||hit?.animal||gunMode===1&&fauna.visible)combatShot(hit,point,gunMode===1,mode.radius,mounted)
+ if(boarding)return
  if(hit?.animal){
   const {s}=hit.animal
   if(s.type!=='people'&&weatherAudio&&audio.currentTime>=(weatherAudio.reply||0)){
    animalVoice(world,s,0,.72);weatherAudio.reply=audio.currentTime+.84;weatherAudio.call=audio.currentTime+2.35
   }
-  seeAnimal(s)
+  if(mounted)detonate(point)
   return
  }
  if(hit?.part)samplePart(hit.part)
@@ -5295,7 +5382,7 @@ rumble=channel(120,0);tone=channel(53,0,true)
 let state='walk',px=0,pz=11.5,yaw=0,pitch=-.085,flight=0,dock=0,clock=0,steps=0,keys={},drag=false,muted=false,help=true,hideRow=false,fade=0
 let lastLook=-10
 function look(dx,dy){
-if(doorDialog.open||doorTrip)return
+if(warpAdmin.open||doorDialog.open||doorTrip)return
 if(inFall()){rift.x=clampView(rift.x-dx*.0019);rift.y=clampView(rift.y+dy*.0019);return}
 if(rename.open||toyDialog.open||reading||state==='warp'||detoxFrom>0)return;if(dx||dy){lastLook=clock;settling=0}yaw-=dx*.0023;pitch=max(-pi/2,min(pi/2,pitch-dy*.0023))}
 function placeDoorHere(){
@@ -5304,7 +5391,7 @@ function placeDoorHere(){
  editDoor()
 }
 $('footer').onclick=e=>{if(e.target.closest('#placeDoor')){placeDoorHere();return}if(e.target.closest('#beacon')){beacon();e.target.blur()}}
-onmousedown=e=>{if(workshop.open||cargo.open||doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if(state==='walk'&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
+onmousedown=e=>{if(warpAdmin.open||workshop.open||cargo.open||doorDialog.open||doorTrip||rename.open||toyDialog.open||reading||detoxFrom>0||e.target.closest('#beacon,#placeDoor'))return;sound();drag=true;if(cannonReady()&&e.button===0&&document.pointerLockElement)shipTrigger=shipTap=true;if((state==='walk'||state==='raid')&&e.button===0&&document.pointerLockElement){trigger=true;queuedShot=true}if(!document.pointerLockElement)ren.domElement.requestPointerLock?.()?.catch(()=>{})}
 onmouseup=()=>{drag=trigger=shipTrigger=false}
 onmousemove=e=>{if(document.pointerLockElement||drag)look(e.movementX,e.movementY)}
 function clearInput(){keys={};shipTrigger=shipTap=false;drag=trigger=queuedShot=false}
@@ -5433,6 +5520,7 @@ const root=new T.Group();specimenModel(w,s,root)
 root.rotation.set(citizen?.35:.23,citizen?pi-.21:1.04,0,'YXZ')
 if('bug'.includes(s.type)||s.type==='main'&&!w.crawler)root.rotation.set(.68,.8,.2,'YXZ')
 if(s.plan!=null)root.rotation.set(s.plan===6?.87:s.plan===7?.64:.29,s.plan===8?-.37:[0,2].includes(s.plan)?pi-.39:pi-.79,s.plan===0?.19:0,'YXZ')
+if(s.hunter)root.rotation.set(.19,pi-.58,0,'YXZ')
 specimenPlate(cv,root,dexCase(s.name),w.name+' · '+s.habit,visual)
 }
 // One renderer shared by all specimens, allocated on the first inspection.
@@ -5569,7 +5657,8 @@ function metres(d){return d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m'}
 function worldFeature(w,prefix){return w.strata?.feature||prefix+' '+w.niche[2]}
 function siteList(w){
 if(sitesCache.has(w))return sitesCache.get(w)
-let list=[],fa=catalog(w),pick=(k,options)=>options[Math.floor(hash2(w.id,k,784)*options.length)]
+let list=[],fa=Object.fromEntries(catalog(w).map(s=>[s.type,s])),pick=(k,options)=>options[Math.floor(hash2(w.id,k,784)*options.length)]
+siteSpecies.set(w,new Set(Object.keys(fa)))
 function add(id,x,z,title,clue,note,radius=12){
 list.push({id,x,z,title:title[0].toUpperCase()+title.slice(1),clue,note,radius})}
 if(w.id===origin){
@@ -5577,16 +5666,17 @@ add('grove',-20,-16,'Mosslight Grove','Follow the creek under the broad canopy.'
 add('cave',14,-33,'Prism Cave','Enter the low opening between the pines.','The turquoise crystals grow in paired seams. Trace their light toward the back wall.',5)
 add('stream',-6,0,'Stillwater crossing','Wade into the bend beside the landing field.','Where the current slows, pale sand gathers on the inside bend. The opposite bank is lined with larger stones.',4)
 add('creek',-11,-16,'Fern Creek','Look for the narrow tributary west of the main channel.','A trickle from the grove joins the main stream beneath the conifers.',4)
-add('pool',0,0,fa[2].name+' pool','Watch for a wake below the birds.','The '+fa[2].name+' breaks the surface in short leaps while the '+fa[3].name+' banks above the pool.',19)
+add('pool',0,0,fa.fish.name+' pool','Watch for a wake below the birds.','The '+fa.fish.name+' breaks the surface in short leaps while the '+fa.bird.name+' banks above the pool.',19)
 }else{
 let prefix=pick(5,['Amber','Veiled','Echo','Twin','Hollow','Silver','Dawn','Mirror'])
 add('rock',68,-53,worldFeature(w,prefix),'Follow the exposed '+w.p[1]+' in the '+w.p[0].toLowerCase()+'.',(w.strata?.past||w.niche[3])+' The local sample also contains '+w.p[2]+' and '+w.p[3]+'.')
 if(!w.life)add('bed',-56,-35,w.p[2]+' outcrop','Examine the smallest crystals at the base of the outcrop.',w.composition+'. Colored inclusions follow fractures in the rock. No cells were detected.')
 else if(w.life===1)add('bed',-56,-35,w.stage==='First cells'?'First light seep':'Colony shallows','Look for '+w.micro+' in the sheltered pool.',w.ecology+' The oldest local lineages date back '+w.era+'.')
-else add('bed',-56,-35,w.food+' hollow',w.life>2?'Follow the '+fa[1].name+' into the shelter of the grove.':'Look for new growth close to the mineral bed.',w.history+' '+(w.life>2?fa[1].name+' pollinators keep to the lowest stems.':w.ecology))
+else add('bed',-56,-35,w.food+' hollow',fa.bug?'Follow the '+fa.bug.name+' into the shelter of the grove.':'Look for new growth close to the mineral bed.',w.history+' '+(fa.bug?fa.bug.name+' pollinators keep to the lowest stems.':w.ecology))
 if(w.life>=3){
-add('ridge',-25,86,w.animal.replace(/s$/,'')+(w.crawler?' range':' updraft'),w.crawler?'Approach the herd slowly.':'Watch the air above the ridge.',w.ecology,16)
-add('pool',0,0,fa[2].name+' shallows','Follow the '+fa[3].name+' down to the water.','Look for the wake of a '+fa[2].name+' just before it leaps. The '+fa[6].name+' crosses between open water and the bank on short glides.',19)
+add('ridge',-25,86,fa.main.name.replace(/s$/,'')+(w.crawler?' range':' updraft'),fa.main.hunter?'Watch for predators.':w.crawler?'Approach the herd slowly.':'Watch the air above the ridge.',w.ecology,16)
+if(!fa.fish||!fa.bird||!fa.hybrid)add('pool',0,0,fa.fish?fa.fish.name+' shallows':'Quiet shallows','Look for the low basin.',fa.fish?'Watch for schools just beneath the surface.':'A shallow depression marks the old waterline.',19)
+else add('pool',0,0,fa.fish.name+' shallows','Follow the '+fa.bird.name+' down to the water.','Look for the wake of a '+fa.fish.name+' just before it leaps. The '+fa.hybrid.name+' crosses between open water and the bank on short glides.',19)
 }else add('ridge',-25,86,pick(8,['Upper','Eastwind','Quiet'])+' '+w.p[8],w.climate+' conditions leave their mark on the ridge.',w.p[5]+' A local day lasts '+w.day+' hours at a mean surface temperature of '+w.thermal+' °C.')
 if(w.civ>=0){
 add('town',28,-24,w.people+' '+(w.culture?.settlement.toLowerCase()||['lodges','trading quarter','capital','sky city'][w.civ]),'Meet the '+w.folk[0]+' at the heart of the settlement.','“'+w.folk[3]+'” '+w.folk[2]+' The '+w.people+' communicate through '+w.folk[1]+'.',11)
@@ -5603,11 +5693,10 @@ add('spire',pick(44,[-97,-123,-108]),pick(45,[-96,-74]),cold?'Frost cathedral':w
 if(w.id===origin){
 add('ridge',0,0,'Whisperpine range','Follow the tracks beyond the valley.',w.animal+' circle the pine ridge.',20)
 add('sky',0,0,'Sunstone overlook','Find the stones on the high ridge.','The western pair frames the sun above the valley.')}
-if(fa.length){
-add('den',0,0,fa[4].name+' dens','Look along the forest floor for movement.','Small family groups forage in wide loops around their burrows.',15)
-add('sun',0,0,fa[5].name+' basking grounds','Walk out onto the exposed rock.','The '+fa[5].name+' warms itself on the bare stone, then darts between crevices.',15)
-add('veil',0,0,fa[7].name+' drift','Look up above the clearing.','Groups of '+fa[7].name+' float just above the ground, trailing luminous filaments.',15)}
-for(let s of w.endemic||[])add(s.type,0,0,s.name+' range',s.habit+' · '+s.goal,s.behavior+' '+s.goal,16)
+if(fa.fur)add('den',0,0,fa.fur.name+' dens','Look along the forest floor for movement.','Small family groups forage in wide loops around their burrows.',15)
+if(fa.scale)add('sun',0,0,fa.scale.name+' basking grounds','Walk out onto the exposed rock.','The '+fa.scale.name+' warms itself on the bare stone, then darts between crevices.',15)
+if(fa.float)add('veil',0,0,fa.float.name+' drift','Look up above the clearing.','Groups of '+fa.float.name+' float just above the ground, trailing luminous filaments.',15)
+for(let s of w.endemic||[])if(fa[s.type])add(s.type,0,0,s.name+' range',s.habit+' · '+s.goal,s.behavior+' '+s.goal,16)
 if(w.realm===3){
  const reef=list.find(s=>s.id==='pool'),shelf=list.find(s=>s.id==='ridge')
  reef.title='Lantern reef';reef.clue='Dive below the ripples and follow the moving lights.'
@@ -6052,6 +6141,17 @@ weatherGeo.setAttribute('position',new T.BufferAttribute(weatherPos,3))
 const motes=new T.Points(weatherGeo,new T.PointsMaterial({color:0xffffff,size:.065,transparent:true,opacity:.74,depthWrite:false}))
 motes.frustumCulled=false;land.add(motes)
 function catalog(w){
+ const list=localSpecies(w)
+ if(!indexByPlanet.get(w.id)?.hunterModels)return list
+ return list.map(s=>{
+  if(!hostileType(w,s))return s
+  const hunter=w.realm===3?'reef':s.type==='bird'||s.type==='float'||s.plan!=null&&!s.grounded||s.type==='main'&&!w.crawler?'wing':s.form>.51?'crawler':'hound'
+  const prefix=['','Briar','Dust','Trench','Void','Prism','Dusk','Rime','Steam','Marrow','Gloom','Storm','Thorn','Relay','Dune','Ash','Halo'][w.realm]
+  const names={reef:['razorfin','riftjaw','bone eel'],wing:['sicklewing','sky reaver','shrike'],crawler:['spineback','hookleg','mauler'],hound:['sabrejaw','fangstalker','gorehound']}
+  return {...s,hunter,name:prefix+' '+names[hunter][Math.floor(s.form*3)],habit:'Territorial predator',behavior:'Tracks movement with amber eyes and lunges with hooked fangs.',goal:'drive intruders out of its hunting grounds'}
+ })
+}
+function localSpecies(w){
 if(w.id!==origin&&w.life<3)return []
 let [,lo,hi,accent,sky]=w.palette,p=(i,a)=>a[Math.floor(hash2(w.id,i,2376)*a.length)]
 let list=[
@@ -6095,8 +6195,93 @@ if(w.realm===3){
 if(w.realm===4)Object.assign(result[7],{name:'Shard kite',habit:'Updraft rider'})
 if(w.realm===5)Object.assign(result[1],{name:'Chime beetle',habit:'Spore carrier'})
 if(w.realm===6)Object.assign(result[4],{name:'Dusk runner',habit:'Twilight forager'})
-return result.concat(w.endemic||[])}
+const all=result.concat(w.endemic||[])
+if(w.gen!==9||w.realm===1)return all
+// Retain the native signature, deep survey fish and citizens independently of richness.
+const [least,most]=[null,null,[1,3],[8,14],[1,5],[9,15],[3,8],[1,5],[4,9],[2,5],[10,15],[2,6],[11,15],[3,8],[1,5],[1,4],[4,10]][w.realm]
+const count=least+Math.floor(hash2(w.id,712,319)*(most-least+1))
+const keep=new Set(w.realm===3?['main','fish']:['main'])
+const score=s=>hash2(w.id,all.indexOf(s),401)-(s.family?.42:0)
+const options=all.filter(s=>!keep.has(s.type)&&s.type!=='people').sort((a,b)=>score(a)-score(b))
+for(const s of options.slice(0,count-keep.size))keep.add(s.type)
+return all.filter(s=>s.type==='people'||keep.has(s.type))}
+// The same seeded body is used in the field and the specimen viewer.
+function hunterModel(w,s,parent){
+ const a=group(parent),limbs=[],f=s.form,wing=s.hunter==='wing',sea=s.hunter==='reef',low=s.hunter==='crawler'
+ const y=wing||sea?0:low?.68:1.04,body=group(a,0,y,0),head=group(body,0,.13,-.86)
+ const ink='#160f20',bone='#ffe8b1',eye='!#ffb825',mouth='!#eb3922'
+ const shell='#'+C(w.palette[2]).lerp(C('#1b182c'),.66).getHexString()
+ const edge='#'+C(s.color).lerp(C('#281530'),.58).getHexString()
+ function fang(g,start,end,r,color=bone){
+  const v=end.clone().sub(start),t=tube(g,color,...start.clone().lerp(end,.5).toArray(),.003,v.length(),r,5)
+  t.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())
+ }
+ rock(body,ink,0,0,.22,.52,.45,1.14)
+ for(let i=0;i<5;i++){
+  const h=1-i*.116,z=-.41+i*.4
+  rock(body,i%2?shell:edge,0,.11,z,.67*h,.48*h,.51)
+  fang(body,V(0,.41*h,z),V(0,(.97+f*.42)*h,z+.46),.13*h,edge)
+ }
+ const tail=group(body,0,0,1.16)
+ fang(tail,V(),V(0,sea?0:.46,1.33),.23,shell)
+ fang(tail,V(0,sea?0:.46,1.12),V(0,sea?.58:1,1.46),.14)
+ rock(head,shell,0,.08,-.08,.54,.42,.59)
+ rock(head,ink,0,-.116,-.42,.435,.277,.32)
+ const jaw=group(head,0,-.23,-.16)
+ rock(jaw,edge,0,-.108,-.29,.408,.114,.34)
+ rock(jaw,mouth,0,-.042,-.35,.298,.05,.22)
+ for(let i=-3;i<=3;i++){
+  const z=-.75+i*i*.012
+  fang(head,V(.105*i,.046,z),V(.09*i,abs(i)===3?-.405:-.15,z-.056),.067)
+  fang(jaw,V(.094*i,-.102,z+.22),V(.083*i,.079,z+.156),.051)
+ }
+ for(const d of [-1,1]){
+  fang(head,V(d*.36,.24,-.1),V(d*(.66+.36*f),.62+f*.37,.59),.17,edge)
+  fang(head,V(d*.36,-.18,-.21),V(d*.62,-.34,-.91),.112)
+  for(let i=0;i<(f>.5?2:1);i++){
+   const x=d*(.196+i*.2),z=-.603+.135*i
+   rock(head,ink,x,.193+i*.091,z,.188,.121,.09).rotation.z=d*.43
+   ball(head,eye,x,.18+i*.091,z-.066,.133,.05,.047).rotation.z=d*.43
+  }
+  rock(head,edge,d*.23,.306,-.51,.298,.09,.19).rotation.z=d*.43
+  if(wing||sea){
+   const fin=group(body,d*.37,.1,-.28);limbs.push(fin)
+   for(let j=0;j<4;j++){
+    const len=(wing?2.36:1.41)-j*.24
+    rock(fin,j%2?edge:shell,d*len*.49,0,j*.33,len*.64,.098,.32).rotation.y=-d*(.16+j*.07)
+    fang(fin,V(d*len*.78,0,j*.39),V(d*(len+.32),-.13,j*.43+.29),.105)
+   }
+  }else for(let i=0;i<(low?3:2);i++){
+   const leg=group(body,d*.37,0,-.43+i*(low?.62:1.19));limbs.push(leg)
+   const knee=V(d*(low?.94:.43),low?.25:-.23,.22),foot=V(d*(low?1.12:.45),-y+.09,-.09)
+   bar(leg,edge,V(),knee,.219);bar(leg,shell,knee,foot,.155)
+   fang(leg,knee,knee.clone().add(V(d*.24,.31,.16)),.11,edge)
+   for(let j=-1;j<=1;j++)fang(leg,foot,foot.clone().add(V(j*.14,-.074,-.39)),.079)
+  }
+ }
+ a.scale.setScalar(.87+f*.32)
+ return {a,body,head,limbs,tail,jaw,crawl:!wing&&!sea}
+}
+function moveHunter(m,w,x,z){
+ const {a,s,head,limbs,tail,jaw,body,k,crawl}=m,t=clock,sea=s.hunter==='reef'
+ const phase=t*.17+s.form*6.28+k*2.39,r=7+k*1.6
+ let u=x+r*cos(phase),v=z+r*sin(phase)
+ if(w.realm===1&&s.type==='fur'&&!m.hunt&&!m.pack){
+  const prey=animals.find(o=>!o.dead&&!o.pack&&o.s.type==='main'&&o.k===k&&o.a.visible)
+  if(prey){const rush=.78*S(.08,.98,sin(t*.83+k));u=mix(u,prey.a.position.x,rush);v=mix(v,prey.a.position.z,rush)}
+ }
+ const beat=t*(m.hunt?10:4)+k,groundY=ground(u,v)
+ a.position.set(u,sea?max(groundY+.6,-2+sin(t+k)):max(0,groundY)+(crawl?0:4+.81*sin(t+k)),v)
+ a.rotation.y=pi-phase
+ body.position.y=(crawl?s.hunter==='crawler'?.68:1.04:0)+.042*abs(sin(beat))
+ tail.rotation.y=.35*sin(beat*.52)
+ head.rotation.x=.075*sin(beat*.51)
+ jaw.rotation.x=-.12-.12*sin(beat*.57)-.54*sin(pi*cl((t-(m.strike??-1))/.4))
+ limbs.forEach((g,i)=>{if(crawl)g.rotation.x=.39*sin(beat+i*pi+(i>=limbs.length/2?pi/2:0));else g.rotation.z=(i?-1:1)*(.18+.43*sin(beat*(sea?.46:1)))})
+}
+
 function specimenModel(w,s,parent){
+if(s.hunter)return hunterModel(w,s,parent)
 if(s.plan!=null)return alienModel(w,s,parent)
 if(s.family)return nativeModel(w,s,parent)
 let [,lo,hi,accent,sky]=w.palette,{type,name,form,color:body}=s
@@ -6297,7 +6482,7 @@ if(w.biome&&type==='main'){
   }
  }
 }
-if((w.gen===7||w.gen===8)&&['bug','bird','fish','scale','fur','float'].includes(type)){
+if((w.gen===7||w.gen>=8)&&['bug','bird','fish','scale','fur','float'].includes(type)){
  // Species share pigment and crest geometry with the plants and rock in their habitat.
  const b=w.realm,bright=[5,10,11,13,16].includes(b)?'!'+accent:accent
  const h=type==='fur'?.72:type==='scale'?.34:type==='float'?.33:.15
@@ -6330,19 +6515,113 @@ if(type==='hybrid'||type==='bird')a.scale.x*=.8+form*.64
 return {a,head,limbs,bug,crawl,people}}
 const wakes=Array.from({length:6},()=>{let m=mesh(land,new T.RingGeometry(.92,1,28),new T.MeshBasicMaterial({transparent:true,opacity:.38,color:0xbffffb,side:T.DoubleSide,depthWrite:false}),0,.043,0)
 m.rotation.x=-pi/2;m.visible=false;return m})
+// Reuse small travelling groups, separate from the permanent survey habitats.
+const packs=[]
+let nextPack=0,packTurn=0,lastPackSite=null
+function preparePacks(w,roster){
+ packs.length=0;nextPack=packTurn=0;lastPackSite=null
+ const pool=roster.filter(s=>!['people','fish'].includes(s.type)&&(w.realm!==3||s.aquatic||s.type==='main'||s.family||s.type==='bird'))
+ if(!pool.length)return
+ const rich=[1,10,12].includes(w.realm)
+ const limit=rich?4:2
+ for(let j=0;j<limit;j++){
+  const s=pool[(j* Math.ceil(pool.length/limit)+Math.floor(hash2(w.id,j,774)*Math.ceil(pool.length/limit)))%pool.length]
+  const pack={live:false,s,members:[]}
+  packs.push(pack)
+  for(let k=0;k<(hostileType(w,s)?1:rich&&j%2?3:2);k++){
+   const m={...specimenModel(w,s,fauna),s,k,pack}
+   m.a.visible=false;m.a.scale.multiplyScalar(k?.74+.13*k:1)
+   animals.push(m);pack.members.push(m)
+  }
+ }
+}
+const packView=new T.Frustum(),packMatrix=new T.Matrix4(),packBody=new T.Sphere()
+function movePacks(w,x,z,animate){
+ if(!packs.length)return
+ cam.updateMatrixWorld()
+ packView.setFromProjectionMatrix(packMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ for(const p of packs)if(p.live){
+  const age=clock-p.born
+  p.x=p.u+p.dx*age;p.z=p.v+p.dz*age
+  if(p.members.some(m=>m.hunt&&state==='walk'))continue
+  if(hypot(p.x-x,p.z-z)>88&&(hypot(p.x-x,p.z-z)>150||p.members.every(m=>{
+   packBody.center.copy(m.a.position);packBody.radius=9
+   return !packView.intersectsSphere(packBody)
+  })))p.live=false
+ }
+ if(state!=='walk'||clock<nextPack)return
+ nextPack=clock+1.5
+ const rich=[1,10,12].includes(w.realm)
+ if(lastPackSite&&hypot(x-lastPackSite.x,z-lastPackSite.z)<(rich?36:55))return
+ const idle=packs.filter(p=>!p.live)
+ const p=idle[Math.floor(Math.random()*idle.length)]
+ if(!p)return
+ const side=packTurn++%2?1:-1
+ // Start beyond the side of the camera, then cross the explorer's route.
+ const distance=50+Math.random()*23,lead=Math.random()*32
+ const cross=side*distance
+ p.u=x+cross*cos(yaw)-lead*sin(yaw);p.v=z-cross*sin(yaw)-lead*cos(yaw)
+ if(packs.some(q=>q.live&&hypot(q.x-p.u,q.z-p.v)<45))return
+ const h=ground(p.u,p.v)
+ if(w.realm===3?h>-3:h<-.25)return
+ if(w.realm===6&&abs(terminator(p.u,p.v))>.97&&!p.s.family&&!['scale','float'].includes(p.s.type))return
+ // Check posed geometry, including wings, against the actual camera before activation.
+ for(const m of p.members){
+  animate(m,p.u,p.v)
+  m.a.updateWorldMatrix(true,true)
+  const bounds=new T.Box3().setFromObject(m.a).expandByScalar(2)
+  m.a.visible=false
+  if(packView.intersectsBox(bounds))return
+ }
+ const speed=1.6+Math.random()*1.3
+ const along=(Math.random()<.25?-1:1)*(24+Math.random()*75),norm=hypot(cross,along)
+ for(const m of p.members){m.dead=false;m.hp=null;m.hunt=null}
+ Object.assign(p,{live:true,x:p.u,z:p.v,born:clock,dx:-speed*(cross*cos(yaw)+along*sin(yaw))/norm,dz:speed*(cross*sin(yaw)-along*cos(yaw))/norm})
+ lastPackSite={x,z};nextPack=clock+(rich?7:11)+Math.random()*5
+}
+
+const predatorTint=new WeakMap()
+const predatorAura=new T.SpriteMaterial({map:haloMap,color:0xff2010,opacity:.46,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+function glowPredator(root){
+ // Keep the tint local to hostile models, leaving shared scenery materials intact.
+ root.traverse(o=>{
+  if(!o.isMesh||!o.material.emissive)return
+  const base=o.material
+  if(!predatorTint.has(base)){
+   const tint=base.clone()
+   tint.emissive.add(C('#6a0904'))
+   predatorTint.set(base,tint)
+  }
+  o.material=predatorTint.get(base)
+ })
+ const bounds=new T.Box3().setFromObject(root)
+ const size=bounds.getSize(V()),sprite=new T.Sprite(predatorAura)
+ sprite.position.copy(root.worldToLocal(bounds.getCenter(V())))
+ const width=max(size.x,size.y,size.z)*2.1
+ sprite.scale.set(width/root.scale.x,width/root.scale.y,1)
+ sprite.raycast=()=>{}
+ root.add(sprite)
+}
 function populate(w){
 wakes.forEach(m=>m.visible=false)
 fauna.clear();animals.length=0
-for(let s of catalog(w)){
+const roster=catalog(w)
+for(let s of roster){
 let amount={main:7,bug:4,people:5,fish:6,fur:4,bird:4,scale:3,float:3,hybrid:3}[s.type]??(s.id===0?2:3)
 if(w.realm===1&&s.type!=='fish'&&s.type!=='people')amount+=s.type==='main'?7:2
 if(w.realm===3&&s.type==='fish')amount=24
 if(w.biome&&s.type!=='fish'&&!s.type.includes('people'))amount=max(1,Math.round(amount*[.7,1,.48,1.45,.65,1.66,1,.55,.44,.74][w.realm-7]))
 if(w.realm===4)amount=max(1,Math.ceil(amount*.52))
 if(s.family)amount=s.plan!=null?2:max(3,amount)
+if(!['people','fish'].includes(s.type))amount=max(amount,roster.length<=6?4:2)
+if(hostileType(w,s))amount=min(2,amount)
+else if(!['people','fish'].includes(s.type))amount=max(2,Math.round(amount*.76))
 for(let k=0;k<amount;k++){
 let m=specimenModel(w,s,fauna);m.a.scale.multiplyScalar(k%3===0?.81:1)
-animals.push({...m,s,k,home:habitat(w,s.type)})}}}
+animals.push({...m,s,k,home:habitat(w,s.type)})}}
+preparePacks(w,roster)
+for(const m of animals){m.hostile=hostileType(w,m.s);if(m.hostile)glowPredator(m.a)}
+}
 function animateSpecies(m,w,xp,zp,ax,az){
 if(m.s.plan!=null)return moveAlien(m,w,ax,az)
 if(m.s.family)return moveNative(m,w,ax,az)
@@ -6403,8 +6682,8 @@ let gait=rate*(fur?8:4)
 if(fur)y+=abs(sin(gait))*.22
 head.rotation.x=-.22+.24*cos(rate*2)
 limbs.forEach((l,i)=>{if(i===4)l.rotation.y=.46*sin(gait);else l.rotation.x=.44*sin(gait+(i===1||i===2?pi:0))})}}
-if(w.realm===1&&s.type==='fur'&&k<3){
- const prey=animals.find(m=>m.s.type==='main'&&m.k===k&&m.a.visible)
+if(!m.pack&&w.realm===1&&s.type==='fur'&&k<3){
+ const prey=animals.find(m=>!m.pack&&m.s.type==='main'&&m.k===k&&m.a.visible)
  if(prey){
   const q=prey.a.position,lunge=S(.1,.98,sin(t*.83+k))
   x=mix(x,q.x,lunge*.86);z=mix(z,q.z,lunge*.86);y=max(0,ground(x,z))
@@ -6414,20 +6693,6 @@ if(w.realm===1&&s.type==='fur'&&k<3){
 a.position.set(x,y,z);a.rotation.y=turn}
 
 populate(world)
-// Secondary wildlife ranges occur sparsely in suitable terrain beyond the named sites.
-// A range is active only inside its cell's interior, so crossing a seam cannot drag a herd along.
-let rangeCell='',rangeWorld=null,roaming=null
-function wildRange(w,x,z){
-let i=Math.floor(x/620),j=Math.floor(z/620),key=i+','+j
-if(rangeWorld===w&&rangeCell===key)return roaming
-rangeWorld=w;rangeCell=key;roaming=null
-if(hash2(i,j,w.id^514)<.32)return null
-let u=i*620+196+hash2(i,j,w.id)*228,v=j*620+196+hash2(i,j,w.id^42)*228
-if(siteList(w).some(s=>hypot(s.x-u,s.z-v)<264))return null
-let lush=field(u,v,240,w.id^7061)>.55
-let type=w.endemic&&hash2(i,j,w.id^33)<.51?w.endemic[Math.floor(hash2(i,j,w.id^34)*w.endemic.length)].type:ground(u,v)<.2?'bird':lush?(hash2(j,i,w.id^78)<.5?'bug':'fur'):ground(u,v)>24?'float':'scale'
-return roaming={x:u,z:v,type}}
-
 function wildlife(env){
 if(!land.visible||state!=='walk'&&flight>15){fauna.visible=motes.visible=false;wakes.forEach(m=>m.visible=false);return}
 let w=world,xp=state==='walk'?px:sx,zp=state==='walk'?pz:sz
@@ -6451,37 +6716,51 @@ weatherPos[3*i+2]=((i*29.57-zp)%36+36)%36-18}
 weatherGeo.attributes.position.needsUpdate=true}
 fauna.visible=w.life>=3||w.id===origin
 if(!fauna.visible)return
-let extra=wildRange(w,xp,zp);wakes.forEach(m=>m.visible=false)
+wakes.forEach(m=>m.visible=false)
+movePacks(w,xp,zp,animateResident)
 animals.forEach(m=>{
+if(m.dead){m.a.visible=false;return}
+if(m.pack){
+ const p=m.pack
+ m.a.visible=p.live
+ if(!p.live)return
+ animateResident(m,p.x,p.z)
+ return
+}
 let {a,limbs,head,people,crawl,bug,k:i,s}=m
 let center=m.home
-if(extra?.type===s.type&&hypot(center.x-xp,center.z-zp)>180)center=extra
+
 let ax=center.x,az=center.z
-if(s.plan!=null&&i===0){
+if(s.plan!=null&&i===0&&s.id<=11&&!m.hostile){
  // One wanderer near the ship, others near compatible feeding sites. A second stays in its own range.
  const q=siteList(w).find(q=>q.id===(w.realm===3?'pool':s.id===10&&w.biome?'wonder':s.id===11?'bed':'ridge'))
- if(s.id===9&&w.realm!==3){ax=0;az=-27}
+ if(s.id===9&&w.realm!==3){ax=30;az=-52}
  else if(q){ax=q.x;az=q.z}
-}else if(s.family&&i===0&&w.realm!==6){
+}else if(s.family&&s.plan==null&&i===0&&w.realm!==6&&!m.hostile){
  const home=siteList(w).find(q=>q.id===(w.realm===3?'pool':w.biome?'wonder':'bed'))
  if(home){ax=home.x;az=home.z}
 }
-if(w.biome&&s.type==='main'&&i<3){
+if(w.biome&&s.type==='main'&&i<2&&!m.hostile){
  const haven=siteList(w).find(q=>q.id==='wonder')
  ax=haven.x;az=haven.z
 }
 if(w.realm===3&&s.type==='fish'&&i>=6){let deep=siteList(w).find(q=>q.id==='abyss');ax=deep.x;az=deep.z}
 if(w.realm===1&&(s.type==='main'||s.type==='fur'&&i<3)){
  const ridge=habitat(w,'main'),trail=.5+.5*sin(clock*.036)
- ax=mix(18,ridge.x,trail);az=mix(-22,ridge.z,trail)
+ ax=mix(36,ridge.x,trail);az=mix(-45,ridge.z,trail)
 }
 if(w.realm===6&&!people){
  const hardy=s.type==='scale'||s.type==='float'
  if(i>0&&!hardy&&!s.family&&abs(terminator(xp,zp))>.97){a.visible=false;return}
  if(hardy&&i>0){ax+=s.type==='scale'?107:-107}
 }
+animateResident(m,ax,az)
+})
+function animateResident(m,ax,az){
+let {a,limbs,head,people,crawl,bug,k:i,s}=m
 a.visible=hypot(ax-xp,az-zp)<155
 if(!a.visible)return
+if(s.hunter){moveHunter(m,w,ax,az);return}
 if(!['main','people','bug'].includes(s.type)){
  animateSpecies(m,w,xp,zp,ax,az)
  if(w.bridge?.kind===1&&s.type!=='fish')a.position.y+=3.8*S(.54,.18,localGravity(w))
@@ -6489,9 +6768,9 @@ if(!['main','people','bug'].includes(s.type)){
 }
 let v=clock*(w.biome?(.58+.27*w.district):1)*(crawl?.11:.32)/Math.sqrt(w.size),rest=crawl&&sin(v*2+i*.11)<-.48
 let phase=crawl?v+.46*sin(v*2):v
-let angle=people?i*1.25+.24*sin(clock*.4):phase+i*.17
-let spread=people?6:crawl?13:bug?6:23
-if(w.biome&&s.type==='main'&&i<3)spread=crawl?9:10+3*i
+let angle=m.pack?phase+i*1.95:people?i*1.25+.24*sin(clock*.4):phase+i*.17
+let spread=m.pack?5:people?6:crawl?13:bug?6:23
+if(!m.pack&&w.biome&&s.type==='main'&&i<3)spread=crawl?9:10+3*i
 let x=ax+spread*cos(angle)+sin(i*7)*4
 let z=az+spread*sin(angle)+cos(i*13)*4
 if(w.realm===1&&s.type==='main'){
@@ -6518,7 +6797,7 @@ a.rotation.y=people?Math.atan2(x-xp,z-zp):-angle+pi
 if(w.realm===3&&s.type==='main')a.position.y=max(ground(x,z)+1.2,-4+sin(beat))
 if(crawl)head.rotation.x=rest?-.52:.08*sin(beat)
 limbs.forEach((l,k)=>{if(people||crawl)l.rotation.x=(rest?.02:.29)*sin(beat+k*pi);else l.rotation.z=cos(beat)*(k?1:-1)*.68})
-})}
+}}
 let jumpHeight=0,jumpSpeed=0,jump=0,target=null,relative=V(),heading=V(),approachQ=new T.Quaternion(),align=0,serial=0
 // Approach velocity is in km/s. Local orbital drift uses metres per second.
 const transitVelocity=V(),orbitalVelocity=V()
@@ -6541,7 +6820,7 @@ function finishPassage(){
   try{localStorage.setItem(crossingKey,JSON.stringify(crossings))}catch{saved=false}
  }
  let dest=revealedExit||describe(rift.exit)
- rift=null;clearInput();changeWorld(dest);fade=0
+ rift=null;clearInput();warpArrival(dest);fade=0
  notify('Crossing recorded · '+dest.bridge.name+'   /   '+anomalies[dest.bridge.kind][0],5)
 }
 function runPassage(dt,forward,side){
@@ -6572,17 +6851,565 @@ function passageSound(){
  tone.setTargetAtTime(gain*(.025+.094*pulse+.035*sin(pi*u)+.056*jolt),audio.currentTime,.12)
 }
 
+// Distress traffic and combat
+const carrier=group(scene),ark=new T.Scene(),bulk=group(ark),bugs=[],breach=group(ark),refuge=group(ark),crate=group(ark),lid=group(crate)
+let boarding=null,deckBuilt=false,shield=100,lastBite=-10,hitAt=-10,alarm,doorLift=0
+const wounds=$('#wounds'),combatBar=$('#combatBar'),boardHud=$('#boardHud')
+const shards=group(scene),splinters=[]
+function distressHull(){
+ const dark='#243747',red='#c9502e',pale='#9db9c9',lit='!#a2f6ff'
+ box(carrier,dark,0,0,0,154,16,24)
+ for(let i=-5;i<=5;i++){
+  const x=i*12
+  box(carrier,i%3? pale:red,x,1,0,10.8,20,29)
+  box(carrier,dark,x,0,14.7,9,12,2)
+  for(let j=0;j<3;j++)box(carrier,j===1?'!#ff9748':lit,x,3-j*3,15.8,6,.45,.2)
+  for(const d of [-1,1])box(carrier,dark,x,d*11,0,9,2,18)
+ }
+ for(const d of [-1,1]){
+  const g=group(carrier,d*62,0,0)
+  box(g,dark,0,0,0,13,44,18)
+  for(const k of [-1,1]){
+   const e=group(g,0,k*21,0)
+   tube(e,pale,0,0,0,7,37,8).rotation.z=pi/2
+   tube(e,red,0,0,0,7.9,5,8).rotation.z=pi/2
+   ball(e,lit,-19,0,0,3,6,6)
+   box(e,'!#ff5036',0,k*8,0,12,.7,1)
+  }
+ }
+ box(carrier,pale,29,16,0,17,16,14)
+ box(carrier,dark,29,25,0,30,7,19)
+ box(carrier,lit,29,25,9.6,26,1.3,.22)
+ for(let j=0;j<4;j++)tube(carrier,dark,24+j*3,31,0,.2,8+j*3)
+ tube(carrier,dark,0,0,17,11,8,11).rotation.x=pi/2
+ hoop(carrier,'!#ff763c',0,0,21.2,9,.65)
+ hoop(carrier,lit,0,0,21.4,6,.22)
+ stationInstances(carrier);carrier.visible=false
+}
+distressHull()
+function makeHunter(i,x,z){
+ const a=group(ark,x,0,z),body=group(a,0,1.24,0),arms=[],legs=[]
+ const skin=i%2?'#60b536':'#7cc73c',scale='#285331',black='#110f24',ivory='#fff4bf'
+ rock(body,scale,0,.03,-.08,.57,.72,.43)
+ for(let j=0;j<3;j++)rock(body,skin,0,.21-j*.215,.18,.54-j*.054,.18,.29)
+ const skull=group(body,0,.59,.22)
+ rock(skull,skin,0,.12,0,.54,.49,.5)
+ rock(skull,scale,0,-.17,.23,.47,.3,.38)
+ rock(skull,black,0,-.135,.425,.423,.216,.211)
+ for(let j=-3;j<=3;j++){
+  const f=.612-j*j*.009
+  tube(skull,ivory,j*.1,-.078,f,.054,abs(j)===2?.256:.15,.004,5)
+  tube(skull,ivory,j*.1,-.255,f,.004,.119,.047,5)
+ }
+ for(const d of [-1,1]){
+  rock(skull,black,d*.21,.157,.408,.213,.155,.095).rotation.z=d*.34
+  ball(skull,'!#ffef28',d*.213,.15,.474,.16,.084,.063).rotation.z=d*.34
+  ball(skull,black,d*.21,.15,.534,.021,.081,.013)
+  rock(skull,scale,d*.228,.27,.39,.255,.079,.114).rotation.z=d*.34
+  tube(skull,scale,d*.408,.37,-.07,.006,.56,.14,6).rotation.z=-d*.68
+  const arm=group(body,d*.55,.21,0);arms.push(arm)
+  rock(arm,skin,0,0,0,.24,.31,.3)
+  bar(arm,scale,V(),V(d*.27,-.55,.18),.27)
+  bar(arm,skin,V(d*.27,-.55,.18),V(d*.18,-.67,.67),.23)
+  for(let j=-1;j<=1;j++){
+   const claw=tube(arm,ivory,d*.18+j*.103,-.78,.857,.068,.59,.004,5)
+   claw.rotation.x=-1.05;claw.rotation.z=j*.18
+  }
+  const leg=group(a,d*.265,.91,0);legs.push(leg)
+  bar(leg,skin,V(),V(d*.13,-.41,.2),.28)
+  bar(leg,scale,V(d*.13,-.41,.2),V(0,-.83,-.09),.2)
+  rock(leg,skin,0,-.8,.12,.19,.12,.33)
+ }
+ bugs.push({a,body,arms,legs,i,x,z,alien:true})
+}
+function makeDeck(){
+ if(deckBuilt)return
+ deckBuilt=true
+ ark.background=C('#0c1524');ark.fog=new T.FogExp2(0x102039,.026)
+ ark.add(new T.HemisphereLight(0xddfaff,0x8977a8,1.65))
+ const beam=new T.DirectionalLight(0xffefd0,1.7)
+ beam.position.set(2,5,4);ark.add(beam)
+ alarm=new T.PointLight(0xff3814,18,14);alarm.position.set(-3,3,-8);ark.add(alarm)
+ const alloy='#4a6074',ink='#101d2c',white='#95acb7',warm='!#ff5932',cool='!#94faff'
+ function sign(text,z,color){
+  const map=stationMap(768,96,g=>{
+   g.fillStyle='#0a1525';g.fillRect(0,0,768,96);g.fillStyle=color;g.textAlign='center';g.font='bold 54px monospace';g.fillText(text,384,68)
+  })
+  box(bulk,new T.MeshBasicMaterial({map}),0,4.14,z,5.6,.7,.07)
+ }
+ box(bulk,ink,0,-.18,-15,14,.32,46)
+ box(bulk,ink,0,5.16,-15,14,.32,46)
+ for(const z of [8,-38])box(bulk,alloy,0,2.5,z,14,5,.3)
+ for(let i=0;i<15;i++){
+  const z=6.5-3*i
+  box(bulk,'#364656',0,-.04,z,4.1,.08,2.92)
+  box(bulk,alloy,0,4.88,z,3.8,.2,2.8)
+  box(bulk,i%3?cool:warm,0,4.758,z,2.64,.055,.32)
+  for(const d of [-1,1]){
+   box(bulk,'#29394c',d*4.52,-.048,z,4.81,.08,2.94)
+   box(bulk,i%4?cool:warm,d*2.15,.003,z,.046,.017,2.4)
+   box(bulk,alloy,d*7,2.5,z,.35,5,3.03)
+   box(bulk,ink,d*6.79,2.55,z,.15,2.67,2.7)
+   box(bulk,i%3? '#304558':'#843a29',d*6.67,2.45,z,.21,2.1,2.35)
+   box(bulk,white,d*6.5,2.5,z-1.42,.66,5,.23)
+   bar(bulk,alloy,V(d*6.4,3.55,z-1.4),V(d*4.75,4.96,z-1.4),.35)
+   box(bulk,i%3?cool:warm,d*6.54,3.7,z,.14,.12,2.3)
+   box(bulk,'#d58932',d*6.59,.66,z,.38,.28,2.98)
+   if(i%2===0)box(bulk,warm,d*6.12,2.45,z-1.42,.06,1.6,.09)
+  }
+ }
+ for(const z of [-12,-28]){
+  for(const d of [-1,1]){
+   box(bulk,ink,d*4.7,2.5,z,4.65,5,.66)
+   box(bulk,alloy,d*4.8,2.15,z+.35,3.85,3.81,.12)
+   box(bulk,z===-12?cool:warm,d*2.42,1.82,z+.36,.1,3.6,.12)
+   for(let j=0;j<6;j++)box(bulk,'#e68c24',d*(2.9+j*.56),.52,z+.44,.28,.7,.06).rotation.z=-.42
+  }
+  box(bulk,ink,0,4.3,z,5,1.45,.65)
+ }
+ sign('02   /   TRANSIT',-11.56,'#9bfffa');sign('03   /   SAFE ROOM',-27.56,'#ffb57d')
+ box(breach,alloy,0,1.82,-28,4.85,3.66,.35)
+ for(const d of [-1,1])box(breach,warm,d*.17,1.82,-27.8,.12,3,.06)
+ for(let i=-1;i<=1;i++){
+  const g=group(refuge,i*1.6,0,-34-abs(i)*.78),suit=i?'#ffa543':'#4cb9c9'
+  box(g,suit,0,1.08,0,.66,.8,.42)
+  box(g,ink,0,1.12,.23,.49,.31,.05)
+  box(g,cool,0,1.19,.265,.29,.04,.01)
+  ball(g,white,0,1.78,0,.411,.435,.409)
+  rock(g,'#11223e',0,1.81,.21,.38,.233,.26)
+  box(g,cool,0,1.86,.45,.35,.024,.02)
+  for(const d of [-1,1]){
+   bar(g,ink,V(d*.175,.8,0),V(d*.21,.04,0),.259)
+   bar(g,suit,V(d*.36,1.38,0),V(d*.49,i===0&&d===1?2:.72,.13),.2)
+  }
+ }
+ crate.position.set(0,0,-34)
+ box(crate,ink,0,.48,0,2.57,.96,1.46)
+ box(crate,'!#ffd46e',0,.98,0,2.46,.08,1.35)
+ lid.position.set(0,1,-.74)
+ box(lid,'#eb9039',0,.14,.74,2.6,.32,1.5)
+ for(const d of [-1,1]){
+  box(crate,white,d*.96,.49,0,.155,.99,1.49)
+  box(crate,'!#ffca57',d*.41,.59,.752,.69,.077,.03)
+ }
+ stationInstances(bulk)
+ ;[[-1, -3],[4,-7],[-4,-9],[1,-16],[-4,-19],[4,-22],[0,-25]].forEach(([x,z],i)=>makeHunter(i,x,z))
+}
+function fragments(p,color,n){
+ for(let i=0;i<n;i++){
+  const mesh=rock(shards,color,p.x,p.y,p.z,.06,.105,.05)
+  splinters.push({mesh,v:V(Math.random()*7-3.5,Math.random()*5,Math.random()*7-3.5),life:.36+Math.random()*.38})
+ }
+}
+function combatFX(dt,danger){
+ for(let i=splinters.length-1;i>=0;i--){
+  const s=splinters[i]
+  s.v.y-=12*dt;s.mesh.position.addScaledVector(s.v,dt);s.mesh.rotation.x+=dt*9
+  if((s.life-=dt)<=0){shards.remove(s.mesh);splinters.splice(i,1)}
+ }
+ const age=clock-lastBite
+ if(age>2.8)shield=min(100,shield+dt*21)
+ wounds.style.opacity=String(1-S(.04,.64,age))
+ combatBar.hidden=!(boarding||danger||shield<100||age<3)
+ if(!combatBar.hidden){
+  combatBar.style.setProperty('--charge',Math.ceil(shield)+'%')
+  combatBar.textContent='SUIT　'+Math.ceil(shield)+'%　'+(danger?'⚠  HOSTILE '+danger:shield<100?age>2.8?'RECHARGING':'IMPACT':'STABLE')
+ }
+ $('#confirmHit').style.opacity=clock-hitAt<.17?'1':'0'
+}
+function bite(m,d){
+ if(d>2.1||clock<(m.nextAttack||0))return
+ m.nextAttack=clock+1.35;m.strike=clock
+ if(clock-lastBite<.67)return
+ lastBite=clock;shield=max(1,shield-(m.alien?24:16))
+ if(audio&&!muted){
+  const h=voice(0,1,false);h(240,42,.35,.21,0,'triangle');h(1500,130,.18,.11,0,'noise');h(300,85,.24,.055,.12)
+ }
+}
+function damageTarget(m,p,power,loot){
+ if(m.dead||m.s?.type==='people')return
+ m.hp=(m.hp??(m.alien?3:m.hostile?2:1))-power
+ hitAt=clock;m.stun=clock+.18
+ fragments(p,m.alien?'!#bdff54':'!#ffe5a0',m.hp<=0?17:5)
+ if(audio&&!muted){
+  const h=voice(0,.8,false)
+  h(m.alien?680:360,76,.22,.11,0,'triangle')
+  h(2300,137,.16,.075,0,'noise')
+ }
+ if(m.hp>0)return
+ m.dead=true;m.a.visible=false
+ if(m.alien){
+  boarding.q.mask|=1<<m.i;saveRequests()
+  if(!bugs.some(b=>!b.dead))radioTone()
+ }else{
+  m.hunt=null;loot.carbon+=m.hostile?7:4
+  ren.shadowMap.needsUpdate=true
+ }
+}
+function combatShot(hit,point,blast,radius,mounted){
+ const direct=hit?.animal,loot=emptyStock()
+ if(!hit)return
+ if(direct&&!boarding)seeAnimal(direct.s)
+ for(const m of boarding?bugs:animals){
+  if(!m.a.visible||m.dead||m.s?.type==='people')continue
+  const p=m.a.position.clone();p.y+=m.alien?1.2:.49
+  if(m!==direct){
+   if(!blast||p.distanceTo(point)>radius)continue
+   if(boarding&&blockedDeck(point,p))continue
+  }
+  damageTarget(m,m===direct?point:p,mounted?10:blast?3:1,loot)
+ }
+ if(loot.carbon)storeExtraction(loot)
+ if(boarding&&!direct)fragments(point,'!#ffc67b',blast?14:4)
+}
+function hostileType(w,s){
+ if(!indexByPlanet.get(w.id)?.predators||['people','bug','fish'].includes(s.type))return false
+ if(w.realm===3&&!s.aquatic&&s.type!=='main'&&!s.family)return false
+ return (w.realm===1&&s.type==='fur')||hash2(w.id,[...s.type].reduce((n,c)=>31*n+c.charCodeAt(0),0),771)<.21
+}
+function lineClear(p,eye){
+ const d=p.distanceTo(eye)
+ for(let i=1;i<d;i+=1.3){
+  const t=i/d,x=mix(p.x,eye.x,t),z=mix(p.z,eye.z,t)
+  if(ground(x,z)>mix(p.y+.74,eye.y,t)||!nacre.clear(x,z))return false
+ }
+ return true
+}
+function predators(dt,walking){
+ let n=0
+ if(walking&&fauna.visible)for(const m of animals){
+  if(!m.hostile||m.dead)continue
+  if(!m.a.visible){m.hunt=null;continue}
+  const a=m.a,p=a.position,c=cam.position
+  if(!m.hunt){
+   if(p.distanceTo(c)>26||clock<(m.check||0))continue
+   m.check=clock+.33
+   if(!lineClear(p,c))continue
+   m.hunt=p.clone()
+   if(audio&&!muted)animalVoice(world,m.s,0,.91)
+  }
+  const h=m.hunt,d=hypot(px-h.x,pz-h.z)
+  if(d>55){m.hunt=null;continue}
+  const angle=Math.atan2(px-h.x,pz-h.z),stride=clock<m.stun?0:min(max(0,d-1.42),dt*(3.25+m.s.form*1.65))
+  for(const delta of [0,.82,-.82]){
+   const x=h.x+stride*sin(angle+delta),z=h.z+stride*cos(angle+delta)
+   if(!nacre.clear(x,z)||world.realm===3&&ground(x,z)>0)continue
+   h.x=x;h.z=z;break
+  }
+  const floor=ground(h.x,h.z),air=m.s.type==='bird'||m.s.type==='float'||m.s.plan!=null&&!m.s.grounded||m.s.type==='main'&&!m.crawl
+  const y=world.realm===3?max(floor+.5,min(.12,c.y-.3)):max(0,floor)+(air?1.25+.23*sin(clock*5):0)
+  h.y=mix(h.y,y,1-exp(-dt*7))
+  const dy=abs(c.y-h.y-(air?.38:1))
+  if(dy<1.6&&d<2.1&&lineClear(h,c))bite(m,d)
+  const lunge=.4*sin(pi*cl((clock-(m.strike??-1))/.4))
+  p.copy(h);p.x+=sin(angle)*lunge;p.z+=cos(angle)*lunge
+  a.rotation.y=angle+pi;n++
+ }
+ combatFX(dt,n)
+}
+function blockedDeck(p,q){
+ if((p.z+12)*(q.z+12)>=0)return false
+ return abs(mix(p.x,q.x,(-12-p.z)/(q.z-p.z)))>2.35
+}
+function deckOpen(x,z){
+ return abs(x)<5.86&&z<7.25&&z> -37.25&&(abs(z+12)>.82||abs(x)<1.96)&&
+ (z> -27.15||doorLift>.93&&(abs(z+28)>.82||abs(x)<1.96))&&
+ !(abs(x)<(boarding.q.crew?2.45:1.75)&&abs(z+34)<1.27)
+}
+function boardArk(q){
+ makeDeck()
+ savePosition()
+ boarding={q,state,yaw,pitch,airEquipped,px,pz}
+ q.stage='raid';saveRequests()
+ clearInput();clearDebris();state='raid';airEquipped=false;airCharge=0;fireDelay=0
+ px=yaw=0;pz=5.5;pitch=-.05;doorLift=0;lid.rotation.x=0
+ for(const m of bugs){
+  m.dead=!!(q.mask&(1<<m.i));m.a.visible=!m.dead;m.a.position.set(m.x,0,m.z)
+  m.hp=3;m.awake=false;m.strike=-1;m.stun=0;m.nextAttack=clock+1
+ }
+ refuge.visible=q.crew;crate.visible=!q.crew
+ ark.add(grip,bolt,shards)
+ $('#hud').classList.add('boarding');$('#hud').style.display=''
+ $('#veil').style.opacity='0';grade.style.display='none'
+ radioPane.hidden=true
+ if(audio){rumble.setTargetAtTime(.12,audio.currentTime,.2);tone.setTargetAtTime(.01,audio.currentTime,.2)}
+}
+function leaveArk(){
+ const paid=boarding.paid
+ ;({state,yaw,pitch,airEquipped,px,pz}=boarding)
+ boarding=null;scene.add(grip,bolt,shards);shards.clear();splinters.length=0
+ clearInput();auto=false;transitVelocity.setScalar(0);orbitalVelocity.setScalar(0);cruise=thrust=0
+ $('#hud').classList.remove('boarding');fade=.68
+ if(paid){rendezvous.leave=clock;notify('Freighter secure · Salvage transferred to inventory',4)}
+ else notify('Airlock released · Y to resume boarding',4)
+ savePosition()
+}
+function raidKey(e){
+ const q=boarding.q
+ keys[e.code]=true
+ if(e.code==='KeyM'){muted=!muted;if(muted)audio?.suspend();else sound()}
+ if(e.code==='KeyF')queuedShot=true
+ if(e.code==='Digit1'||e.code==='Digit2')gunMode=+e.code.slice(-1)-1
+ if(e.code!=='KeyE')return
+ if(boarding.paid||pz>3.9){leaveArk();return}
+ if(bugs.some(b=>!b.dead)||hypot(px,pz+34)>4)return
+ const loot=emptyStock()
+ for(const k in loot)loot[k]=Math.floor(25+Math.random()*36)
+ boarding.paid=true;finishRequest()
+ storeExtraction(loot);radioTone()
+}
+function raidFrame(dt,forward,side){
+ const v=dt*((keys.ShiftLeft||keys.ShiftRight)?statValue('run'):4)/max(1,hypot(side,forward))
+ const x=px+v*(side*cos(yaw)-forward*sin(yaw)),z=pz-v*(forward*cos(yaw)+side*sin(yaw))
+ if(deckOpen(x,pz))px=x
+ if(deckOpen(px,z))pz=z
+ if(side||forward)steps+=dt*10
+ cam.position.set(px,1.66+.03*sin(steps),pz)
+ cam.rotation.set(pitch,yaw,.026*sin(clock*53)*(1-S(0,.34,clock-lastBite)),'YXZ')
+ const alive=bugs.filter(m=>!m.dead)
+ let threats=0
+ for(const m of alive){
+  const p=m.a.position,d=hypot(px-p.x,pz-p.z),wall=blockedDeck(p,cam.position)
+  if(!wall&&!m.awake&&(d<14||m.hp<3)&&((m.z< -12)===(pz< -12)||abs(pz+12)<2||m.hp<3)){
+   m.awake=true
+   if(audio&&!muted)voice(.2,.6,false)(550,74,.56,.11,0,'triangle')
+  }
+  let tx=px,tz=pz
+  if(wall||((pz+12)*(p.z+12)<0&&abs(p.z+12)>.15)){
+   tx=0;tz=-12+(p.z> -12?-1:1)
+  }
+  const a=Math.atan2(tx-p.x,tz-p.z)
+  let stride=m.awake&&clock>=m.stun?min(max(0,d-1.62),dt*(1.85+.22*(m.i%4))):0
+  if(m.awake){
+   threats++
+   if(!wall)bite(m,d)
+   let dx=sin(a)*stride,dz=cos(a)*stride
+   for(const o of alive)if(o!==m){
+    const u=p.x-o.a.position.x,v=p.z-o.a.position.z,l=hypot(u,v)
+    if(l<1.6&&l>.01){dx+=u/l*(1.6-l)*dt*3;dz+=v/l*(1.6-l)*dt*3}
+   }
+   if(deckOpen(p.x+dx,p.z))p.x+=dx
+   if(deckOpen(p.x,p.z+dz))p.z+=dz
+  }
+  const walk=sin(clock*9+m.i),swipe=sin(pi*cl((clock-m.strike)/.5))
+  m.a.rotation.y=a
+  m.body.position.y=1.24+.06*sin(clock*4+m.i)
+  m.body.rotation.x=clock<m.stun?-.4:swipe*.3
+  m.arms.forEach((g,i)=>g.rotation.x=-.22-.84*swipe+(i?1:-1)*walk*.21)
+  m.legs.forEach((g,i)=>g.rotation.x=stride?(i?1:-1)*walk*.46:0)
+ }
+ if(!alive.length)doorLift=min(1,doorLift+dt*.88)
+ breach.position.y=doorLift*3.92
+ alarm.intensity=alive.length?18+11*sin(clock*4):0
+ if(boarding.paid)lid.rotation.x=max(-1.45,lid.rotation.x-dt*3)
+ ark.updateMatrixWorld(true)
+ updateGun(dt,true);combatFX(dt,threats)
+ const q=boarding.q,near=hypot(px,pz+34)<=4
+ const closest=alive.sort((a,b)=>a.a.position.distanceToSquared(cam.position)-b.a.position.distanceToSquared(cam.position))[0]?.a.position
+ const dest=closest||V(0,0,-34)
+ const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(dest.x-px,pz-dest.z)+yaw)*4/pi)+8)%8]
+ const message=boarding.paid?(q.crew?'“You saved us. Take these supplies.”':'Supply chest emptied') :alive.length?'Eliminate hostiles　'+alive.length+' / 7':near?(q.crew?'[E] Speak to survivors':'[E] Open supply chest'):'Safe room unlocked'
+ boardHud.innerHTML='<small>◆　VIGIL　 /　'+(pz> -12?'01　HANGAR':pz> -28?'02　TRANSIT':'03　SAFE ROOM')+'</small><div>'+message+'</div>'+(boarding.paid?'[E] Return to ship':arrow+'　'+Math.round(hypot(px-dest.x,pz-dest.z))+' m'+(pz>3.9?'　 [E] Leave via airlock':''))+'<aside>WASD　Move　　 SHIFT　Run　　 F / LMB　Fire　　 1 / 2　'+gunModes[gunMode].name+'　　 I　Inventory</aside>'
+ ren.render(ark,cam)
+}
+
+// Rescue couriers match the player's velocity during radio and cargo transfer.
+const consignments=[
+ ['battery pack','Our backup cells just died. Can you recover our battery pack from the surface?','ferrite','silica'],
+ ['fuel canister','We lost a fuel canister on descent. Could you bring it back up?','isotope','ferrite'],
+ ['ration case','Our food went down with a cargo pod. Can you retrieve the ration case?','carbon','volatiles'],
+ ['coolant tank','Our reactor is running hot. Can you find our spare coolant tank below?','volatiles','stone'],
+ ['medical kit','We have an injured pilot. Will you retrieve the medical kit we dropped?','silica','carbon'],
+ ['relay core','Our long-range array is down. Can you bring us the relay core from the surface?','stone','isotope']
+]
+const pilots=['Kestrel','Sunbird','Horizon','Nightjar','Peregrine','Firefly','Calypso','Sundog']
+const courier=group(scene),parcel=group(land),radioPane=$('#hail')
+courier.visible=parcel.visible=false
+function buildCourier(){
+ const hull='#dce6e8',ink='#213146',trim='#ee6835',light='!#72fff2'
+ rock(courier,ink,0,0,0,3.8,2.1,7)
+ rock(courier,hull,0,.24,.8,3.62,1.96,6.6)
+ rock(courier,'!#184164',0,1.25,2.9,2.35,1.26,3)
+ box(courier,light,0,1.32,5.08,2.6,.18,.28)
+ for(const d of [-1,1]){
+  const wing=group(courier,d*5.2,0,-1)
+  wing.rotation.y=.38*d
+  box(wing,hull,0,0,0,8,.52,3.4)
+  box(wing,trim,d*2,.03,0,1,.62,3.5)
+  box(wing,ink,d*3.9,.45,0,.34,1.45,3.5)
+  ball(wing,d>0?light:'!#ff6249',d*3.9,1.15,.82,.22,.21,.24)
+  const pod=group(courier,d*3.9,.4,-1)
+  rock(pod,ink,0,0,0,1.44,1.4,5.2)
+  box(pod,trim,0,.53,.2,2,1.15,5.9)
+  box(pod,light,0,.53,3.19,1.67,.18,.12)
+  ball(pod,light,0,0,-4,1,1,2.5)
+  box(pod,hull,0,1.6,-2,.26,2.3,1.65).rotation.x=-.48
+  box(courier,trim,d*1.72,-1.13,0,1.1,1.36,5)
+ }
+ box(parcel,ink,0,.52,0,1.72,1.04,1.15)
+ box(parcel,trim,0,1.06,0,1.78,.22,1.2)
+ for(const d of [-1,1]){
+  box(parcel,hull,d*.58,.56,0,.16,1.22,1.25)
+  box(parcel,light,0,.75,d*.59,.7,.13,.05)
+ }
+ tube(parcel,light,0,3,0,.022,4)
+ const gem=mesh(parcel,new T.OctahedronGeometry(),light,0,5,0,.38,.72,.38)
+ parcel.userData.signal=gem
+}
+buildCourier()
+let rendezvous=null
+function radioTone(){
+ if(!audio||muted)return
+ const h=voice(.22,.85,false)
+ h(480,480,.11,.08);h(720,720,.16,.07,.11);h(960,960,.16,.05,.22)
+}
+function saveRequests(){
+ try{localStorage.setItem(storageKey,stockRecord(inventory,ranks));cargoSaved=true}
+ catch{cargoSaved=false;notify('Radio progress is temporary · Storage unavailable')}
+}
+function finishRequest(){
+ const prior=requests[world.id]?.prior
+ if(prior)requests[world.id]=prior
+ else delete requests[world.id]
+}
+function warpArrival(w){
+ const first=!indexByPlanet.has(w.id)
+ changeWorld(w)
+ const prior=requests[w.id]
+ let encounter=transitEvent
+ transitEvent='off'
+ if(encounter==='off'&&first){
+  const chance=Math.random()
+  encounter=chance<.10?'courier':chance<.20?'freighter':'off'
+ }
+ if(encounter==='freighter'){
+  requests[w.id]={prior,stage:'mayday',crew:Math.random()<.5,mask:0}
+  saveRequests()
+ }else if(encounter==='courier'){
+  requests[w.id]={prior,stage:'hail',item:Math.floor(Math.random()*consignments.length),pilot:Math.floor(Math.random()*pilots.length),units:24+Math.floor(Math.random()*23)}
+  saveRequests()
+ }
+}
+function inOrbit(){return state==='approach'||state==='flight'&&flight>=55}
+function findParcel(q){
+ let best=Infinity
+ for(let i=0;i<42;i++){
+  const a=yaw+(i%2?1:-1)*i*.079,d=48+Math.random()*30
+  const x=px-d*sin(a),z=pz-d*cos(a),y=ground(x,z)
+  const score=(nacre.clear(x,z)?0:200)+(y<0?8:0)+abs(y-ground(x+1,z))+abs(y-ground(x,z+1))+i*.06
+  if(score<best){best=score;q.x=x;q.z=z}
+ }
+ saveRequests()
+}
+function rewardLine(q){
+ const [,,a,b]=consignments[q.item]
+ return q.units+' '+elements[a][0]+'　+　'+Math.ceil(q.units*.6)+' '+elements[b][0]
+}
+function radioKey(code){
+ const q=requests[world.id]
+ if(!q||rendezvous?.leave!=null||!['KeyY','KeyK'].includes(code))return false
+ if(q.stage==='mayday'||q.stage==='raid'){
+  if(!inOrbit()||!rendezvous?.ready)return false
+  if(code==='KeyY')boardArk(q)
+  else if(q.stage==='mayday'){finishRequest();rendezvous.leave=clock;saveRequests()}
+  return true
+ }
+ if(q.stage==='hail'&&rendezvous?.called){
+  if(code==='KeyK'){finishRequest();rendezvous.leave=clock}
+  else q.stage='locate'
+ }else if(code!=='KeyY')return false
+ else if(q.stage==='locate'&&state==='walk'&&hypot(px-q.x,pz-q.z)<=5&&depthM<4){
+  q.stage='return';notify(dexCase(consignments[q.item][0])+' secured · Return to orbit',4)
+ }else if(q.stage==='return'&&inOrbit()&&rendezvous?.ready){
+  const [,,a,b]=consignments[q.item],loot=emptyStock()
+  loot[a]=q.units;loot[b]=Math.ceil(q.units*.6)
+  finishRequest();rendezvous.leave=clock
+  storeExtraction(loot)
+  notify(pilots[q.pilot]+' · Cargo received. Thanks, pilot!　'+rewardLine(q),6)
+  radioTone();return true
+ }else return false
+ saveRequests();radioTone();return true
+}
+function updateRadio(){
+ const orbit=inOrbit(),q=orbit&&rendezvous?.leave!=null?null:requests[world.id]
+ parcel.visible=courier.visible=carrier.visible=false
+ radioPane.hidden=true
+ if(!orbit||rendezvous?.id!==world.id)rendezvous=null
+ if(orbit&&(q||rendezvous?.leave)){
+  const r=rendezvous??={id:world.id,start:clock,rotation:cam.quaternion.clone()}
+  const age=clock-r.start,close=S(0,4,age),away=r.leave!=null?S(0,3,clock-r.leave):0
+  if(away>=1){rendezvous=null;return}
+  if(q?.stage==='mayday'||q?.stage==='raid')r.large=true
+  if(r.large){
+   carrier.visible=true
+   carrier.position.set(440*(1-close)+24-away*620,19+95*(1-close)+away*85,-820*(1-close)-146-away*520).applyQuaternion(r.rotation).add(cam.position)
+   carrier.quaternion.copy(r.rotation)
+   carrier.rotateY(.48-.19*close-away*.7);carrier.rotateZ(-.14+.035*sin(clock*.47))
+  }else{
+  courier.visible=true
+  courier.position.set(145*(1-close)+12+away*210,4+sin(clock*1.5)*.4+away*53,-250*(1-close)-32-away*120).applyQuaternion(r.rotation).add(cam.position)
+  courier.quaternion.copy(r.rotation)
+  courier.rotateY(-.74+.37*close+away*2.7);courier.rotateZ(.4*(1-close)+.055*sin(clock)+away*.47)
+  }
+  r.ready=age>=3.9
+  if(age>2.3&&!r.called){r.called=true;if(q&&q.stage!=='locate')radioTone()}
+ }
+ if(!q||state==='warp'||state==='room'||state==='dock')return
+ if(q.stage==='mayday'||q.stage==='raid'){
+  radioPane.hidden=false
+  const msg=!orbit?'Return to space to rendezvous.':!rendezvous.called?'Heavy freighter approaching…':
+   '<strong>“Mayday, mayday, help!”</strong>Hostiles aboard. Clear the decks and check the safe room.'+
+   (rendezvous.ready?'<div><kbd>Y</kbd> '+(q.stage==='mayday'?'Board　 <kbd>K</kbd> Decline':'Resume boarding')+'</div>':'<div>Aligning airlock…</div>')
+  if(radioPane._html!==msg){radioPane._html=msg;radioPane.innerHTML='<small style="color:#ffae82">⚠　VIGIL　 /　DISTRESS</small>'+msg}
+  return
+ }
+ const [item,call]=consignments[q.item],pilot=pilots[q.pilot]
+ let label='',body='',action=''
+ if(q.stage==='hail'){
+  if(!rendezvous?.called){
+   if(orbit){label='Incoming signal';body='Matching velocity…'}
+   else{label='Missed transmission';body='Return to space to answer.'}
+  }else{
+   label='Incoming transmission';body=call+'<br><b>'+rewardLine(q)+'</b>'
+   action='<kbd>Y</kbd> Accept　 <kbd>K</kbd> Decline'
+  }
+ }else if(q.stage==='locate'){
+  label='Recovery • '+item
+  if(state==='walk'){
+   if(!Number.isFinite(q.x))findParcel(q)
+   parcel.visible=true;parcel.position.set(q.x,max(0,ground(q.x,q.z)),q.z)
+   parcel.userData.signal.rotation.y=clock*2
+   parcel.userData.signal.position.y=5+.28*sin(clock*3)
+   const dx=q.x-px,dz=q.z-pz,d=hypot(dx,dz)
+   const dir=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(dx,-dz)+yaw)*4/pi)+8)%8]
+   body=dir+'　'+metres(d)+'　·　Cyan beacon'
+   if(d<=5)action=depthM>=4?'Surface to collect':'<kbd>Y</kbd> Collect '+item
+  }else body=state==='seat'?'<kbd>E</kbd> Step outside and follow the beacon':'Land here and retrieve the cargo on foot.'
+ }else{
+  label='Cargo • '+item
+  body=orbit?(rendezvous.ready?'Ready for cargo transfer.':'Closing for transfer…'):state==='walk'?'Board your ship and fly back to space.':'Ascend to space to meet '+pilot+'.'
+  if(orbit&&rendezvous.ready)action='<kbd>Y</kbd> Deliver　·　'+rewardLine(q)
+ }
+ radioPane.hidden=false
+ const html='<small>◈　'+pilot+'　/　COMMS</small><strong>'+label+'</strong>'+body+(action?'<div>'+action+'</div>':'')
+ if(radioPane._html!==html)radioPane.innerHTML=radioPane._html=html
+}
+
 function engage(escaping=false){
 if(!escaping&&(!['flight','approach'].includes(state)||flight<55)){notify('Quantum Overdrive · Reach space first');return}
 if(!escaping&&!keys.KeyW){notify('Fly forward with W and press O');return}
 heading.copy(vector())
-const intercept=!escaping&&(forceRift||Math.random()<1/30)
+if(!escaping){
+ transitEvent=queuedWarp
+ queuedWarp='off'
+ try{localStorage.setItem(warpPrefs,'off')}catch{}
+}else transitEvent='off'
+const intercept=!escaping&&(transitEvent==='hole'||transitEvent==='off'&&Math.random()<1/30)
 let id=intercept?null:selected
-forceRift=false
 if(escaping){id=rift.course;rift=null;clearInput();fade=.54}
 if(!id){
 // One of each family per expedition cycle. Start with three unfamiliar worlds.
-const prior=book.filter(a=>a.gen===6||a.gen===7||a.gen===8),used=prior.length%16
+const prior=book.filter(a=>a.gen===6||a.gen===7||a.gen>=8),used=prior.length%16
 const avoid=new Set(prior.slice(used?-used:-1).map(a=>newRealm(a.id)))
 if(prior.length<3)for(let k=1;k<=6;k++)avoid.add(k)
 const seekCity=intercept&&Math.random()<.48
@@ -6591,7 +7418,7 @@ do{
  id=1+Math.floor(hash2(Math.round(heading.x*10000)+world.id,Math.round(heading.y*10000+heading.z*8000),book.length+serial++)*2147483645)
 tries++
 }while(id===origin||id===world.id||indexByPlanet.has(id)||bridgeByWorld.has(id)||journal['world-'+id]||legacy[id]||(!intercept&&avoid.has(newRealm(id)))||(seekCity&&tries<48&&newRealm(id)!==13))
-registerEighth(id)}
+registerNinth(id)}
 if(intercept){rift=newPassage(id);rift.course=selected;rift.attitude=globe.quaternion.toArray();rift.departureAlt=sky.uniforms.alt.value;clearInput()}
 selected=null;target=describe(id);state='warp';jump=0;align=0;auto=false;roll=cruise=thrust=0;station=null;expiry=0
 savePosition()
@@ -6601,6 +7428,7 @@ let osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
 osc.frequency.setValueAtTime(36*k,now);osc.frequency.exponentialRampToValueAtTime(480*k,now+5.9);osc.frequency.exponentialRampToValueAtTime(64*k,now+7.6)
 gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.034,now+3);gain.gain.linearRampToValueAtTime(0,now+8);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+8)}}}
 function changeWorld(w){
+ shards.clear();splinters.length=0
 skid.set(0,0);charge=0;tracks.length=0;localHint=''
 depthM=resonance=0;jetReserve=1;grade.style.display='none'
 sun.intensity=2.24;hemi.color.set(0xfffaff);clouds.visible=true
@@ -6660,14 +7488,14 @@ logWorld()
 const resumeKey='stillwater.position.1'
 let nextSave=0,lastMode='',saveWarning=false
 function savePosition(){
-if(doorTrip)return
+if(doorTrip||state==='raid')return
 nextSave=clock+2;lastMode=state
 try{
 localStorage.setItem(resumeKey,JSON.stringify({
 planet:world.id,state,px,pz,sx,sz,recalling:!!recall,shipYaw:ship.rotation.y,yaw,pitch,roll,clock,lastLook,
 flight,auto,route,cruise,thrust,inbound,settling,station,dock,lockStart:lockStart?.toArray(),lockAngle,lockPitch,
 depthM,jetReserve,jumpHeight,jumpSpeed,jump,destination:target?.id,destinationGen:target?.gen,planetGen:world.gen,heading:heading.toArray(),relative:relative.toArray(),transitVelocity:transitVelocity.toArray(),orbitalVelocity:orbitalVelocity.toArray(),
-selected,serial,guide,muted,help,rift,forceRift,
+selected,serial,guide,muted,help,rift,transitEvent,
 ...(renewed(world)&&state==='walk'?{iceVelocity:skid.toArray(),stormCharge:charge}:{})
 }))
 }catch{
@@ -6686,6 +7514,7 @@ if(data.station||'room'.includes(data.state)){
 if(!['x','y','z','heading'].every(k=>Number.isFinite(data.station?.[k])))return}
 if(data.state==='dock'&&(!vec(data.lockStart)||![data.lockAngle,data.lockPitch].every(Number.isFinite)))return
 for(const [id,gen] of [[data.planet,data.planetGen],[data.destination,data.destinationGen]]){
+ if(gen===9&&validId(id)&&id!==origin&&!indexByPlanet.has(id))registerNinth(id)
  if(gen===8&&validId(id)&&id!==origin&&!indexByPlanet.has(id))registerEighth(id)
  if(gen===7&&validId(id)&&id!==origin&&!indexByPlanet.has(id))registerSeventh(id)
  if(gen===6&&validId(id)&&id!==origin&&!indexByPlanet.has(id))registerSixth(id)
@@ -6701,7 +7530,8 @@ if(data.state==='approach'&&vec(data.transitVelocity))transitVelocity.fromArray(
 if(data.state==='flight'&&vec(data.orbitalVelocity))orbitalVelocity.fromArray(data.orbitalVelocity)
 ship.rotation.y=data.shipYaw
 target=data.state==='warp'?describe(data.destination):null
-forceRift=!!data.forceRift
+if(data.state==='warp'&&warpChoices.includes(data.transitEvent))transitEvent=data.transitEvent
+if(data.forceRift)queuedWarp='hole'
 if(target&&data.rift?.exit===target.id&&Number.isFinite(data.rift.seed))rift=data.rift
 lockStart=data.state==='dock'?V().fromArray(data.lockStart):undefined
 ;({state,px,pz,sx,sz,yaw,pitch,roll,clock,lastLook,flight,auto,route,cruise,thrust,inbound,settling,
@@ -6719,6 +7549,7 @@ if(state==='walk'&&data.recalling)callShip()
 expiry=0
 }
 restorePosition()
+try{const choice=localStorage.getItem(warpPrefs);if(warpChoices.includes(choice))queuedWarp=choice}catch{}
 if(state==='walk'||state==='seat')logWorld()
 window.addEventListener('pagehide',savePosition)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition()})
@@ -6727,6 +7558,7 @@ onkeydown=e=>{
 if(workshop.open){if(e.code==='KeyE'&&!e.repeat)workshop.close();return}
 if(viewer.open||doorDialog.open||doorTrip)return
 if(scanning||rename.open||toyDialog.open||e.repeat)return
+if(state==='raid'){raidKey(e);return}
 if(detoxFrom>0&&!['KeyJ','KeyM','KeyH'].includes(e.code))return
 if(rift){
  if(e.code==='KeyM'){muted=!muted;if(muted)audio?.suspend();else sound();return}
@@ -6738,13 +7570,14 @@ if(rift){
  return
 }
 if(!reading&&keys.KeyW&&(e.key==='?'||e.code==='Slash'&&e.shiftKey)){
- e.preventDefault();forceRift=true;savePosition();notify('Next overdrive · Black hole guaranteed',4);return
+ e.preventDefault();selectWarp('hole');savePosition();return
 }
 if(e.code==='KeyC'&&cab.visible&&!reading){openToy();return}
 if(!reading&&e.code==='KeyN'){e.preventDefault();nameShip();return}
 if(e.code=='KeyJ'){if(reading)closeDex();else showDex();return}
 if(reading){if(e.code=='Escape')closeDex();return}
 if(state==='warp')return
+if(radioKey(e.code)){e.preventDefault();return}
 // U: unstick. Puts the farmer back beside the ship, the same placement as leaving the seat.
 if(e.code==='KeyU'&&(state==='walk'||state==='room')){e.preventDefault();enter('walk');savePosition();return}
 if(e.code==='KeyT'&&state==='walk'){
@@ -6802,16 +7635,17 @@ const key=k=>keys[k]?1:0,tag=(a,b)=>'<kbd>'+a+'</kbd>'+b
 let last=performance.now()
 function frame(now){
 requestAnimationFrame(frame)
-let dt=min(.08,(now-last)/1000);last=now;if(workshop.open||cargo.open||doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
+let dt=min(.08,(now-last)/1000);last=now;if(warpAdmin.open||workshop.open||cargo.open||doorDialog.open||reading||rename.open||toyDialog.open)return;clock+=dt
 if(doorTrip)passDoor(dt)
 if(detoxFrom>0)clearInput()
 let rate=keys.KeyF?5:1
 look((key('ArrowRight')-key('ArrowLeft'))*dt*750,(key('ArrowDown')-key('ArrowUp'))*dt*600)
 let forward=key('KeyW')-key('KeyS'),side=key('KeyD')-key('KeyA')
+if(boarding){raidFrame(dt,forward,side);return}
 if(rift)runPassage(dt,forward,side)
 else if(state==='warp'){
 jump+=dt
-if(jump>=7.4){changeWorld(target);fade=.74}}
+if(jump>=7.4){warpArrival(target);fade=.74}}
 let approaching=state==='approach'
 // Approach uses planet-relative kilometres. Local flight and docking use metres.
 let kmh=0
@@ -6883,7 +7717,6 @@ if(!inside&&alt<1100)nacre.stream(walking?px:sx,walking?pz:sz,alt>46)
 moveShip(dt)
 nacre.clearLanding(sx,sz,alt<22&&(!walking||distance()<39&&(!recall||recall.time>=recall.duration*.84)))
 const env=world.realm?conditions(world,walking?px:sx,walking?pz:sz):null
-wildlife(env)
 if(ship.visible!==walking)ren.shadowMap.needsUpdate=true
 ship.visible=walking
 let bob=0
@@ -6951,6 +7784,7 @@ clouds.position.set(Math.round((walking?px:sx)/1100)*1100+sin(clock*.02)*16,0,Ma
 hemi.intensity=inside?.73:1.62-.98*(1-air)
 scene.fog.density=alt>=780?0:(world.id===origin?.0062:world.climate==="Mist"?.012:world.climate==="Clear"?.0047:.0068)/(1+alt*.0026)
 surfaceView(dt,walking,inside,alt,env)
+wildlife(env);predators(dt,walking);updateRadio()
 ripples.position.z=.19*sin(clock*1.6)
 if(walking&&world.id===origin)dust.forEach((m,i)=>m.position.y+=dt*.19*sin(clock+i))
 ambientTrack(walking,inside,alt,env)
