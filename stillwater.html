@@ -11,7 +11,10 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #dex .viewSwitch button[aria-pressed=true]{color:#08222b;background:#9de4d9;font-weight:600}
 #dex .viewSwitch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round}
 #atlas>svg{display:block;width:100%;margin-top:16px;background:radial-gradient(ellipse at 50% 25%,#203f49,#081822 76%);border-radius:15px;border:1px solid #8ad1da30}
-#entry.mapping #peopleLink{display:none}
+#entry.mapping .viewSwitch{margin-inline:auto}#entry.mapping #info{display:none}
+#atlas svg>*{pointer-events:none}
+#atlas image.inspectable{pointer-events:visiblePainted;transition:filter .2s}
+#dex #atlas .inspectable:hover{outline:none;filter:drop-shadow(0 0 5px #fff3cc99)}
 #hud.seated #meter{display:none}
 #hud.seated #act{bottom:26%}
 #hud.seated.trackingSite #act{bottom:33%}
@@ -57,7 +60,7 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #dex .title{flex-wrap:wrap;gap:0 20px}
 #dex .system{width:clamp(128px,18vw,232px)}#dex .terrain{display:block;width:100%;border-radius:8px}
 #dex .labels{justify-content:space-between;font-size:13px;color:#b1c9d1;margin-top:8px}
-#dex .stats{gap:10px;flex-wrap:wrap}#dex b{display:block;font-weight:450;text-transform:capitalize}
+#dex .stats{gap:10px;flex-wrap:wrap}#dex b{display:block;font-weight:450}
 #dex .columns,#dex .data{display:grid;grid-template-columns:1fr 1fr;gap:12px 6%}
 #dex .data{grid-template-columns:repeat(3,1fr);gap:10px;border-block:1px solid #ffffff20;padding:12px 0}
 #dex .bio{margin:22px 0;padding-top:16px;border-top:1px solid #ffffff20}
@@ -90,7 +93,7 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #society figure{margin:0;min-width:0}
 #society canvas,#society svg{width:100%;display:block;border-radius:9px}
 #society canvas,#society .custom svg{cursor:default;background:radial-gradient(ellipse,#345466,#102430)}
-#society figcaption{color:#a7c7cf;margin:6px 0;font-size:13px;text-transform:capitalize}
+#society figcaption{color:#a7c7cf;margin:6px 0;font-size:13px}
 #dex #society p{color:#d5e0e5;margin:12px 0}
 #society .custom{display:grid;grid-template-columns:27fr 73fr;gap:20px;align-items:center;margin:20px 0}
 #society h4{margin:2px 0 6px;font-weight:500;font-size:18px;color:#ffe4b2}
@@ -140,7 +143,7 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #viewer{width:min(800px,88vw);padding:0;background:#0b1c26;color:#ebfffc;border:1px solid #61929488;border-radius:16px;box-shadow:0 24px 80px #0009;font:14px system-ui}
 #viewer::backdrop{background:#010a14cd;backdrop-filter:blur(6px)}
 #viewer .viewerRow{display:flex;align-items:center;gap:10px;padding:14px 20px}
-#viewer h2{margin:2px 0 0;font:500 23px system-ui;text-transform:capitalize}
+#viewer h2{margin:2px 0 0;font:500 23px system-ui}
 #viewer small{color:#8ce8de}
 #viewer button{background:#1b3946;border:1px solid #88cac733;border-radius:7px;color:#c5f8ee;font:500 14px system-ui;min-width:36px;padding:7px 10px;cursor:pointer}
 #viewer button:hover{background:#2c5361}
@@ -158,6 +161,44 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 </dialog>
 <dialog id="toy"><h2>Planet toy</h2><div class="tabs"><button type="button" id="toyUsePlanet" aria-pressed="true">From Planetdex</button><button type="button" id="toyUseCustom" aria-pressed="false">Custom colours</button></div><div id="toyPlanetPane"><label for="toyPlanet">Reference planet</label><select id="toyPlanet"></select><div class="row"><span>Colours</span><span id="toyPlanetSwatches"></span></div></div><div id="toyCustomPane" hidden><label>Primary <input type="color" id="toyPrimary"></label><label>Secondary <input type="color" id="toySecondary"></label><label>Tertiary (ring) <input type="color" id="toyTertiary"></label><label>Rings <input type="checkbox" id="toyRings"></label></div><div class="actions"><button type="button" id="toyDone">Done</button></div></dialog>
 <div id="lifeCard" hidden><div class="lc-win"><header><b id="lcName"></b><button id="lcClose">✕</button></header><div id="lcBody"></div></div></div>
+<style>
+#scanOverlay{position:fixed;inset:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:center;padding:6vh 7vw;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at center,#00000000 42%,#02070d8c 100%);font:14px/1.5 system-ui;color:#d4f4f2}
+#scanOverlay[hidden]{display:none}
+#scanOverlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 4px);animation:scanFlicker .18s steps(2) infinite}
+#scanOverlay::after{content:"";position:absolute;left:0;right:0;top:-160px;height:160px;pointer-events:none;background:linear-gradient(transparent,#7ff3ff1a 80%,#7ff3ff40);animation:scanDown 3.4s linear infinite}
+@keyframes scanDown{to{top:100%}}
+@keyframes scanFlicker{50%{opacity:.82}}
+@keyframes scanGlitch{0%{transform:translate(-4px,0);text-shadow:4px 0 #ff5825,-4px 0 #7ff3ff}40%{transform:translate(3px,1px);text-shadow:-3px 0 #ff5825,3px 0 #7ff3ff}100%{transform:none;text-shadow:none}}
+.scanMain,#scanList,#scanLog{position:relative;z-index:1}
+.scanMain{display:grid;justify-items:center;gap:14px}
+#scanOverlay small{font:11px monospace;letter-spacing:2px;color:#7ff3ff;text-transform:uppercase}
+#scanOverlay h2{font:400 clamp(26px,3.2vw,42px) system-ui;margin:0;color:white;letter-spacing:1px;justify-self:start}
+#scanOverlay.identified h2{animation:scanGlitch .5s steps(4) 2}
+#scanCanvas{width:min(54vh,500px);height:auto;display:block}
+.scanBarWrap{width:min(54vh,500px);justify-self:center}
+.scanBar{height:3px;background:#ffffff1c;border-radius:2px;overflow:hidden}
+.scanBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ff3ff,#ffad52);box-shadow:0 0 10px #7ff3ff}
+.scanFoot{display:flex;justify-content:space-between;font:12px monospace;color:#8fb8bf;margin-top:8px}
+#scanList{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid #7ff3ff40}
+#scanList li{position:relative;padding:14px 0 14px 18px;opacity:.3;transition:opacity .35s}
+#scanList li.on{opacity:1}
+#scanList li::before{content:"";position:absolute;left:-27px;top:20px;width:9px;height:9px;border:1px solid #7ff3ff;background:#03090f;transform:rotate(45deg)}
+#scanList li.on::before{background:#7ff3ff;box-shadow:0 0 12px #7ff3ff}
+#scanList b{display:block;font:500 12px monospace;letter-spacing:1.6px;text-transform:uppercase;color:#7ff3ff}
+#scanList span{font-size:16px;color:#e9fffb}
+#scanList li:not(.on) span{color:#9fb5bb}
+#scanLog{position:absolute;left:4vw;bottom:4vh;margin:0;font:11px/1.45 monospace;color:#7ff3ff80;white-space:pre;z-index:1}
+</style>
+<div id="scanOverlay" hidden>
+<div class="scanMain">
+<small id="scanCode">Deep survey</small>
+<h2 id="scanTitle">Scanning</h2>
+<canvas id="scanCanvas" width="560" height="560"></canvas>
+<div class="scanBarWrap"><div class="scanBar"><i id="scanFill"></i></div><div class="scanFoot"><span id="scanPct">0%</span><span id="scanStatus">Calibrating sensor array</span></div></div>
+</div>
+<ol id="scanList"></ol>
+<pre id="scanLog"></pre>
+</div>
 <div id="dex" hidden><section><nav>Planetdex <small id="count"></small><button id="filterToggle" class="on" aria-pressed="true" onclick="toggleFilters()">Filters: on</button><button onclick="closeDex()">Close　 J</button></nav><aside id="entries"></aside><article id="entry"></article></section></div>
 
 <script>
@@ -698,7 +739,7 @@ function samplePanel(w,locked=false){
  ['Animals',fauna,found?found+' / '+species.length+' tagged. Shoot a new species.':'Shoot wildlife. A core can confirm absence.',species.length?found+' species':'None detected'],
  ['Rock types',rocks===3,rocks+' / 3 logged. Shoot separate boulders.','3 types logged']]
  const n=rows.filter(r=>r[1]).length
- return '<div class="fieldKit"><div><b>Field samples</b><small>'+(locked?'Awaiting landing':n+' / 5 complete')+'</small></div><div class="sampleGrid">'+rows.map(([title,ok,hint,result])=>'<div class="'+(ok?'collected':'pending')+'"><strong>'+(ok?'✓ ':'◇ ')+title+'</strong><span>'+(locked?'Locked':ok?result:hint)+'</span></div>').join('')+'</div><p>'+(locked?'Touch down to begin the survey.':complete?'Survey complete · Atlas available':'Complete the five surveys to open the illustrated Atlas.')+'</p></div>'
+ return '<div class="fieldKit"><div><b>Field samples</b><small>'+(locked?'Awaiting landing':n+' / 5 complete')+'</small></div><div class="sampleGrid">'+rows.map(([title,ok,hint,result])=>'<div class="'+(ok?'collected':'pending')+'"><strong>'+(ok?'✓ ':'◇ ')+title+'</strong><span>'+(locked?'Locked':ok?result:hint)+'</span></div>').join('')+'</div><p>'+(locked?'Touch down to begin the survey.':complete?'Survey complete':'Collect samples to fill in this record.')+'</p></div>'
 }
 function publicSite(w,s){
  if(!s||s.id==='ship'||s.id==='sky')return s
@@ -768,6 +809,7 @@ let h=7/mark;piece(0,.7+(j+.5)*h,9*(mark-j)/mark,h*.96,j%3?0:1)}
 if(motif===5)for(let d of [-1,1]){
 for(let a of [-1,1])piece(d*2.35+a*1.94,3,.63,5.6)
 for(let j=0;j<=12;j++)piece(d*2.35+1.94*cos(j*pi/12),5.7+2*sin(j*pi/12),.76,.76,j===6?1:2,true)}}
+function dexCase(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 function recordHTML(w,index){
 let i=0,rand=()=>hash2(w.id,++i,1751),pick=a=>a[Math.floor(rand()*a.length)],int=(a,b)=>a+Math.floor(rand()*(b-a+1))
 let [sea,ground,shade,accent,sky]=w.palette
@@ -836,7 +878,6 @@ else specimen+=path('M0 -6Q16 -33 36 -25Q34 4 6 6Q34 -2 23 23Q6 26 0 6',ground,a
 specimen+='</g>'}
 specimen+=path('M55 81Q40 48 55 31Q70 48 55 81',accent)+circle(55,31,6,accent)}
 let pop=int(4,830),kind=w.culture?['is tonal','pairs whistles','uses separate'].findIndex(t=>w.tradition[2].startsWith(t)):w.tradition[0].startsWith('The ancestors')?0:w.tradition[0].startsWith('Each')?1:2
-let cityPlate,objectPlate,relic
 function citizens(){
 let seed=0,r=()=>hash2(w.id,++seed,66812),level=w.civ
 let rect=(x,y,b,h,c)=>`<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="${c}"/>`
@@ -915,9 +956,8 @@ art+=rect(x,24+j*8,7.5,7.5,j===stripe?sky:j===stripe+1?sea:abs(j-stripe)>3?groun
 for(let k=0;k<7;k++)art+=path('M'+(44+k*22)+' 17l8 6 8 -6','none',gold,2)
 art+=circle(157,46,9,gold)+circle(157,46,4,shade)}
 let title=w.culture?.craft[0]||['Ancestral rain bowl','Wind-tuned stone towers','Woven seasonal map'][kind]
-cityPlate=town;objectPlate=art;relic=title
 return `<div id="society"><small>Citizens　 /　${w.name}　 ·　${w.stage}</small><h2>The ${w.people} people</h2>
-<div class="residents"><figure><canvas id="citizen" width="720" height="620"></canvas><figcaption>${w.folk[0]}</figcaption></figure>
+<div class="residents"><figure><canvas id="citizen" width="720" height="620"></canvas><figcaption>${dexCase(w.folk[0])}</figcaption></figure>
 <figure>${svg(600,254,town)}<figcaption>${w.culture?.settlement||['Kin lodges','City league','Continental hub','Sky city'][level]}　 /　${w.p[0]}</figcaption></figure></div>
 <p>These ${w.folk[0]} communicate through ${w.folk[1]}. ${w.folk[2]} The ${w.people} language ${w.tradition[2]} ${w.culture?.work||''}</p>
 <div class="custom">${svg(228,166,art)}<div><small>Beliefs &amp; material culture</small><h4>${title}</h4>${w.tradition[0]} ${w.tradition[1]}</div></div></div>`}
@@ -926,158 +966,114 @@ let culture=w.life!==4?'':citizens()+`<div class="data">${stat('Population',[pop
 let gases=w.air.replace(' and ',', ').split(', '),main=int(68,83),shares=gases.length===3?[main,98-main,2]:[main,100-main]
 if(w.air.includes('traces')){shares=[99.95,.05];gases[1]='methane'}
 let gas=gases.map((g,i)=>'<div class="gas"><span>'+g[0].toUpperCase()+g.slice(1)+'</span><em><i style="width:'+shares[i]+'%;background:'+[sky,accent,ground][i]+'"></i></em>'+shares[i]+'%</div>').join('')
-// A landscape is the junction between the sky survey and the two surface branches.
+// Full-art Atlas. Every layer uses the same seed, independent of survey progress.
 function atlas(){
-let fauna=catalog(w).filter(s=>s.type!=='people'),civil=w.life===4
-let h=civil?953:fauna.length?706:670
-let teal='#99e7db',amber='#ffd6a2',white='#eff8f6',dim='#adc6ce'
-let label=(x,y,t,c=white,size=16,align='middle')=>`<text x="${x}" y="${y}" text-anchor="${align}" fill="${c}" font-family="system-ui" font-size="${size}">${t}</text>`
-let tag=(x,y,t,c=teal)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="monospace" font-size="13" letter-spacing="2">${t}</text>`
-let thread=(d,c=teal)=>path(d,'none',c+'82',1.45)
-let pin=(x,y,c=teal)=>circle(x,y,5,'#102733','stroke="'+c+'" stroke-width="1.5"')+circle(x,y,1.8,c)
-let inset=(x,y,k,body)=>`<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`
-let sample=(i,x,y,b)=>`<image data-sample="${i}" x="${x-b/2}" y="${y-b*.33}" width="${b}" height="${b*.66}"/>`
-let a='<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#abe9ed25"/></pattern><clipPath id="window15"><rect x="0" y="156" width="800" height="146"/></clipPath></defs><rect width="800" height="100%" fill="url(#dots)"/>'
-for(let x of [136,400,664])a+=thread('M'+x+' 127V173')
-a+=tag(136,29,'ORBIT')+tag(400,29,'ATMOSPHERE')+tag(664,29,'CLIMATE')
-a+=thread('M46 63Q136 33 226 63')+circle(136,53,13,ground)+path('M124 53q12 -10 24 0q-10 18 -24 0',shade)
-if(w.rings)a+=path('M115 58l42 -10','none',amber,3)
-orb.moons.forEach((m,k)=>{let u=.5+(k%2?1:-1)*(.17+.095*Math.floor(k/2)),x=46+180*u;a+=circle(x,63-60*u*(1-u),4+m.radius*15,'#'+m.color.getHexString())})
-a+=label(136,96,moons+' moon'+(moons===1?'':'s')+' · '+w.day+' h day')+label(136,117,w.rings?orb.ringName:'No rings',dim,14)
-let start=298
-gases.forEach((g,k)=>{let width=204*shares[k]/100;a+=path('M'+start+' 57h'+max(1,width-2),'none',[sky,accent,ground][k],12);start+=width})
-a+=label(400,96,gases[0][0].toUpperCase()+gases[0].slice(1)+' '+shares[0]+'%')+label(400,117,gases.slice(1).map(g=>g[0].toUpperCase()+g.slice(1)).join(' · '),dim,14)
-a+=circle(664,54,14,amber)
-for(let k=0;k<4;k++)a+=circle(649+k*13,63,8+5*sin(k),k%2?sky:'#d5eef3')
-a+=label(664,96,w.thermal+' °C · '+w.climate)+label(664,117,w.g+' g · '+w.radius.toLocaleString()+' km',dim,14)
-a+='<g clip-path="url(#window15)">'+inset(0,156,8/7,frame.replaceAll('day','atlasDay'))+'</g>'
-for(let x of [136,400,664])a+=pin(x,156)
-let zones=w.p.slice(6)
-zones.forEach((z,i)=>{let x=800*(i+.5)/zones.length;a+=pin(x,302)+label(x,328,z,white,15)})
-a+=thread('M400 338V347H194Q175 347 175 366',amber)+thread('M400 338V347H577Q596 347 596 366')+pin(400,347)
-a+=tag(175,387,'GEOLOGY',amber)+tag(596,387,'BIOSPHERE')
-a+=label(175,415,w.p[0])+label(596,415,civil?"Animal communities":w.stage)
-a+=label(175,438,w.age+' billion yr · '+orb.tect.x+' plates',dim,14)
-a+=label(596,438,fauna.length?fauna.length+' species · '+flora:w.life?dominant:'Mineral sample',dim,14)
-// Strata have proportional thickness, with matching mineral keys.
-let depth=466
-pct.forEach((v,k)=>{
-let thick=v*1.41,base=depth+thick,c=[ground,shade,accent][k]
-let edge=y=>'M35 '+y+'q38 -16 74 0t74 0'
-a+=path(edge(depth)+'v'+thick+'q-36 16 -74 0t-74 0Z',c)
-for(let i=1;i<5;i++)a+=path(edge(depth+thick*i/5),'none',i%2?'#ffffff36':'#09141a35',1.7)
-let y=depth+thick/2
-a+=thread('M153 '+(y+6)+'H203',amber)+pin(153,y+6,amber)+label(211,y+11,v+'% '+w.p[k+1],white,14,'start')
-depth=base})
-a+=label(175,651,orb.featureName,amber,15)
+const fauna=catalog(w).filter(s=>s.type!=='people'),civil=w.life===4,green=w.life>=2,microbial=w.life===1
+const cold=[3,8].includes(w.form),dry=[0,5,7,10].includes(w.form),f=w.form
+let step=0,r=()=>hash2(w.id,++step,394743),N=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
+const tone=(a,b,t)=>'#'+C(a).lerp(C(b),t).getHexString()
+const rockTint=w.strata?.tint||accent,petal=w.petals||accent
+const twilight=cold?'#eb97a2':dry?'#ee7758':w.sunset?'#f68f86':'#69bbd0'
+const crest=tone(twilight,sky,.24),bank=tone('#428a84',green?ground:rockTint,cold?.16:.58)
+let P=(d,c='none',s='none',w=1)=>'<path d="'+d+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>',O=(x,y,b,c,s='none',w=1,h=b)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+b+'" ry="'+h+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>',G=(x,y,k,v,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+k+')">'+v+'</g>'
+const I=(key,x,y,b,a=0)=>G(x,y,1,'<image '+(key==='world'?'data-world=""':'data-sample="'+key+'"')+' x="'+(-b/2)+'" y="'+(-b/2)+'" width="'+b+'" height="'+b+'"/>',a)
+const B=(x,y,b,h,c)=>P('M'+x+' '+y+'h'+b+'v'+h+'h-'+b+'Z',c)
+const gold='#ffce86',milk='#fff2ca',night='#06192b',deep='#0e3245',mint='#a5fae7',ice='#a9e3f2',u=id=>'url(#'+id+')'
+let grad=(id,colors,rad=false)=>'<'+(rad?'radialGradient':'linearGradient')+' id="'+id+'" '+(rad?'':'x2="0" y2="1"')+'>'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</'+(rad?'radialGradient':'linearGradient')+'>'
+let defs=grad('dawn',[night,tone('#103656',sky,.11),tone('#68699a',sky,.37),crest,dry?'#ffb375':'#ffcf98',milk])
+ +grad('sea',['#ffdfae',tone('#74c1d5',sea,.27),tone('#248895',sea,.57),tone('#0d3954',sea,.22),night])
+ +grad('aura',['#91fdfbaa','#61ebff52','#4bceff00'],true)+grad('light',['#fff9b8','#ffce9744','#ffdc9c00'],true)
+ +grad('glacier',[milk,cold?'#81fff2':rockTint,cold?'#12a9b5':tone(rockTint,shade,.45),'#215485'])
+let star=(x,y,k,c=milk)=>G(x,y,k,P('M0 -10L1 -1 7 0 1 1 0 10 -1 1 -7 0 -1 -1Z',c))
+let starfield=(n,h)=>N(n,i=>{let x=r()*800,y=r()*h;return i%23?O(x,y,r()*1.25,i%4?'#fffbd49c':ice):star(x,y,.4+r())})
+let pine=(x,y,b,c)=>G(x,y,b/100,P('M-3 0L-2 -18H-24L-10 -38H-19L-7 -59H-13L0 -100L13 -59H7L19 -38H10L24 -18H2L3 0Z',c)+P('M0 -100L13 -59H7L19 -38H10L24 -18H0Z','#000e2438'))
+function peaks(y,c,d,n,h){
+let s=''
+for(let j=0;j<=n;j++){
+let x=j*850/n-30,l=h*(.25+.75*r()),b=900/n*(.8+r())
+if([1,5,10].includes(f)){
+s+=G(x,y,1,P('M-'+b+' 0Q0 -'+(l*1.35)+' '+b+' 0Z',c)+P('M0 -'+(.675*l)+'Q'+b*.47+' -'+l*.66+' '+b+' 0H0Z',d))
+}else if([0,6,9].includes(f)){
+s+=G(x,y,1,P('M-'+b+' 0L-'+b*.43+' -'+l+'h'+b*.83+'L'+b+' 0Z',c)+P('M0 -'+l+'h'+b*.4+'L'+b+' 0H0Z',d))
+}else s+=G(x,y,1,P('M-'+b+' 0L0 -'+l+' '+b+' 0Z',c)+P('M0 -'+l+'L'+b+' 0H'+b*.15+'L-'+b*.12+' -'+l*.34+'Z',d)+P('M-'+b*.36+' -'+l*.64+'L0 -'+l+' '+b*.23+' -'+l*.77+' '+b*.012+' -'+l*.88+' -'+b*.24+' -'+l*.62+' -'+b*.23+' -'+l*.73+'Z','#fff2deae'))}
+return s}
+function settlement(){
+let style=w.civ===0?0:(w.culture?.style??w.civ)
+let buildings=N(19,i=>{
+let b=7+r()*16,h=(36+r()*117)*(1-Math.abs(9-i)*.067)*[.79,.94,1.22,1.61][w.civ]
+let tower=P('M-'+b+' 0V-'+h+'L0 -'+(h+15)+' '+b+' -'+h+'V0Z','#3b4966')+B(0,-h,b,h,'#12244277')
+let roof=style===0?P('M-'+(b+5)+' -'+h+'h'+(2*b+10)+'L0 -'+(h+22)+'Z','#db9667')
+ :style===1?O(0,-h,b*1.4,petal,'none',1,b*.8)
+ :style===2?N(3,j=>B(-b-4,-h+j*7,b*2+8,3,ice))
+ :P('M-'+b+' -'+h+'l'+b*.4+' -44 '+b*.6+' 30 '+b*.6+' -30 '+b*.4+' 44Z',gold)
+return G(i*12-109,0,1,tower+roof+N(Math.floor(h/10),j=>B(-b*.74,-h+6+j*8,3,4,j%2?milk:gold)))})
+return G(584,567,.94,buildings+P('M-142 0L-64 -18 50 -11 138 0Z',deep))}
+let birds=(x,y,k,c=night)=>G(x,y,k,N(10,i=>G(10*i,12*r()-i*2,r()*.6+.32,P('M-10 -4Q-4 -5 0 0Q5 -7 13 -6L1 3Z',c))))
+let water=(y,h)=>B(0,y,800,h,u('sea'))+N(175,j=>B(800*r(),y+h*r(),2+r()*57,1.3,'#fffada59'))
+let jewel=(x,y,k,a)=>G(x,y,k,P('M-12 0L-18 -66 0 -100 17 -70 12 0Z',u('glacier'))+P('M-12 0L0 -64 0 -100 17 -70 12 0Z','#122f5c55')+P('M-18 -66L0 -100V-61Z',milk),a)
+let cluster=(x,y,k)=>G(x,y,k,N(7,i=>jewel((i-3)*13,-r()*8,.44+r(),i*13-39)))
+let grass=(x,y,k,c)=>G(x,y,k,N(8,i=>G(0,0,.4+r(),P('M0 0L-4 -16 0 -34 4 -14Z',c),i*18-65)))
+let flower=(x,y,k,c)=>G(x,y,k,P('M0 0Q2 -20 -6 -37','none',mint,1.7)+N(5,i=>G(-6,-37,1,O(0,-6,4,c,'none',1,7),i*72))+O(-6,-37,3.8,gold))
+function fringe(x,y,b){
+if(!green)return G(x,y,b/100,P('M-22 0L-14 -36 2 -52 16 -45 25 0Z',deep)+P('M2 -52L16 -45 25 0H8Z',shade))
+if(cold||w.id===origin)return pine(x,y,b,deep)
+if(flora==='balloon moss')return B(x-2,y-b*.7,4,b*.7,deep)+O(x,y-b*.69,b*.19,deep,'none',1,b*.29)+O(x,y-b*.97,b*.08,petal)
+if(flora==='glass reeds')return grass(x,y,b/40,deep)
+return plant(x,y,b,deep)}
+// Orbit dissolves into a sunset over a distant shore.
+const cx=258+82*r(),cy=238+24*r(),diam=w.rings?680:512
+let s=B(0,0,800,565,u('dawn'))+starfield(360,337)+O(cx,cy,357,u('aura'))+I('world',cx,cy,diam)
+if(moons){
+s+=G(cx,cy,1,O(0,0,485,'none','#ffe5bc88',1,106)+O(0,0,462,'none','#ffe5bc44',2,96),-21)
+orb.moons.forEach((m,i)=>{
+let x=[624,726,570,98,692,63,742,524][i],y=[173,74,55,96,266,233,193,288][i],b=8+93*m.radius
+let color=tone('#'+m.color.getHexString(),gold,.28)
+s+=O(x,y,b,color)+P('M'+x+' '+(y-b)+'a'+b+' '+b+' 0 0 1 0 '+2*b+'q-'+b*1.18+' -'+b+' 0 -'+2*b,'#2120449c')})}
+let sx=541+r()*124
+s+=O(sx,433,192,u('light'))+O(sx,433,67,milk)
+if(stars===2)s+=O(sx+80,395,22,gold)
+s+=N(20,i=>G(r()*870-90,302+r()*140,.35+r()*.65,P('M-120 0L0 -6 33 -21 67 -8 146 -5 189 0Z','#fff3cb54')))
+let height=[164,88,254,196,98,132,205,172,212,214,124,112][f]
+s+=peaks(540,tone(crest,'#ffb79b',.26),tone(crest,shade,.22),9,height)+peaks(545,tone('#9b789a',sky,.18),'#696992',7,height*.89)+peaks(562,tone('#5e6884',shade,.2),'#385674',11,height*.56)
+if(civil)s+=settlement()
+s+=water(561,559)
+if(fauna.length)s+=birds(386,391,1.8)
+s+=N(48,i=>B(550+r()*70,562+r()*114,r()*67,2,'#fff0c1a8'))
+s+=P('M0 525L208 585 306 678 0 728Z','#22485a')+N(42,i=>fringe(i*7,580+i*2.35,40+r()*123-i*.84))
+s+=P('M800 536L720 617 539 678 800 709Z',deep)+N(23,i=>fringe(800-i*8,610+i*3,40+(22-i)*6*r()))
+s+=P('M0 578L134 656 345 684 580 754 410 783 0 766Z',bank)+P('M0 711L239 686 373 712 588 757 422 797 0 866Z','#174553')
 if(fauna.length){
-let picks=[0,2,fauna.length>8?8:4,fauna.length-1]
-a+=thread('M596 450V643M596 465H491V476M596 465H699V476M596 574H491V585M596 574H699V585')
-picks.forEach((i,j)=>{
-let x=j%2?699:491,y=j<2?513:622
-a+=pin(x,y-38)+sample(i,x,y,112)+label(x,y+48,fauna[i].name,white,14)})
-
-}else{
-a+=circle(596,547,91,'none','stroke="#83ebdf75" stroke-dasharray="2 6"')+inset(513,464,1.51,specimen)
-for(let x of [464,728])a+=thread('M'+x+' 547h'+(x<596?41:-41))+pin(x,547)}
-// A continuous field vignette, drawn from the same world and species as the plates.
-if(w.life){
-let y=fauna.length?694:660,n=0,r=()=>hash2(w.id,++n,48296)
-let ink='#102432',sunlight='#fff4bc',bloom=w.petals||accent,micro=w.life===1,fungi=flora==='cup fungi'
-let stroke=(d,c,b=1)=>path(d,'none',c,b)
-let trace=d=>'<g stroke-dasharray="3 5">'+stroke(d,'#fffada',1.6)+'</g>'
-let scene='<defs><linearGradient id="ecoSky" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="#ffe2b7"/></linearGradient><clipPath id="ecoEdge"><rect width="800" height="160" rx="10"/></clipPath></defs><g clip-path="url(#ecoEdge)"><rect width="800" height="160" fill="url(#ecoSky)"/>'
-scene+=circle(72,34,32,'#fff5b72b')+circle(72,34,21,sunlight)
-if(stars===2)scene+=circle(102,22,9,sunlight)
-for(let j=0;j<2;j++){
-let d='M0 160'
-for(let x=0;x<=820;x+=41)d+='L'+x+' '+(77+22*j-r()*(j?27:51))
-scene+='<g opacity="'+(j?.56:.26)+'">'+path(d+'V160Z',j?shade:ground)+'</g>'}
-scene+=path('M0 104H800V160H0Z',sea)
-for(let k=0;k<52;k++)scene+=stroke('M'+r()*800+' '+(105+r()*54)+'h'+(4+r()*24),'#ffffff42')
-if(micro){
-let c=w.cellTint||accent,chain=w.micro.includes('chain'),amberCell=w.micro.includes('amber')
-scene+=path('M0 73L100 82 198 116 375 131 528 118 682 78 800 72V160H0Z',shade)
-for(let i=0;i<100;i++){
-let x=r()*800
-scene+=circle(x,79+50*sin(x*pi/800)+r()*6,r()*3.5,c)}
-let task=chain?'Filament growth':amberCell?'Sulfur storage':w.micro.includes('dark')?'UV shielding':w.micro.includes('copper')?'Metal oxidation':'Colony growth'
-for(let i=0;i<3;i++){
-let x=136+i*264
-scene+=circle(x,80,54,ink,'stroke="#d9fff3" stroke-width="2"')
-if(!i){
-for(let j=0;j<5;j++)scene+=stroke('M'+(x-28+j*14)+' 50v18l-3 -4m3 4l3 -4',amber,1.5)
-scene+=circle(x,92,22,c)+circle(x-6,88,9,shade)}
-else for(let j=0;j<(i===1?10:2);j++){
-let u=i===1?x+34*cos(j*2.4):x+16*(j?1:-1),v=i===1?80+26*sin(j*2.4):80
-scene+=circle(u,v,i===1?11:21,c)+circle(u-3,v-3,5,ink)+circle(u+4,v+4,3,sunlight)}
-if(i===2)scene+=stroke('M664 60v40',ink,2)}
-}else{
-scene+=path('M0 106L166 96 298 110 409 107 576 142 498 160H0Z',ground)+path('M0 127L109 115 289 128 416 121 552 147 481 160H0Z',shade)
-for(let j=0;j<24;j++)scene+=plant(r()*90,110+r()*26,16+r()*70,j%2?ink:shade)
-for(let j=0;j<3;j++){
-let x=124+j*24,h=[59,80,48][j]
-scene+=plant(x,128,h,ink)
-if(fungi)scene+=inset(x,128-h*.79,h/40,path('M-16 0Q0 -17 16 0Q0 6 -16 0',bloom))
-else for(let d of [-1,1])scene+=inset(x,128-h*.72,d===1?1:.86,path('M0 0l'+d*11+' -16 '+d*12+' -3L'+d*13+' -4Z',bloom))}
-if(fungi){
-for(let k=0;k<25;k++)scene+=circle(153+r()*86,53-r()*33,1+r(),sunlight)
-}else scene+=stroke('M90 42l29 14m-8 0h8l-4 -7M96 32l34 7m-6 -5l6 5 -8 2',sunlight,2)
+let y=w.crawler?666:530
+s+=I(0,269,y,231)+I(0,394,y+37,117)
+if(civil)s+=I('citizen',102,631,226)
+else s+=I('plant',101,615,235)
+}else if(green){
+s+=I('plant',129,608,298)+I('plant',262,656,169)
+if(w.partner)s+=I('partner',379,668,169)
+}else s+=cluster(166,687,1.38)+cluster(322,703,.62)
+if(green)s+=N(27,i=>grass(i*18,718+r()*28,.45+r(),i%2?'#318d87':'#0d3641'))+N(22,i=>flower(133+r()*225,702+r()*58,.39+r()*.46,i%2?milk:petal))
+s+=P('M0 733L226 767 391 741 544 763 469 793 327 837 279 981 0 1070Z','#12273c')+P('M0 761L192 798 365 775 475 786 348 811 248 856 0 816Z',tone('#995e60',ground,.23))+P('M0 826L234 875 347 846 268 934 0 972Z',tone('#554362',shade,.39))
+if(fauna.length)s+=N(3,i=>I(2,602+i*66,809+i*36,127-i*19,-15))
+s+=N(45,i=>O(480+r()*290,770+r()*291,r()*3,'none','#cdfbfa77'))
+s+=P('M0 904L172 921 408 1048 583 1000 800 918V1120H0Z',night)+O(224,949,174,u('aura'))+cluster(207,983,1.47)
 if(fauna.length){
-// A pollinator follows a looping path. The bird folds its wings above a school.
-let bug=fauna[1],bird=fauna[3],fish=fauna[2]
-if(w.crawler){
-let coat=fauna[0].color
-for(let j=0;j<14;j++){
-let x=393+r()*63
-scene+=path('M'+x+' 135l-5 -'+(19+r()*22)+' 12 23v20Z',j%2?ink:bloom)}
-let grazer=path('M-42 -38L-31 -60 21 -62 43 -46 33 -23 -25 -22Z',coat)+path('M-42 -38L33 -23 -25 -22Z',ink)
-for(let x of [-30,-5,23])grazer+=stroke('M'+x+' -32l-4 18 2 14m6 -32l7 17 2 15',ink,5)
-grazer+=path('M26 -57L46 -53 68 -27 63 -18 50 -21 29 -41Z',coat)+circle(54,-35,2.7,ink)+path('M65 -27l8 6 -10 3Z',ink)
-if(w.animal==='sailbacks')grazer+=path('M-33 -59L-13 -87 24 -61Z',bloom)
-else grazer+=stroke('M52 -44l-6 -23m6 22 8 -19',ink,3)
-scene+=inset(291,120,.61,grazer)+inset(354,137,1,grazer)
-}else{
-scene+=trace('M207 58C275 0 307 79 353 49S417 30 427 65')
-for(let j=0;j<5;j++){
-let x=320+j*30,v=[98,83,100,86,74][j]
-scene+=stroke('M'+x+' 135V'+v,ink,3)
-for(let k=0;k<5;k++)scene+=circle(x+7*cos(k*1.257),v+7*sin(k*1.257),5,bloom)
-scene+=circle(x,v,4,sunlight)}
-for(let [x,v,k] of [[255,36,.67],[378,42,.86],[427,64,1]]){
-scene+=inset(x,v,k,path('M0 0L-19 -5 -21 -16 -8 -14ZM0 0L4 -17 15 -20 12 -5Z',bug.color,ink,1.4)+path('M-5 -7L4 0 4 6 -3 1Z',ink)+circle(4,4,2,amber))}
-}
-scene+=trace('M519 12Q597 5 630 58')
-scene+=path('M640 71L588 60 616 55 603 24 637 42 649 63 670 77 643 74Z',ink)+path('M640 65L608 30 633 43 649 63Z',bird.color)+path('M651 70L638 37 651 20 659 52Z',bird.color)+path('M664 72L680 97 657 77Z',amber)+circle(657,71,2,white)
-for(let [x,v,k] of [[681,114,1],[728,130,.78],[638,139,.65],[775,116,.58]]){
-scene+=inset(x,v,k,path('M-20 0L-6 -8 13 -2 23 -10 23 9 13 2 -7 7Z',fish.color)+path('M-5 -6L3 -13 8 -4Z',shade)+circle(-11,-1,2,ink))}
-scene+=stroke('M655 105q24 -5 48 0M669 102l-6 -8m22 8 5 -6',white,1.6)
-}else{
-for(let j=0;j<8;j++)scene+=plant(300+j*20,129,24+r()*62,j%2?shade:ink)
-scene+=trace('M350 60Q416 7 514 65T694 95')
-for(let i=0;i<18;i++){
-let x=369+i*18,v=55-23*sin(i*.34)+i*2
-scene+=circle(x,v,2.6,sunlight)+stroke('M'+x+' '+v+'l7 -6',white)}
-for(let j=0;j<5;j++)scene+=plant(606+j*33,145,17+r()*27,bloom)
-scene+=path('M528 160L658 134 800 122V160Z',shade)
-}
-for(let j=0;j<65;j++){
-let x=r()*499
-scene+=path('M'+x+' 160l-5 -'+(6+22*r())+' 10 20v16Z',ink)}
-}
-scene+='</g>'
-if(fauna.length)a+=thread('M596 643V680Q596 689 587 689H409Q400 689 400 696')+pin(596,574)
-a+=tag(400,y+20,micro?'MICROBIAL LIFE':'ECOSYSTEM')+inset(0,y+36,1,scene)
-h+=220
-}
-if(civil){
-a+='<g transform="translate(0 260)">'+thread('M400 666V716')
-a+=tag(400,737,'THE '+w.people.toUpperCase()+'  /  '+w.stage.toUpperCase())
-a+=thread('M400 748V757H110V773M400 757H690V773')+pin(400,757)
-a+=sample('citizen',110,825,177)+inset(260,768,.465,cityPlate.replaceAll('twilight','atlasDusk'))+inset(614,771,.67,objectPlate)
-a+=label(110,908,w.folk[0],white,14)+label(400,908,w.culture?.settlement||w.stage)+label(690,908,relic,amber,14)
-a+=label(110,931,w.folk[1].replace('chords played on shell ridges','Shell chords'),dim,13)+label(400,931,w.culture?.authority||'Local government',dim,13)+label(690,931,w.culture?.craft[1]||['Ancestor worship','Mountain animism','Ancestral rites'][kind],dim,13)+'</g>'}
-return svg(800,h,a)}
+// Pair a bottom dweller with a second species from this world's catalog.
+let bottom=fauna.findIndex(a=>[2,3,6].includes(a.id))
+if(bottom<0)bottom=5
+let other=fauna.findIndex((a,i)=>i!==bottom&&[2,3,6].includes(a.id))
+if(other<0)other=6
+s+=I(other,456,981,175)+I(bottom,673,958,190)
+}else if(microbial){
+// Enlarged cells cluster along a seam in the submerged rock.
+let cell=w.cellTint||accent
+s+=O(572,924,199,u('aura'))+N(32,i=>{
+let x=436+r()*274,y=962-.32*(x-436)+r()*75,b=6+21*r()
+return O(x,y,b,cell+'75',cell,1.6)+O(x-b*.24,y-b*.05,b*.48,deep)+O(x+b*.5,y-b*.25,b*.16,milk)})
+}else s+=cluster(647,1002,1.2)+cluster(492,1030,.56)
+if(green)s+=N(55,i=>grass(i*15,1137,1+r()*3,night))+N(50,i=>flower(r()*800,1122,r()*1.9,i%2?gold:petal))
+else s+=N(27,i=>G(i*34,1120,.4+r(),P('M-40 0L-29 -53 3 -63 42 -26 52 0Z',deep)+P('M-29 -53L3 -63 42 -26Z',shade)))
+s+=N(27,i=>star(r()*400,850+r()*207,r()*.8,mint))
+return svg(800,1120,'<defs>'+defs+'</defs>'+s)}
 function surveySection(w,orb){
 const c=112,R=46,orbitR=i=>R+12+i*7,hex=v=>'#'+v.getHexString()
 let map=''
@@ -1099,7 +1095,8 @@ let fact=(k,label,value)=>`<button class="fact" data-fact="${k}" aria-pressed="f
 let facts=fact('layout','Layout',orb.layout)+fact('plates','Tectonic plates',n)+fact('feature','Surface feature',orb.featureName)+fact('moons','Moons',moonCount||'None')
 let factNotes=['layout','plates','feature','moons'].map(k=>`<div class="factNote" data-note="${k}" hidden><p>${notes[k]}</p></div>`).join('')
 return `<div class="survey"><h3>Planet survey</h3><div class="surveyTop">${svg(224,224,map,'surveyMap')}<div class="facts">${facts}</div></div>${factNotes}</div>`}
-const {d,species,plants,found,rocks,flora:floraKnown,bio,complete}=surveyData(w)
+if(!landed(w))return {atlas}
+const {d,species,plants,found,rocks,flora:floraKnown,bio}=surveyData(w)
 const locked='<span class="pending">◇ Locked</span>',cultureReady=w.life===4&&rocks===3
 const plantNote=w.id===origin?'Layered crowns shade the creek banks. Moss grows beneath the grove canopy.':({
  'cup fungi':'Broad caps shelter a second, smaller tier of growth.',
@@ -1110,27 +1107,27 @@ const plantNote=w.id===origin?'Layered crowns shade the creek banks. Moss grows 
  'balloon moss':'A swollen crown supports a smaller growth at its tip.'
 })[flora]||'Growth forms dense patches around the local beds.'
 const dominantReady=species.length?d.animal_main:floraKnown
-let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView" ${complete?'':'disabled title="Complete the field survey first"'}><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
+let infoHTML=`<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Record ${String(index+1).padStart(3,'0')}　 /　${book[index].date}</small>
 <div class="title"><h1>${w.name}</h1>${system}</div>
 ${w.p[0]}　 ·　${bio?w.stage:'Survey in progress'}<p>${stars===2?'Binary system':star}　 ·　Orbit ${pos} of ${planets}　 ·　${moons} moon${moons===1?'':'s'}</p></div></div>
-<div id="atlas" hidden></div><div id="info">
+
 <div class="stats">${stat('Planet age',w.age+' billion yr')+stat('Gravity',w.g+' g')+stat('Temperature',w.thermal+' °C')+stat('Local day',w.day+' h')}</div>
 ${samplePanel(w)}
 <div class="links">${cultureReady?'<button id="peopleLink">Citizens &amp; culture　↓</button>':''}${species.length?'<button id="animalsLink">Wildlife records　↓</button>':''}</div>
-<div class="stats">${stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominantReady?dominant:locked)+stat('Weather',d.air?w.climate:locked)+stat('Rings',w.rings?orb.ringName:'None')}</div>
-<div class="columns"><div><h3>Surface sample</h3>${d.core?'<div class="sample">'+svg(74,105,core)+'<div>'+pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+(d['rock'+k]?w.p[k+1]:'Unknown mineral '+(k+1))+'</p>').join('')+'</div></div>':locked}</div>
+<div class="stats">${stat('Radius',w.radius.toLocaleString()+' km')+stat('Dominant life',dominantReady?dexCase(dominant):locked)+stat('Weather',d.air?w.climate:locked)+stat('Rings',w.rings?orb.ringName:'None')}</div>
+<div class="columns"><div><h3>Surface sample</h3>${d.core?'<div class="sample">'+svg(74,105,core)+'<div>'+pct.map((v,k)=>'<p><strong>'+v+'%</strong> '+(d['rock'+k]?dexCase(w.p[k+1]):'Unknown mineral '+(k+1))+'</p>').join('')+'</div></div>':locked}</div>
 <div><h3>Atmosphere</h3>${d.air?gas:locked}</div></div>
 <h3>Rock types　 /　${rocks} of 3</h3>
-${[0,1,2].map(i=>'<span class="mineral '+(d['rock'+i]?'':'pending')+'">'+(d['rock'+i]?w.p[i+1]:'◇ Unknown '+(i+1))+'</span>').join('')}
+${[0,1,2].map(i=>'<span class="mineral '+(d['rock'+i]?'':'pending')+'">'+(d['rock'+i]?dexCase(w.p[i+1]):'◇ Unknown '+(i+1))+'</span>').join('')}
 ${rocks===3&&d.core?'<p>'+w.p[5]+'</p>':''}
 <h3>Plant life</h3>${d.plant&&plants?'<div id="plants"></div>':''}${floraKnown?(plants?'<p>'+plantNote+'</p>':'No macroscopic plants detected.'):locked}
-<h3>Habitats　 /　${w.p[0]}</h3>${svg(700,128,frame,'terrain')}<div class="labels">${w.p.slice(6).map(b=>'<span>'+b+'</span>').join('')}</div>
+<h3>Habitats　 /　${w.p[0]}</h3>${svg(700,128,frame,'terrain')}<div class="labels">${w.p.slice(6).map(b=>'<span>'+dexCase(b)+'</span>').join('')}</div>
 ${surveySection(w,orb)}
-${bio&&d.core&&d.air&&rocks===3?'<div class="bio">'+svg(110,110,specimen)+'<div><h3>Biosphere　 /　'+w.stage+'</h3>'+w.ecology+'<p>'+dominant+'</p></div></div><h3>Selection pressure　 /　'+w.niche[0]+'</h3>'+w.history:'<h3>Biosphere &amp; selection pressure</h3><span class="pending">Complete the field survey to reconstruct the ecosystem.</span>'}
+${bio&&d.core&&d.air&&rocks===3?'<div class="bio">'+svg(110,110,specimen)+'<div><h3>Biosphere　 /　'+w.stage+'</h3>'+w.ecology+'<p>'+dexCase(dominant)+'</p></div></div><h3>Selection pressure　 /　'+w.niche[0]+'</h3>'+w.history:'<h3>Biosphere &amp; selection pressure</h3><span class="pending">Complete the field survey to reconstruct the ecosystem.</span>'}
 
 <h3 id="faunaTitle">Animals　 /　${species.length?found+' of '+species.length+' sampled':d.core?'None detected':'Unconfirmed'}</h3>
 ${species.length?'<div id="plates"></div>':d.core?'No animal life detected.':locked}
-${cultureReady?culture:''}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}</div><p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
+${cultureReady?culture:''}${siteGroup(w,'Settlement sites',s=>['town','rite'].includes(s.id))}<p><button id="plot">${selected===w.id?'Clear course':'Plot return course'}</button></p>`
 return {infoHTML,atlas}}
 
 // Planetdex filters and sorts, always shown. Filter groups: chips within a group are OR-ed, groups are AND-ed. Sorts: one at a time, click to ascend, again to descend, again to clear.
@@ -1175,23 +1172,33 @@ let useAtlas=$('#entry').classList.contains('mapping')
 $('#entry').classList.remove('mapping')
 dexId=id;renderEntries()
 closeLife()
-if(!landed(w)){
-$('#entry').innerHTML='<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Visual contact</small><h1>'+planetLabel(w)+'</h1><p>Land to identify this planet and download the ship survey.</p></div></div><div class="stats pending">'+['Name','Age','Gravity','Temperature','Local day'].map(k=>'<div><small>'+k+'</small><b>—</b></div>').join('')+'</div>'+samplePanel(w,true)+'<button id="returnContact">'+(selected===id?'Clear course':'Plot course')+'</button>'
-$('#returnContact').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+planetLabel(w):'Course cleared')}
-portrait(w);$('#entry').scrollTop=0;$('#entries .active')?.scrollIntoView({block:'nearest'});return}
 let record=recordHTML(w,index)
-$('#entry').innerHTML=record.infoHTML
+let info=record.infoHTML||('<div class="summary"><canvas id="portrait" width="220" height="220"></canvas><div><small>Visual contact</small><h1>'+planetLabel(w)+'</h1><p>Land to identify this planet and download the ship survey.</p></div></div><div class="stats pending">'+['Name','Age','Gravity','Temperature','Local day'].map(k=>'<div><small>'+k+'</small><b>—</b></div>').join('')+'</div>'+samplePanel(w,true)+'<button id="returnContact">'+(selected===id?'Clear course':'Plot course')+'</button>')
+$('#entry').innerHTML=`<div class="viewSwitch" role="group" aria-label="Planetdex view"><button aria-pressed="true" id="infoView"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h8"/></svg>Info</button><button aria-pressed="false" id="atlasView"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5v3H3v3M8 8h5v3"/></svg>Atlas</button></div><div id="atlas" hidden></div><div id="info">${info}</div>`
 function switchView(map){
-if(map&&$('#atlasView').disabled)return
 let panel=$('#atlas')
 if(map&&!panel.firstChild){
 panel.innerHTML=record.atlas()
-let plates=document.querySelectorAll('#plates canvas')
-for(let image of panel.querySelectorAll('[data-sample]')){
-let key=image.dataset.sample
-const plate=key==='citizen'?$('#citizen'):plates[key]
-enableInspection(image,plate.getAttribute('aria-label'),()=>plate.click())
-image.setAttribute('href',plate.toDataURL())}}
+panel.querySelector('[data-world]').setAttribute('href',$('#portrait').toDataURL())
+const models=catalog(w),fauna=models.filter(s=>s.type!=='people')
+const plates=new Map()
+for(const image of panel.querySelectorAll('[data-sample]')){
+ const key=image.dataset.sample
+ if(!plates.has(key)){
+  const cv=document.createElement('canvas'),citizen=key==='citizen'
+  cv.width=citizen?720:460;cv.height=citizen?620:304
+  if(key==='plant'||key==='partner'){
+   const root=new T.Group()
+   growPlant(w,(...args)=>mesh(root,...args),plateCone,plateTrunk,0,0,0,7,key==='partner',w.id===origin?['#15534e','#1c7060','#369161']:null)
+   root.rotation.set(.24,.57,0,'YXZ')
+   specimenPlate(cv,root,'','')
+  }else drawSpecies(w,citizen?models.find(s=>s.type==='people'):fauna[+key],cv,true)
+  plates.set(key,{url:cv.toDataURL(),open:()=>cv.click()})
+ }
+ const plate=plates.get(key)
+ image.setAttribute('href',plate.url)
+ enableInspection(image,'Inspect in 3D',plate.open)
+}}
 $('#entry').classList.toggle('mapping',map)
 $('#info').hidden=map;panel.hidden=!map
 $('#infoView').setAttribute('aria-pressed',!map)
@@ -1214,14 +1221,15 @@ if(!site)return
 if(warp)teleport(w,site)
 else if(w.id===world.id&&nearGround()){closeDex();pinSite(site);help=true}}
 if($('#peopleLink'))$('#peopleLink').onclick=()=>$('#society').scrollIntoView({block:'start'})
-$('#plot').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+w.name+' · Use W + O in space':'Course cleared')}
+if($('#returnContact'))$('#returnContact').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+planetLabel(w):'Course cleared')}
+else $('#plot').onclick=()=>{selected=selected===id?null:id;closeDex();notify(selected?'Course set · '+w.name+' · Use W + O in space':'Course cleared')}
 portrait(w);illustrate(w);if(useAtlas)switchView(true);$('#entry').scrollTop=0;$('#entries .active')?.scrollIntoView({block:'nearest'})}
 function closeDex(){$('#entry').classList.remove('mapping');reading=false;$('#dex').hidden=true;clearInput();closeLife()}
 let lifeOpen=null
 const lifeIcons={habit:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',behaviour:'<svg viewBox="0 0 24 24"><path d="M2.5 12H7l2-5 3.5 10 2.5-6.5 1.5 1.5h5"/></svg>',goal:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>',habitat:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',seen:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',unseen:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>'}
 function toggleLife(s,site,seen){if(lifeOpen===s.name){closeLife();return}
 lifeOpen=s.name;$('#lifeCard').hidden=false
-$('#lcName').textContent=s.name
+$('#lcName').textContent=dexCase(s.name)
 $('#lcBody').innerHTML=lifeRow(lifeIcons.habit,'Habit',s.habit)+lifeRow(lifeIcons.behaviour,'Behaviour',s.behavior)+lifeRow(lifeIcons.goal,s.id!=null?'Ecological role':'Goal',s.goal.charAt(0).toUpperCase()+s.goal.slice(1))+lifeRow(lifeIcons.habitat,'Habitat',site.title)+lifeRow(seen?lifeIcons.seen:lifeIcons.unseen,'Sightings',seen?'Recorded in your field journal':'Not yet observed')}
 function lifeRow(i,label,t){return '<div class="lc-row"><span class="lc-ic">'+i+'</span><div><small>'+label+'</small><p>'+t+'</p></div></div>'}
 function closeLife(){lifeOpen=null;$('#lifeCard').hidden=true}
@@ -2090,6 +2098,115 @@ if(!inRoom){tripLatched=false;tripDeep=false;vapePuffs=0}
 let target=inRoom&&tripLatched?(tripDeep?2:1):0
 trip=trip<target?min(target,trip+dt/7):max(target,trip-dt/2.5)
 smokeUpdate(dt)}
+// Observation-deck planet scan: a cheat-style full survey of the current world. The scan spot is the rim nearest the planet window, the point the player faces on arrival.
+const scanSpot={x:0,z:-6.9},TAU=pi*2
+const nearScan=()=>state==='room'&&hypot(px-scanSpot.x,pz-scanSpot.z)<1.5
+const scanMark=mesh(room,new T.RingGeometry(.3,.4,64),new T.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:.6,depthWrite:false}),scanSpot.x,.02,scanSpot.z).rotateX(-pi/2)
+mesh(room,new T.CircleGeometry(.12,32),new T.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:.35,depthWrite:false}),scanSpot.x,.021,scanSpot.z).rotateX(-pi/2)
+const SCAN_TIME=5.4,SCAN_END=1.7
+const SCAN_STAGES=[
+ {at:.14,title:'Crust',busy:'Probing crust strata',read:w=>w.p[1]+' over '+w.p[2]},
+ {at:.34,title:'Atmosphere',busy:'Sampling atmospheric layers',read:w=>(w.climate||'open')+' air column'},
+ {at:.54,title:'Biosphere',busy:'Tracing biological signatures',read:w=>w.life>=2||w.id===origin?(w.food||'surface growth'):'no macro-life detected'},
+ {at:.74,title:'Fauna',busy:'Tagging mobile lifeforms',read:w=>catalog(w).filter(s=>s.type!=='people').length+' species catalogued'},
+ {at:.9,title:'Settlements',busy:'Indexing settlement traces',read:w=>siteList(w).length+' field sites marked'}]
+let scanning=null
+const scanCv=$('#scanCanvas'),sc=scanCv.getContext('2d')
+function drawScan(w,t,hits){
+ const W=scanCv.width,C=W/2,R=W*.27,[c0,c1,c2,c3,c4]=w.palette,rot=t*.35,sd=(w.id%97)*.37
+ sc.clearRect(0,0,W,W)
+ sc.lineWidth=1
+ for(let k=1;k<=3;k++){sc.beginPath();sc.arc(C,C,R*(1+k*.24),0,TAU);sc.strokeStyle='rgba(127,243,255,'+(.26-k*.06)+')';sc.setLineDash([4,9]);sc.stroke()}
+ sc.setLineDash([])
+ for(let k=0;k<72;k++){let a=k*TAU/72,r0=R*1.66,r1=r0+(k%6?5:13);sc.beginPath();sc.moveTo(C+cos(a)*r0,C+sin(a)*r0);sc.lineTo(C+cos(a)*r1,C+sin(a)*r1);sc.strokeStyle='rgba(127,243,255,.45)';sc.stroke()}
+ for(let k=0;k<22;k++){let a0=t*1.5-k*.045,a1=a0-.045;sc.beginPath();sc.moveTo(C,C);sc.arc(C,C,R*1.6,a1,a0);sc.closePath();sc.fillStyle='rgba(127,243,255,'+(.05*(1-k/22))+')';sc.fill()}
+ let g=sc.createRadialGradient(C-R*.38,C-R*.42,R*.05,C,C,R)
+ g.addColorStop(0,c1);g.addColorStop(.6,c0);g.addColorStop(1,c2)
+ sc.beginPath();sc.arc(C,C,R,0,TAU);sc.fillStyle=g;sc.fill()
+ for(let i=0;i<22;i++){let lat=-1.4+i*.13
+  for(let j=0;j<48;j++){let lon=j*TAU/48+rot,cl=cos(lat),x=cl*sin(lon),y=sin(lat),z=cl*cos(lon)
+   if(z<=0)continue
+   let n=sin(lon*2.1+sd-rot*.0)*cos(lat*2.7-sd)+.55*sin(lon*4.3-lat*1.7+sd*1.9)
+   if(n<.42)continue
+   sc.globalAlpha=.2+.8*z;sc.fillStyle=c3;sc.beginPath();sc.arc(C+x*R,C-y*R,(.45+.9*z)*R*.034,0,TAU);sc.fill()}}
+ sc.globalAlpha=1
+ let shade=sc.createRadialGradient(C-R*.3,C-R*.3,R*.2,C,C,R)
+ shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(2,7,13,.88)')
+ sc.beginPath();sc.arc(C,C,R,0,TAU);sc.fillStyle=shade;sc.fill()
+ if(w.rings){sc.beginPath();sc.ellipse(C,C,R*1.7,R*.42,-.3,0,TAU);sc.strokeStyle=c4;sc.globalAlpha=.4;sc.lineWidth=R*.07;sc.stroke();sc.globalAlpha=1}
+ sc.save();sc.beginPath();sc.arc(C,C,R,0,TAU);sc.clip()
+ let y=C-R+2*R*((t*.42)%1),bg=sc.createLinearGradient(0,y-34,0,y+4)
+ bg.addColorStop(0,'rgba(127,243,255,0)');bg.addColorStop(1,'rgba(127,243,255,.5)')
+ sc.fillStyle=bg;sc.fillRect(C-R,y-34,2*R,38)
+ sc.fillStyle='rgba(180,250,255,.95)';sc.fillRect(C-R,y,2*R,1.5)
+ sc.restore()
+ sc.beginPath();sc.arc(C,C,R+3,0,TAU);sc.strokeStyle='rgba(127,243,255,.6)';sc.lineWidth=2;sc.shadowColor='#7ff3ff';sc.shadowBlur=20;sc.stroke();sc.shadowBlur=0
+ for(let h of hits){let age=t-h.born;if(age<0||age>1.8)continue
+  let px2=C+cos(h.a)*R*.72,py2=C+sin(h.a)*R*.72
+  sc.beginPath();sc.arc(px2,py2,8+age*R*.42,0,TAU);sc.strokeStyle='rgba(255,173,82,'+(1-age/1.8)+')';sc.lineWidth=2;sc.stroke()
+  sc.beginPath();sc.arc(px2,py2,4,0,TAU);sc.fillStyle='#ffd29c';sc.fill()}
+}
+function unlockPlanet(w){
+ // Everything the Planetdex can show for a world, set as if every field sample, site and survey step had been completed.
+ logWorld(false)
+ const a=indexByPlanet.get(w.id)
+ a.landed=true
+ const d=a.samples??={}
+ for(const k of ['core','air','plant','rock0','rock1','rock2'])d[k]=true
+ for(const s of catalog(w))if(s.type!=='people')d['animal_'+s.type]=true
+ const notes=records(w)
+ for(const s of siteList(w))notes[s.id]??={x:s.x,z:s.z}
+ a.scanned=true
+ saveBook();saveJournal()
+ updateDisplays(world)
+}
+function scanStart(){
+ if(scanning||!nearScan())return
+ const w=world
+ logWorld(false)
+ clearInput();document.exitPointerLock?.()
+ scanning={w,t0:performance.now(),lit:[],hits:[],lines:[],logAt:0,status:'',end:0}
+ $('#scanCode').textContent='Deep survey · link 680 km · '+planetLabel(w)
+ $('#scanTitle').textContent='Scanning'
+ $('#scanOverlay').classList.remove('identified')
+ $('#scanList').innerHTML=SCAN_STAGES.map(s=>'<li><b>'+s.title+'</b><span>Awaiting return</span></li>').join('')
+ $('#scanFill').style.width='0%';$('#scanPct').textContent='0%'
+ $('#scanOverlay').hidden=false
+ requestAnimationFrame(scanTick)
+}
+function scanTick(now){
+ const s=scanning;if(!s)return
+ const w=s.w,t=(now-s.t0)/1000,p=min(1,t/SCAN_TIME)
+ if(!s.end){
+  SCAN_STAGES.forEach((st,i)=>{
+   if(s.lit[i]||p<st.at)return
+   s.lit[i]=1
+   const li=$('#scanList').children[i]
+   li.classList.add('on');li.querySelector('span').textContent=st.read(w)
+   s.hits.push({a:Math.random()*TAU,born:t})})
+  const cur=SCAN_STAGES.findIndex((st,i)=>!s.lit[i])
+  const status=cur>=0?SCAN_STAGES[cur].busy+'…':'Survey complete'
+  if(status!==s.status){s.status=status;$('#scanStatus').textContent=status}
+  $('#scanFill').style.width=(p*100)+'%';$('#scanPct').textContent=Math.floor(p*100)+'%'
+  if(p>=1){
+   s.end=t+SCAN_END
+   s.hits.push({a:Math.random()*TAU,born:t})
+   unlockPlanet(w)
+   $('#scanTitle').textContent='Identified · '+planetLabel(w)
+   $('#scanOverlay').classList.add('identified')
+   $('#scanStatus').textContent='Planetdex fully unlocked'}
+ }
+ drawScan(w,t,s.hits)
+ if(!s.end||t<s.end-SCAN_END+.5){
+  if(now>=s.logAt){s.logAt=now+70
+   s.lines.push('0x'+(Math.random()*0x100000000>>>0).toString(16).padStart(8,'0')+'  '+['SIG','RX','CAL','ECHO','LOCK','SMPL'][Math.random()*6|0]+'  '+String(Math.random()*999|0).padStart(3,'0'))
+   s.lines=s.lines.slice(-9);$('#scanLog').textContent=s.lines.join('\n')}}
+ if(s.end&&t>=s.end){
+  $('#scanOverlay').hidden=true;scanning=null
+  notify(planetLabel(w)+' · Planetdex fully unlocked · J to view',5)
+  return}
+ requestAnimationFrame(scanTick)
+}
 const rename=$('#rename'),nameInput=$('#shipName'),nameKey='stillwater.shipName'
 let shipName='Kestrel'
 try{shipName=localStorage.getItem(nameKey)?.trim().slice(0,24)||shipName}catch{}
@@ -2465,11 +2582,11 @@ if(plantGrid){
  const names=[w.id===origin?'Whisperpines':w.food,w.partner].filter(Boolean)
  names.forEach((name,i)=>{
   const root=new T.Group(),card=document.createElement('div')
-  card.innerHTML='<canvas width="460" height="304"></canvas><b style="text-transform:capitalize">'+name+'</b>'
+  card.innerHTML='<canvas width="460" height="304"></canvas><b>'+dexCase(name)+'</b>'
   plantGrid.appendChild(card)
   growPlant(w,(...args)=>mesh(root,...args),plateCone,plateTrunk,0,0,0,7,i===1,w.id===origin?['#15534e','#1c7060','#369161']:null)
   root.rotation.set(.24,.57,0,'YXZ')
-  specimenPlate(card.firstChild,root,name,w.name+' · Plant life')
+  specimenPlate(card.firstChild,root,dexCase(name),w.name+' · Plant life')
  })
 }
 let grid=$('#plates')
@@ -2489,17 +2606,20 @@ if(!seen){
  }
  grid.appendChild(item);continue
 }
-item.innerHTML='<canvas width="460" height="304"></canvas><b>'+s.name+'</b><small>'+s.habit+'</small>'
+item.innerHTML='<canvas width="460" height="304"></canvas><b>'+dexCase(s.name)+'</b><small>'+s.habit+'</small>'
 habitatSite=publicSite(w,habitatSite)
 let label=document.createElement(w.id===world.id&&nearGround()?'button':'small')
 label.textContent=label.tagName==='BUTTON'?(seen?'✓ Tagged · ':'')+'Track':(seen?'✓ Tagged · ':'')+habitatSite.title
 if(label.tagName==='BUTTON')label.onclick=()=>{closeDex();pinSite(habitatSite);help=true}
 item.appendChild(label);let note=document.createElement('button');note.className='notes';note.textContent='Field notes';note.onclick=()=>toggleLife(s,habitatSite,!!seen);item.appendChild(note);grid.appendChild(item);cv=item.firstChild}
+drawSpecies(w,s,cv)
+}}
+function drawSpecies(w,s,cv,visual=false){
+const citizen=s.type==='people'
 const root=new T.Group();specimenModel(w,s,root)
 root.rotation.set(citizen?.35:.23,citizen?pi-.21:1.04,0,'YXZ')
 if('bug'.includes(s.type)||s.type==='main'&&!w.crawler)root.rotation.set(.68,.8,.2,'YXZ')
-specimenPlate(cv,root,s.name,w.name+' · '+s.habit)
-}
+specimenPlate(cv,root,visual?'':dexCase(s.name),visual?'':w.name+' · '+s.habit)
 }
 // One renderer shared by all specimens, allocated on the first inspection.
 const viewer=$('#viewer'),viewerStage=$('#viewerStage')
@@ -2590,8 +2710,8 @@ let normal=u.clone().sub(a).cross(v.clone().sub(a)).normalize()
 if(normal.z<=0)continue
 let color=m.material.color.clone().multiplyScalar(m.material.isMeshBasicMaterial?1:.56+.83*max(0,normal.dot(l)))
 shapes.push({points:[a,u,v],z:(a.z+u.z+v.z)/3,color:'#'+color.getHexString()})}})
-c.strokeStyle='#89b7b71c';c.lineWidth=1
-for(let i=14;i<cv.width;i+=36){c.beginPath();c.moveTo(i,0);c.lineTo(i,cv.height);c.moveTo(0,i);c.lineTo(cv.width,i);c.stroke()}
+if(name){c.strokeStyle='#89b7b71c';c.lineWidth=1
+for(let i=14;i<cv.width;i+=36){c.beginPath();c.moveTo(i,0);c.lineTo(i,cv.height);c.moveTo(0,i);c.lineTo(cv.width,i);c.stroke()}}
 c.lineWidth=1.2;c.lineJoin='round'
 for(let face of shapes.sort((a,b)=>a.z-b.z)){
 c.beginPath();for(let pt of face.points)c.lineTo(cv.width/2+pt.x*scale,cv.height/2-pt.y*scale)
@@ -3239,7 +3359,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)savePositio
 
 onkeydown=e=>{
 if(viewer.open)return
-if(rename.open||toyDialog.open||e.repeat)return
+if(scanning||rename.open||toyDialog.open||e.repeat)return
 if(e.code==='KeyC'&&cab.visible&&!reading){openToy();return}
 if(!reading&&e.code==='KeyN'){e.preventDefault();nameShip();return}
 if(e.code=='KeyJ'){if(reading)closeDex();else showDex();return}
@@ -3272,6 +3392,7 @@ auto=!auto
 if(auto){route=inbound||flight>=84.95||thrust<-.1?-1:1;state='flight'}
 else if(flight<55)cruise=thrust=0}
 if(e.code==='KeyE'&&state==='room'&&(vapeHeld||nearVape())){vapeToggle();return}
+if(e.code==='KeyE'&&nearScan()){scanStart();return}
 if(e.code==='KeyF'&&vapeHeld){vapePuff();return}
 if(e.code=='KeyE'){
 if(state==='approach'){
@@ -3366,7 +3487,7 @@ moveShip(dt)
 nacre.clearLanding(sx,sz,alt<22&&(!walking||distance()<39&&(!recall||recall.time>=recall.duration*.84)))
 wildlife();ship.visible=walking
 let bob=0
-if(free){
+if(free&&!scanning){
 let x=key('KeyD')-key('KeyA'),z=key('KeyS')-key('KeyW'),v=dt*(keys.ShiftLeft?8:4)/max(1,hypot(x,z))
 if(x||z){steps+=v*2.35;bob=.045*sin(steps)/Math.sqrt(inside?1:world.g)}
 let dx=(x*cos(yaw)+z*sin(yaw))*v,dz=(z*cos(yaw)-x*sin(yaw))*v
@@ -3422,7 +3543,7 @@ $('#hud').classList.toggle('seated',!free)
 if(free)put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N'+(airEquipped?'<br><span style="color:#dbceff">INTAKE · '+(airCharge?Math.round(100*(1-airCharge/.95))+'%':samples(world).air?'LOGGED':'READY')+'</span>':''):'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz))
 else drawInstruments(alt,kmh,warp)
 function bearing(x,z){let a=Math.atan2(x,-z)+yaw;return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/pi)+8)%8]}
-let action=walking&&recall?'Ship inbound · '+Math.ceil(recall.duration-recall.time)+' s':walking&&distance()<7?tag('E','Board '+escapedName()):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
+let action=walking&&recall?'Ship inbound · '+Math.ceil(recall.duration-recall.time)+' s':walking&&distance()<7?tag('E','Board '+escapedName()):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearScan()?tag('E','Scan planet'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
 if(state==='approach'){
 let a=relative.clone().normalize(),dot=a.dot(vector())
 
