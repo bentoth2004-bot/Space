@@ -12,6 +12,11 @@ header{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:15px
 #dex .viewSwitch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round}
 #atlas>svg{display:block;width:100%;margin-top:16px;background:radial-gradient(ellipse at 50% 25%,#203f49,#081822 76%);border-radius:15px;border:1px solid #8ad1da30}
 #entry.mapping #peopleLink{display:none}
+#hud.seated #meter{display:none}
+#hud.seated #act{bottom:26%}
+#hud.seated footer{bottom:0;padding:10px 0;background:#030d16dc;line-height:2;font-size:clamp(10px,.87vw,13px)}
+#hud.seated footer kbd{margin:0 4px 0 10px;padding:2px 5px}
+#hud.seated{background:linear-gradient(#00182a55,transparent 19%)}
 </style>
 <div id="hud"><header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.6"><circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="25" ry="7" transform="rotate(-32 24 24)"/><circle cx="32" cy="10" r="3" fill="white"/></svg><div><small id="zone">Nacre &nbsp; / &nbsp; 01</small><div id="place">Stillwater Valley</div></div></header><div id="meter"></div><div id="hint"></div><div id="marker" hidden></div><div id="dot"></div><div id="act"></div><footer></footer></div><div id="veil"></div>
 <style>
@@ -1475,16 +1480,113 @@ box(g,'#304d83',j*5.7,51+k*5,0,9.2,4.7,.6)
 box(g,'#8294a8',j*5.7,51+k*5,.32,.13,4.7,.1)}}}
 for(let [z,w,h,c] of [[0,12,32,white],[14,11,6,dark],[17,8,2,orange],[18,6,2,black]])tube(space,c,0,0,z,w,h,w,24).rotation.x=pi/2
 hoop(space,light,0,0,19,6,.35)
-for(let j of [-1,1]){
-bar(cab,dark,V(j*.66,-.55,-.77),V(j*.94,.81,-1.23),.056,.09)
-bar(cab,white,V(j*.695,-.55,-.78),V(j*.98,.81,-1.22),.019,.09)
-bar(cab,dark,V(j*.94,.81,-1.23),V(j*.42,.49,.5),.09)
-box(cab,dark,j*.76,-.44,-.24,.17,.22,1.45)
-box(cab,light,j*.69,-.32,-.24,.012,.008,1.42)
+// Pilot station. All dimensions are local to the moving cabin.
+const deck=group(cab,0,-.398,-.86), graphite='#101c28', alloy='#516273', cabTrim='#b4c6c8', amberLamp='!#ffad52'
+deck.rotation.x=-.62
+function fascia(parent,color,x,y,z,w,h,d,cut){
+ const shape=new T.Shape(),a=w/2,b=h/2
+ shape.moveTo(-a+cut,b)
+ for(const [u,v] of [[a-cut,b],[a,b-cut],[a,-b+cut],[a-cut,-b],[-a+cut,-b],[-a,-b+cut],[-a,b-cut]])shape.lineTo(u,v)
+ shape.closePath()
+ return mesh(parent,new T.ExtrudeGeometry(shape,{depth:d,bevelSegments:1,bevelSize:.003,bevelThickness:.003}),color,x,y,z-d)
 }
-box(cab,black,0,-.644,-.84,1.7,.43,.28).rotation.x=-.32
-box(cab,dark,0,-.51,-.82,1.05,.21,.23).rotation.x=-.32
-for(let i=-16;i<=16;i++)box(cab,i%6?light:'!#ffa44c',i*.029,-.426,-.71,.016,i%6?.008:.022,.012)
+box(cab,graphite,0,-.755,-.75,2,.48,.53)
+fascia(deck,dark,0,-.088,-.03,1.76,.36,.15,.07)
+fascia(deck,alloy,0,-.015,-.012,.824,.242,.062,.047)
+fascia(deck,graphite,0,-.014,.002,.81,.229,.036,.044)
+fascia(deck,black,0,0,.009,.738,.171,.012,.018)
+for(const j of [-1,1]){
+ // Laminated canopy posts with inset running lights and locking collars.
+ const rail=group(cab,j*.76,.08,-1.03)
+ rail.quaternion.setFromUnitVectors(V(0,1,0),V(j*.28,1.36,-.46).normalize())
+ box(rail,graphite,0,0,0,.086,1.54,.088)
+ box(rail,alloy,j*.007,0,.043,.052,1.54,.014)
+ box(rail,cabTrim,j*.036,0,.05,.01,1.54,.014)
+ box(rail,black,j*.003,0,.052,.025,1.46,.008)
+ for(const y of [-.35,.46]){
+ box(rail,dark,0,y,.014,.101,.095,.113)
+ box(rail,orange,0,y,.073,.097,.022,.006)
+ for(const s of [-1,1])tube(rail,cabTrim,s*.035,y+.026,.072,.005,.006).rotation.x=pi/2
+ }
+ for(let k=0;k<4;k++)box(rail,k===0?amberLamp:light,0,-.26+k*.042,.057,.007,.029,.003)
+ bar(cab,dark,V(j*.91,.745,-1.25),V(j*.42,.49,.5),.09)
+ bar(cab,graphite,V(j*.92,.745,-1.25),V(j*.61,.808,-1.23),.066,.095)
+ box(cab,dark,j*.76,-.465,-.24,.19,.245,1.45)
+ box(cab,alloy,j*.76,-.335,-.24,.17,.025,1.44)
+ box(cab,light,j*.69,-.32,-.24,.009,.005,1.42)
+ // Side consoles, speaker grilles, recessed switches and rotary encoders.
+ fascia(deck,alloy,j*.587,-.078,-.01,.336,.276,.06,.035)
+ fascia(deck,dark,j*.587,-.08,0,.324,.266,.03,.033)
+ box(deck,graphite,j*.573,.017,.007,.245,.042,.01)
+ for(let k=0;k<17;k++)box(deck,alloy,j*(.464+k*.0136),.017,.014,.005,.031,.007).rotation.z=j*.32
+ box(deck,orange,j*.714,-.082,.008,.014,.191,.012)
+ for(let k=0;k<4;k++){
+ let x=j*(.458+k*.04)
+ box(deck,black,x,-.071,.009,.036,.084,.013)
+ box(deck,k===0?orange:alloy,x,-.076,.023,.03,.048,.019)
+ box(deck,k<2?light:amberLamp,x,-.039,.018,.021,.005,.004)
+ box(deck,cabTrim,x,-.068,.034,.02,.003,.003)
+ }
+ for(const [radius,z,color] of [[.055,.009,graphite],[.045,.02,cabTrim],[.04,.03,black],[.031,.04,alloy]])
+ tube(deck,color,j*.64,-.068,z,radius,.015,radius,24).rotation.x=pi/2
+ box(deck,amberLamp,j*.628,-.042,.05,.005,.02,.004).rotation.z=j*.45
+ for(const y of [-.062,.056])tube(deck,alloy,j*.384,y,.007,.006,.007,.006,6).rotation.x=pi/2
+ for(let k=0;k<5;k++)box(deck,k===0?amberLamp:light,j*(.29+k*.013),.093,.008,.009,.003,.004)
+ combine(rail)
+}
+combine(deck);combine(cab)
+// The toy rests on a small magnetic cradle when gravity returns.
+tube(cab,graphite,.44,-.417,-.74,.061,.061)
+tube(cab,alloy,.44,-.388,-.74,.057,.008)
+hoop(cab,light,.44,-.383,-.74,.043,.002,32).rotation.x=pi/2
+const displayCanvas=document.createElement('canvas')
+displayCanvas.width=1400;displayCanvas.height=292
+const displayTex=new T.CanvasTexture(displayCanvas),dc=displayCanvas.getContext('2d')
+displayTex.colorSpace=T.SRGBColorSpace
+displayTex.generateMipmaps=false;displayTex.minFilter=T.LinearFilter
+mesh(deck,new T.PlaneGeometry(.7,.146),new T.MeshBasicMaterial({map:displayTex,fog:false}),0,0,.014)
+let lastDisplay=''
+function drawInstruments(altitude,gravity,approaching){
+ const heading=(Math.round(-yaw*180/pi)%360+360)%360,bank=Math.round(roll*180/pi),tilt=Math.round(pitch*180/pi)
+ const key=[altitude,gravity,heading,bank,tilt,approaching].join('|')
+ if(key===lastDisplay)return
+ lastDisplay=key
+ const mint='#87fbe6',gold='#ffb562',ice='#edffff',line='#345966'
+ function label(str,x,y,size,color,width){
+ dc.fillStyle=color;dc.font='600 '+size+'px monospace';dc.textAlign='center'
+ dc.fillText(str,x,y,width)
+ }
+ function rect(x,y,w,h,c){dc.fillStyle=c;dc.fillRect(x,y,w,h)}
+ const bg=dc.createLinearGradient(0,0,0,292)
+ bg.addColorStop(0,'#12343f');bg.addColorStop(1,'#03111b')
+ rect(0,0,1400,292,bg)
+ for(const x of [502,896])rect(x,16,2,260,line)
+ function readout(x,title,value){
+ label(title,x,68,35,mint,446)
+ label(value,x,181,86,ice,442)
+ for(let i=-12;i<=12;i++)rect(x+i*17-4,222,8,i%6?12:24,i===0?gold:line)
+ }
+ readout(250,approaching?'TO SURFACE':'ALTITUDE',altitude)
+ readout(1150,approaching?'TERRAIN':'G-FORCE',gravity)
+ // Bank and pitch ladder with a fixed aircraft symbol.
+ dc.save();dc.translate(700,126)
+ dc.beginPath();dc.arc(0,0,105,0,2*pi);dc.clip()
+ dc.rotate(-bank*pi/180)
+ const horizon=tilt*2
+ rect(-110,-300,220,300+horizon,'#216579')
+ rect(-110,horizon,220,300,'#213447')
+ rect(-110,horizon-2,220,4,mint)
+ for(let i=-13;i<=13;i++)if(i)rect(i%2?-20:-37,horizon+i*20,i%2?40:74,2,'#b7e5df')
+ dc.restore()
+ dc.strokeStyle=mint;dc.lineWidth=3;dc.beginPath();dc.arc(700,126,107,0,2*pi);dc.stroke()
+ for(const s of [-1,1]){
+ rect(700+s*68-36,122,72,8,gold);rect(700+s*32-4,122,8,22,gold)
+ for(let i=-3;i<=3;i++)rect(700+s*143-9,126+i*25,18,4,i?line:mint)
+ }
+ rect(694,120,12,12,gold)
+ label(String(heading).padStart(3,'0')+'°',700,278,39,ice,180)
+ displayTex.needsUpdate=true
+}
 let charm=group(cab,.44,-.3,-.74)
 // The body is a sphere with a generated texture: primary is the base, secondary is marbled continent-like patches. The ring is the tertiary colour.
 const toyCv=document.createElement('canvas'),toyTex=new T.CanvasTexture(toyCv)
@@ -2564,12 +2666,17 @@ if(flight>=84.9&&state==='flight')name=world.name+' orbit'
 put('#place',name);put('#zone',free?(inside?world.name+' &nbsp; / &nbsp; Orbit':world.name+' &nbsp; / &nbsp; '+world.g+' g'):escapedName()+' &nbsp; / &nbsp; '+(state=='dock'?'Docking':auto?'Autopilot':'Manual'))
 let nav=station?'Meridian '+Math.round(range())+' M '+bearing(station.x-sx,station.z-sz)+(abs(station.y-alt)>20?(station.y>alt?' ABOVE':' BELOW'):''):''
 if(station&&state=='flight'&&range()>=820)put('#hint',nav)
-put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N':inside?'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz):'ALT &nbsp; '+(alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M')+'<br>'+(zero>.9?'0.00 G':(world.g*(1-zero)+.48*burn).toFixed(2)+' G'))
+$('#hud').classList.toggle('seated',!free)
+if(free)put('#meter',walking?escapedName()+' &nbsp; '+Math.round(distance())+' M '+bearing(sx-px,sz-pz)+'<br>'+Math.round(px)+' E &nbsp; '+Math.round(-pz)+' N':'ALT &nbsp; 680 KM<br>'+escapedName()+' '+bearing(-px,6-pz))
+else if(!warp)drawInstruments(
+ state==='approach'?Math.round(alt/1000).toLocaleString()+' KM':alt>1000?(alt/1000).toFixed(2)+' KM':Math.round(alt)+' M',
+ state==='approach'?world.p[0].toUpperCase():zero>.9?'0.00 G':(world.g*(1-zero)+.48*burn).toFixed(2)+' G',
+ state==='approach')
 function bearing(x,z){let a=Math.atan2(x,-z)+yaw;return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/pi)+8)%8]}
 let action=walking&&distance()<7?tag('E','Board '+escapedName()):inside&&nearDoor()?tag('E','Return to '+escapedName()):state==='room'&&vapeHeld?tag('E','Put down vape')+tag('F','Puff'):nearVape()?tag('E','Pick up vape'):state=='seat'?tag('SPACE','Hold to lift off')+tag('E','Step outside')+tag('N','Rename ship'):state=='flight'&&range()<820?tag('E','Quantum-gravity docking lock · '+Math.round(range())+' m'):state=='dock'?tag('E','Cancel docking · '+Math.round(S(0,16,dock)*100)+'%'):''
 if(state==='approach'){
 let a=relative.clone().normalize(),dot=a.dot(vector())
-put('#meter',Math.round(alt/1000).toLocaleString()+' KM TO SURFACE<br>'+world.p[0])
+
 put('#hint',auto?'AUTOMATIC DESCENT':dot<.96?'[R] CENTER PLANET':'HOLD W TO DESCEND')
 action=tag('E','Rendezvous with Meridian')+(canLand()?tag('L',auto?'Manual control':'Auto land'):'')
 }else if(warp){action='';put('#hint','TRANSIT　 /　'+Math.round(100*warp)+'%');put('#meter','')}
