@@ -287,6 +287,9 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #warpAdmin .admGrid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:20px;margin-top:14px}
 #warpAdmin .admCol{min-width:0}
 #warpAdmin h4{margin:14px 0 6px;font:11px monospace;letter-spacing:1.5px;color:#8cebd9;text-transform:uppercase}
+#warpAdmin .admHint{display:block;color:#8fb3bd;font:12px/1.4 Arial;letter-spacing:0;text-transform:none;margin:-2px 0 8px}
+#warpAdmin h4.off{color:#4f6b73}
+#warpAdmin h4.off:after{content:'  · not set';color:#4f6b73;letter-spacing:.5px;text-transform:none}
 #warpAdmin label{display:block;margin:6px 0;font:13px Arial;color:#b7d0d8}
 #warpAdmin input:not([type=checkbox]):not([type=range]),#warpAdmin select{display:block;width:100%;margin-top:4px;background:#05131c;border:1px solid #ffffff25;border-radius:7px;color:#daf4fa;padding:8px;font:14px Arial}
 #warpAdmin .chips{display:flex;flex-wrap:wrap}
@@ -311,6 +314,7 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 #warpAdmin .chips button[aria-pressed=true]{background:#113937;border-color:#77efd9;color:#90ffe4}
 #warpAdmin #admCalWrap{margin-top:8px}
 #warpAdmin #admPreview p{font:13px/1.5 Arial;color:#b7d0d8;margin:8px 0 0}
+#warpAdmin .admGrid.solo{grid-template-columns:minmax(0,1fr);max-width:520px}
 @media (max-width:860px){#warpAdmin .admGrid{grid-template-columns:1fr}}
 </style>
 <dialog id="warpAdmin" aria-labelledby="adminTitle">
@@ -318,34 +322,32 @@ footer.onFoot{bottom:1.6%;font-size:clamp(10px,.87vw,12px);line-height:2.1}foote
 <div class="admGrid">
 <div class="admCol">
 <h4>Arrival</h4>
-<button data-event="freighter"><span>1</span><div>Freighter mayday<em>Board the Vigil and clear the ship</em></div></button>
-<button data-event="courier"><span>2</span><div>Item request<em>Recover cargo for a passing pilot</em></div></button>
-<button data-event="hole"><span>3</span><div>Black hole<em>Enter a gravitational rift</em></div></button>
-<button data-event="dead"><span>4</span><div>Dead planet<em>Survey a cataclysm from Meridian</em></div></button>
-<button data-event="off"><span>0</span><div>Random<em>Normal encounter chances</em></div></button>
+<button data-event="freighter"><div>Freighter mayday<em>Board the Vigil and clear the ship</em></div></button>
+<button data-event="courier"><div>Item request<em>Recover cargo for a passing pilot</em></div></button>
+<button data-event="hole"><div>Black hole<em>Enter a gravitational rift</em></div></button>
+<button data-event="dead"><div>Dead planet<em>Survey a cataclysm from Meridian</em></div></button>
+<button data-event="off"><div>Random<em>Normal encounter chances</em></div></button>
+<button data-event="custom"><div>Custom planet<em>Forge the planet's traits</em></div></button>
 <h4>Destination</h4>
 <label>Warp to ID<input id="admId" type="text" inputmode="numeric" placeholder="random"></label>
-<label>Black hole mass class<select id="admTier"><option value="">Random</option><option value="0">Stellar</option><option value="1">Intermediate</option><option value="2">Supermassive</option></select></label>
+<button id="admQueue" class="primary">Queue next warp</button>
+<span id="adminStatus"></span>
 <details id="admStory" style="margin-top:14px" ontoggle="this.querySelector('summary').firstChild.textContent=this.open?'Story cutscenes ▾':'Story cutscenes ▸'"><summary style="cursor:pointer;list-style:none;font:500 13px system-ui;color:#86daca;letter-spacing:1px;text-transform:uppercase">Story cutscenes ▸</summary><small style="text-transform:none;letter-spacing:0;font:12px/1.6 system-ui;color:#add2d8;display:block;margin:6px 0">Trigger automatically at these progress points. Keys are kept for testing.</small><table style="width:100%;border-collapse:collapse;margin-top:6px"><thead><tr><th style="text-align:left;font:11px monospace;letter-spacing:1px;text-transform:uppercase;color:#86daca;padding:4px 10px 4px 0;border-bottom:1px solid #aadfee25">Scene</th><th style="text-align:left;font:11px monospace;letter-spacing:1px;text-transform:uppercase;color:#86daca;padding:4px 10px 4px 0;border-bottom:1px solid #aadfee25">Key</th><th style="text-align:left;font:11px monospace;letter-spacing:1px;text-transform:uppercase;color:#86daca;padding:4px 10px 4px 0;border-bottom:1px solid #aadfee25">Progress</th><th style="text-align:left;font:11px monospace;letter-spacing:1px;text-transform:uppercase;color:#86daca;padding:4px 10px 4px 0;border-bottom:1px solid #aadfee25">Trigger</th></tr></thead><tbody><tr><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><b>Eating scene</b></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="font:12px monospace;border:1px solid #9eddd466;border-radius:5px;padding:1px 6px">W+B</span></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top">8%, 50%</td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="color:#add2d8">(leaving the station)</span></td></tr><tr><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><b>Flyover</b></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="font:12px monospace;border:1px solid #9eddd466;border-radius:5px;padding:1px 6px">9</span></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top">9%, 18%, 27%, 36%, 45%, 54%, 72%, 81%, 90%, 99%</td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="color:#add2d8">(on foot, after landing)</span></td></tr><tr><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><b>Tidal pass</b></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="font:12px monospace;border:1px solid #9eddd466;border-radius:5px;padding:1px 6px">7</span></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top">13%, 25%, 48%, 63%, 88%</td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="color:#add2d8">(on foot, after landing)</span></td></tr><tr><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><b>Intervention</b></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="font:12px monospace;border:1px solid #9eddd466;border-radius:5px;padding:1px 6px">8</span></td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top">93%</td><td style="font:12px/1.5 system-ui;color:#e9f8ff;padding:7px 10px 7px 0;border-bottom:1px solid #aadfee12;vertical-align:top"><span style="color:#add2d8">(once, leaving the station)</span></td></tr></tbody></table></ul></details>
 </div>
-<div class="admCol">
-<h4>Presets</h4>
-<div class="chips" id="admPresets"></div>
-<label>Name<input id="admName" type="text" placeholder="generated"></label>
+<div class="admCol" id="admCustom" hidden>
+<label>Planet name<input id="admName" type="text" placeholder="generated"></label>
 <div id="admGroups"></div>
-<div id="admCalWrap" hidden><label>Cause of death<select id="admCalamity"></select></label></div>
-<h4>Physical · tick to force</h4>
+<h4>Physical traits</h4>
+<small class="admHint">Tick a trait to set it. Unticked traits stay random.</small>
 <div id="admSliders"></div>
 <div class="chips"><button id="admRandom">Roll</button><button id="admClear">Clear</button></div>
 </div>
-<div class="admCol">
+<div class="admCol" id="admCustomPreview" hidden>
 <h4>Preview</h4>
 <div id="admPreview"></div>
-<button id="admQueue" class="primary">Queue next warp</button>
-<span id="adminStatus"></span>
 </div>
 </div>
-<section>1–4 / 0 quick-queue arrival · ` or ESC close without changing</section>
+<section>Choose Custom planet to forge traits · ` or ESC close without changing</section>
 </dialog>
 <dialog id="workshop" aria-labelledby="workTitle">
 <div class="top"><button id="workClose">Close　 Esc</button><small>Meridian　 /　 Engineering</small><h2 id="workTitle">Upgrade workbench</h2></div>
@@ -590,7 +592,15 @@ surface=mix(surface,vec3(.72,.87,.96)*(.6+.75*small),ice);
 vec3 wind=x+pole*(.18*sin(lat*11.+tm*.001))+.0015*tm*cross(pole,x);
 float cloud=fb(wind*climate.y+offset+bend*.76+grain*.25);
 float vapor=smoothstep(climate.z,climate.z+.14,cloud+.092*(small-.5));
-surface=mix(surface,vec3(.92,.948,.98),vapor*.86);
+// Offset the cloud deck along the light vector and cast its penumbra onto the plates.
+vec3 drift=(l-n*dot(n,l))*(.017+.016*(1.-abs(dot(n,l))));
+float shade=fb((wind+drift)*climate.y+offset+bend*.76+grain*.25);
+surface*=1.-.29*smoothstep(climate.z,climate.z+.15,shade);
+float flake=noise(p*118.+small*3.);
+float scarp=exp(-abs(fract(relief*43.+flake*.19)-.5)*15.);
+surface*=1.+dry*(1.-ice)*(.19*(flake-.5)-.12*scarp)*(.36+mountains);
+vec3 vaporColor=mix(vec3(.64,.735,.84),vec3(1.,.992,.98),smoothstep(.0,.13,cloud-shade+.062));
+surface=mix(surface,vaporColor,vapor*.9);
 float lighting=smoothstep(-.19,.76,dot(n,l));
 float light=.026+1.24*lighting;
 if(belts>0.){
@@ -607,7 +617,8 @@ surface*=light;
 if(cities>0.&&alt>20000.){
 float town=pow(noise(p*49.),7.)*smoothstep(.41,.67,noise(p*4.))*(1.-smoothstep(-.18,.23,dot(n,l)))*dry*(.16+shore);
 surface+=vec3(1.,.56,.19)*town*cities*1.24*smoothstep(20000.,120000.,alt);}
-surface+=vec3(1.,.16,.018)*lava*(1.-vapor);
+surface+=vec3(1.,.16,.018)*(lava+.23*sqrt(max(lava,0.)))*(1.-vapor);
+surface+=mix(skyTint,vec3(1.,.51,.21),.55)*exp(-abs(dot(n,l))*15.)*pow(1.-sqrt(k),2.)*.26;
 return mix(surface,skyTint,(.035+.56*pow(1.-sqrt(k),3.))*(.45+.55*lighting));
 }
 
@@ -1291,10 +1302,22 @@ function extraSpec(id,type,v,r){
  const life=type===13?4:type===15&&r<.4?0:r<.19&&!dense?2:r>.89?4:3
  return {type,v,form:atlas.form,life,g:+(atlas.g+hash2(id,355,721)*.16).toFixed(2),atlas}
 }
+// Keep each biome's recognizable color relationships while varying its mineral,
+// vegetation and atmospheric pigments independently across stars.
+function localPigments(w,swatch,shift){
+ const drift=k=>hash2(w.id,k,183155)-.5
+ const latitude=drift(1)*.21,contrast=drift(2)*.26
+ return swatch.split(' ').map((hex,i)=>{
+  const c=C('#'+hex),v=c.getHSL({})
+  const h=shift+latitude*[.58,1,1,1.27,.39][i]+drift(i+4)*(i===3?.4:i===1?.146:.082)
+  const l=v.l*(1+contrast*(i===2?-1:1)+.26*drift(i+10))
+  return '#'+c.setHSL(v.h+h,v.s*(1+.35*drift(i+21)),max(.004,min(.95,l))).getHexString()
+ })
+}
 function setExtraBiome(w){
  const e=w.biome,k=w.district
  const shift=(hash2(w.id,53,70)-.5)*.117
- w.palette=e.palette.split(' ').map(hex=>'#'+C('#'+hex).offsetHSL(shift,0,0).getHexString())
+ w.palette=localPigments(w,e.palette,shift)
  w.thermal=e.temp+Math.round(12*hash2(w.id,3,888)-6)
  w.food=e.plant;w.climate=e.weather;w.animal=e.animal
  w.rings=[7,13,16].includes(w.realm)?1.6:w.rings
@@ -1328,7 +1351,7 @@ function setBiome(w){
  ['381687 644099 242145 49ffeb b175fb','621258 af457f 391b61 fbda64 f4779c','224574 267989 292049 ff87db 7759c9'][k],
  '2f4666 737997 273458 f9b661 ca7581']
  const shift=(hash2(w.id,21,4)-.5)*.084
- w.palette=swatches[b].split(' ').map(hex=>'#'+C('#'+hex).offsetHSL(shift,0,0).getHexString())
+ w.palette=localPigments(w,swatches[b],shift)
  w.thermal=[0,25,[49,-44,74][k],18,-35,7,3][b]+Math.round(hash2(w.id,51,735)*8-4)
  w.climate=['',k===1?'Mist':'Rain',['Dust','Snow','Ash'][k],'Rain','Clear','Pollen','Snow'][b]
  w.sunset=false
@@ -1814,10 +1837,9 @@ function selectWarp(choice){
  notify(['Normal warp odds restored','Next warp · Freighter mayday','Next warp · Item request','Next warp · Black hole','Next warp · Dead planet'][warpChoices.indexOf(choice)],4)
 }
 const ADMIN_STAGES=[['No life detected','Sterile rock and water. Only chemistry.'],['Microbial mats','Single-celled films in the shallows.'],['Complex flora','Plants and fungi cover the land.'],['Animal communities','Mobile animals in working food webs.'],['Settled civilization','Cities, roads and a shared written record.']]
-const CIVS=[[-1,'Uninhabited','No settlements.'],[0,'Kin lodges','Small family camps.'],[1,'Trade republics','Merchant federations along the coasts.'],[2,'Continental hubs','Large interlinked cities.'],[3,'Sky cities','Towers and floating cities.']]
+const CIVS=[[-1,'Type 1','No settlements.'],[0,'Type 2','Small family camps.'],[1,'Type 3','Merchant federations along the coasts.'],[2,'Type 4','Large interlinked cities.'],[3,'Type 5','Towers and floating cities.']]
 const CALAMITY_EVENTS=['Planetary collision','Quasar jet','Stellar explosion','Meteor bombardment','Gamma-ray burst','Tidal disintegration','Runaway glaciation','Mantle overturn','Magnetar flare','Moonfall','Radiation cascade','Tidal furnace','Stellar engulfment','Comet train','Rotational breakup','Atmospheric collapse']
 const ADMIN_FIELDS=[['g','Gravity (g)',.2,2.5,.01,1],['thermal','Temperature °C',-120,120,1,14],['age','Age (bn yr)',.1,9,.1,4.5],['rings','Rings',0,2.3,.1,0],['moons','Moons',0,8,1,1],['day','Day length (h)',7,85,1,24]]
-const ADMIN_PRESETS={'Earth-like':{form:0,life:2,g:1,thermal:14,age:4.5,rings:0,moons:1,civ:-1,day:24},'Ice world':{form:3,life:0,g:.8,thermal:-70,age:3.2,rings:1.2,moons:3,civ:-1,day:40},'Jungle':{form:4,life:3,g:1.1,thermal:28,age:3,rings:0,moons:2,civ:-1,day:20},'Civilized':{form:2,life:4,g:1,thermal:18,age:5,rings:.6,moons:2,civ:2,day:24},'Gas giant':{form:6,life:0,g:2.4,thermal:-150,age:2,rings:2,moons:7,civ:-1,day:12}}
 let adminDraft={},draftArrival='off'
 const admEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
 function applyAdmin(w,s){
@@ -1854,19 +1876,18 @@ function adminPreview(){
 }
 function buildAdminChips(){
  const groups=[
-  ['form','Geology',[...profiles.map((p,i)=>[i,p[0],p[5]]),...provinces.map((p,i)=>[i+5,p[0],p[5]])]],
   ['life','Life stage',ADMIN_STAGES.map((st,i)=>[i,st[0],st[1]])],
   ['civ','Civilization',CIVS],
-  ['realm','Realm',realmNames.map((n,i)=>[i,n||'Standard','Ordinary world, no special realm.'])],
-  ['monolith','Monolith',[[true,'Present','A carved monolith to scan and read.'],[false,'Absent','No carvings on this world.']]],
-  ['dead','Surface',[[true,'Dead','A cataclysm ended the biosphere. Choose the cause below.']]]]
+  ['realm','Special region',realmNames.map((n,i)=>[i,n||'Standard','Ordinary world, no special realm.'])],
+  ['monolith','Monolith',[[true,'Present','A carved monolith to scan and read.'],[false,'Absent','No carvings on this world.']]]]
  $('#admGroups').innerHTML=groups.map(([k,title,opts])=>{
-  const natural=k==='dead'?'Living':'Natural'
-  return '<h4>'+title+'</h4><div class="chips">'+[[null,natural,'Generated from the seed.'],...opts].map(([v,l,t])=>'<button data-k="'+k+'" data-v="'+admEsc(JSON.stringify(v))+'" title="'+admEsc(t)+'">'+admEsc(l)+'</button>').join('')+'</div>'
+  return '<h4 data-h="'+k+'">'+title+'</h4><div class="chips">'+opts.map(([v,l,t])=>'<button data-k="'+k+'" data-v="'+admEsc(JSON.stringify(v))+'" title="'+admEsc(t)+'">'+admEsc(l)+'</button>').join('')+'</div>'
  }).join('')
- $('#admCalamity').innerHTML='<option value="">Random cause</option>'+CALAMITY_EVENTS.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')
 }
 function renderAdmin(){
+ const custom=draftArrival==='custom'
+ $('#admCustom').hidden=!custom;$('#admCustomPreview').hidden=!custom
+ warpAdmin.querySelector('.admGrid').classList.toggle('solo',!custom)
  if(!$('#admGroups').childElementCount)buildAdminChips()
  const box=$('#admSliders')
  if(!box.childElementCount)box.innerHTML=ADMIN_FIELDS.map(([k,l,min,max,step])=>'<div class="admRow"><label><input type="checkbox" data-on="'+k+'"><span>'+l+'</span></label><input type="range" data-key="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'"><output data-out="'+k+'"></output></div>').join('')
@@ -1876,34 +1897,38 @@ function renderAdmin(){
   r.disabled=!on;r.value=on?adminDraft[k]:f[5]
   box.querySelector('[data-out="'+k+'"]').textContent=on?adminDraft[k]:'natural'
  }
- for(const b of warpAdmin.querySelectorAll('#admGroups [data-k]')){const k=b.dataset.k,v=JSON.parse(b.dataset.v);b.setAttribute('aria-pressed',String(v===null?adminDraft[k]===undefined:adminDraft[k]===v))}
- $('#admCalamity').value=adminDraft.calamity??''
- $('#admCalWrap').hidden=!adminDraft.dead
- for(const [sel,value] of [['#admName',adminDraft.name??''],['#admId',adminDraft.id??''],['#admTier',adminDraft.tier??'']]){const el=$(sel);if(document.activeElement!==el)el.value=value}
+ for(const b of warpAdmin.querySelectorAll('#admGroups [data-k]')){const k=b.dataset.k,v=JSON.parse(b.dataset.v);b.setAttribute('aria-pressed',String(adminDraft[k]===v))}
+ for(const h of warpAdmin.querySelectorAll('#admGroups h4[data-h]'))h.classList.toggle('off',adminDraft[h.dataset.h]===undefined)
+ for(const [sel,value] of [['#admName',adminDraft.name??''],['#admId',adminDraft.id??'']]){const el=$(sel);if(document.activeElement!==el)el.value=value}
  for(const b of warpAdmin.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===draftArrival))
  adminPreview()
  $('#adminStatus').textContent=adminQueue?'Live · '+queuedWarp+(adminQueue.id!=null?' · ID '+adminQueue.id:'')+(adminQueue.spec?' · '+Object.keys(adminQueue.spec).length+' forged traits':''):'Live · '+queuedWarp+' · normal destinations'
 }
 for(const b of warpAdmin.querySelectorAll('[data-event]'))b.onclick=()=>{draftArrival=b.dataset.event;renderAdmin()}
-$('#admPresets').innerHTML=Object.keys(ADMIN_PRESETS).map(n=>'<button data-preset="'+n+'">'+n+'</button>').join('')
-$('#admPresets').onclick=e=>{const p=ADMIN_PRESETS[e.target.dataset.preset];if(p){adminDraft={...adminDraft,...p};renderAdmin()}}
 $('#admGroups').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=JSON.parse(b.dataset.v);if(v===null||adminDraft[k]===v)delete adminDraft[k];else adminDraft[k]=v;renderAdmin()}
-$('#admCalamity').onchange=e=>{adminDraft.calamity=e.target.value===''?undefined:+e.target.value;renderAdmin()}
 $('#admSliders').oninput=e=>{const k=e.target.dataset.key;if(k){adminDraft[k]=+e.target.value;renderAdmin()}}
 $('#admSliders').onchange=e=>{const k=e.target.dataset.on;if(k){if(e.target.checked)adminDraft[k]=ADMIN_FIELDS.find(f=>f[0]===k)[5];else delete adminDraft[k];renderAdmin()}}
 $('#admName').oninput=e=>{adminDraft.name=e.target.value.trim()||undefined;renderAdmin()}
 $('#admId').oninput=e=>{const v=parseInt(e.target.value,10);adminDraft.id=Number.isSafeInteger(v)&&v>=1?v:undefined;renderAdmin()}
-$('#admTier').onchange=e=>{adminDraft.tier=e.target.value===''?undefined:+e.target.value;renderAdmin()}
 $('#admRandom').onclick=()=>{
  for(const f of ADMIN_FIELDS){const n=Math.round((f[3]-f[2])/f[4]);adminDraft[f[0]]=+(f[2]+f[4]*Math.floor(Math.random()*(n+1))).toFixed(4)}
- adminDraft.form=Math.floor(Math.random()*12);adminDraft.life=Math.floor(Math.random()*5);adminDraft.civ=Math.floor(Math.random()*5)-1
+  adminDraft.life=Math.floor(Math.random()*5);adminDraft.civ=Math.floor(Math.random()*5)-1
  renderAdmin()
 }
 $('#admClear').onclick=()=>{adminDraft={};renderAdmin()}
 $('#admQueue').onclick=()=>{
- const spec=specFromDraft(),id=adminDraft.id??null,tier=adminDraft.tier??null
+ const custom=draftArrival==='custom'
+ // Categories left unset are rolled from their options when the planet is queued, so the panel shows what will arrive.
+ if(custom){
+  const pick=a=>a[Math.floor(Math.random()*a.length)]
+  if(adminDraft.life===undefined)adminDraft.life=pick(ADMIN_STAGES.map((_,i)=>i))
+  if(adminDraft.civ===undefined)adminDraft.civ=pick(CIVS.map(c=>c[0]))
+  if(adminDraft.realm===undefined)adminDraft.realm=pick(realmNames.map((_,i)=>i))
+  if(adminDraft.monolith===undefined)adminDraft.monolith=pick([true,false])
+ }
+ const spec=custom?specFromDraft():null,id=adminDraft.id??null,tier=custom?(adminDraft.tier??null):null
  adminQueue=(spec||id!=null||tier!=null)?{id,spec,tier}:null
- selectWarp(draftArrival)
+ selectWarp(custom?'off':draftArrival)
 }
 warpAdmin.onclose=()=>{clearInput();last=performance.now()}
 window.addEventListener('keydown',e=>{
@@ -1919,12 +1944,9 @@ window.addEventListener('keydown',e=>{
   if(warpAdmin.open){warpAdmin.close();return}
   clearInput()
   if(document.pointerLockElement)document.exitPointerLock()
-  draftArrival=queuedWarp;renderAdmin()
+  draftArrival=adminQueue?.spec?'custom':queuedWarp;renderAdmin()
   warpAdmin.showModal()
   warpAdmin.querySelector('[data-event][aria-pressed=true]').focus()
- }else if(/^(Digit|Numpad)[0-4]$/.test(e.code)){
-  e.preventDefault()
-  if(!e.repeat){adminQueue=null;selectWarp(warpChoices[+e.code.slice(-1)])}
  }
 },true)
 try{crossings=JSON.parse(localStorage.getItem(crossingKey)||'[]').filter(a=>a.id<0&&Number.isSafeInteger(a.exit)&&Number.isFinite(a.seed))}catch{}
@@ -3228,7 +3250,7 @@ for(const image of panel.querySelectorAll('[data-sample]')){
    specimenPlate(cv,root,key==='bridge'?anomalies[w.bridge.kind][0]:w.biome.site,w.name,true)
   }else if(key==='plant'||key==='partner'){
    const root=new T.Group()
-   growPlant(w,(...args)=>mesh(root,...args),plateCone,plateTrunk,0,0,0,7,key==='partner',w.id===origin?['#15534e','#1c7060','#369161']:null)
+   growPlant(w,specimenPlant(root),plateCone,plateTrunk,0,0,0,7,key==='partner',w.id===origin?['#15534e','#1c7060','#369161']:null)
    root.rotation.set(.24,.57,0,'YXZ')
    specimenPlate(cv,root,dexCase(key==='plant'?(w.id===origin?'Whisperpines':w.food):w.partner),w.name,true)
   }else drawSpecies(w,citizen?models.find(s=>s.type==='people'):fauna[+key],cv,true)
@@ -3599,33 +3621,284 @@ function fieldFeature(w,add,cone,trunk,x,y,z,h,major){
 function terminator(x,z){return (x+18*sin(z*.014)+7*sin(z*.041))/86}
 function fissure(x,z){return abs(sin(x*.056+z*.023+1.12*sin(z*.047)+sin(x*.07)))}
 function swell(x,z,t){return .36*sin(x*.22+z*.15+t*1.25)+.19*sin(z*.44-x*.18-t*1.7)}
-function oceanSurface(w){
- const geo=new T.PlaneGeometry(2,2,144,144),p=geo.attributes.position
+// A tileable relief / grain / current atlas per seed. The red channel is
+// sampled on the CPU as well, so collisions and the displaced mesh agree.
+function lithography(w){
+ const id=w.id,N=256,bytes=new Uint8Array(N*N*4)
+ const pick=k=>hash2(id,k,73219)
+ const dunes=w.form===5,ice=w.form===3||w.form===8,grid=w.realm===13
+ const fissured=w.form===0||w.form===7,foliated=w.form===2||w.form===9
+ const pitch=(grid?24:dunes?11:ice?23:14)*(.82+.84*pick(4))
+ const crag=(grid?.049:ice?.11:dunes?.16:fissured?.42:.26)*(.63+.8*pick(5))
+ const bandX=Math.floor(2+pick(6)*7),bandY=Math.floor(6+pick(10)*9)
+ function octave(x,y,n,key){
+  const u=x*n/N,v=y*n/N,a=Math.floor(u),b=Math.floor(v),t=S(0,1,u-a),s=S(0,1,v-b)
+  const at=(i,j)=>hash2(i&(n-1),j&(n-1),id^key)
+  return mix(mix(at(a,b),at(a+1,b),t),mix(at(a,b+1),at(a+1,b+1),t),s)
+ }
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const k=4*(y*N+x),u=octave(x,y,4,91),v=octave(x,y,4,73)
+  const f=octave(x+17*v,y+16*u,8,43),grain=octave(x,y,32,12),dust=hash2(x,y,id)
+  const ridge=1-abs(2*f-1)
+  // Integer frequencies preserve seamless repetition at tile boundaries.
+  const wave=.5+.5*cos(2*pi*(bandX*x+bandY*y)/N+u*7+v*3+grain*.36)
+  const split=S(.78,.97,ridge),round=S(.22,.79,f),panel=min(abs(x%32-16),abs(y%32-16))
+  const shape=grid?.27+.43*S(0,2,panel)+.09*grain:
+   dunes?.61*wave+.39*u:ice?.67-.49*split+.18*(v-.5):
+   fissured?.43+.34*round-.41*split:foliated?.57*wave+.43*ridge:
+   w.form===1?.4+.32*round-.3*split:w.form===6?.5*round+.5*wave:
+   w.form===10?.35*round+.65*split:w.form===11?.56*grain+.44*u:.38*u+.33*ridge+.19*grain+.1*dust
+  bytes[k]=255*cl(.74*shape+.16*u+.1*grain)
+  bytes[k+1]=255*(.4*dust+.3*grain+.3*octave(x,y,64,55))
+  bytes[k+2]=255*u;bytes[k+3]=255*v
+ }
+ const atlas=new T.DataTexture(bytes,N,N)
+ atlas.wrapS=atlas.wrapT=T.RepeatWrapping;atlas.generateMipmaps=true
+ atlas.magFilter=T.LinearFilter;atlas.minFilter=T.LinearMipmapLinearFilter;atlas.needsUpdate=true
+ function relief(x,z){
+  const a=x*N/pitch-.5,b=z*N/pitch-.5,i=Math.floor(a),j=Math.floor(b)
+  const h=(u,v)=>bytes[4*((u&255)+N*(v&255))]
+  return crag*(mix(mix(h(i,j),h(i+1,j),a-i),mix(h(i,j+1),h(i+1,j+1),a-i),b-j)/255-.53)
+ }
+ // Blocker search followed by a variable penumbra filter, in orthographic shadow units.
+ const pcss=`if (frustumTest) {
+   vec2 texel=1./shadowMapSize;
+   float gap=0.,blockers=0.;
+   vec2 d=vec2(.921,.39);
+   mat2 spiral=mat2(-.737,.675,-.675,-.737);
+   for(int i=0;i<7;i++){
+    float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+texel*d*float(i)));
+    float b=step(z+.0006,shadowCoord.z);
+    gap+=b*(shadowCoord.z-z);blockers+=b;d=spiral*d;
+   }
+   float spread=clamp(.85+gap*94./max(1.,blockers),.85,5.5);
+   float vis=0.;
+   for(int i=0;i<12;i++){
+    float r=spread*sqrt((float(i)+.25)/12.);
+    vis+=texture2DCompare(shadowMap,shadowCoord.xy+texel*d*r,shadowCoord.z-.00016*r);
+    d=spiral*d;
+   }
+   return vis/12.;
+  }`
+ const chunk=T.ShaderChunk.shadowmap_pars_fragment.replace('if ( frustumTest ) {',pcss+'\nif ( frustumTest ) {')
+ function shade(m,floor=false){
+  const old=m.onBeforeCompile,prior=m.customProgramCacheKey()
+  m.customProgramCacheKey=()=>prior+'|relief'+floor
+  m.onBeforeCompile=(sh,r)=>{
+   old.call(m,sh,r)
+   sh.fragmentShader=sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',chunk)
+   if(!floor){
+    // Project mineral grain and cambium along the long axis of each instance.
+    sh.uniforms.striation={value:atlas}
+    sh.uniforms.luminous={value:[5,7,10,15,16].includes(w.realm)?1:0}
+    sh.vertexShader='varying vec3 localGrain;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+     vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+     localGrain=position*span+instanceMatrix[3].xyz;`)
+    sh.fragmentShader='varying vec3 localGrain;uniform sampler2D striation;uniform float luminous;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     vec2 st=(localGrain.xz+localGrain.y*vec2(.17,.29))*.22;
+     vec4 patina=texture2D(striation,st);
+     float vein=texture2D(striation,st*3.4+patina.ba*.08).r;
+     float recess=smoothstep(.0,.065,abs(vein-.52+.14*(patina.b-.5)));
+     diffuseColor.rgb*=.64+.34*patina.r+.31*patina.g+.17*recess;
+    `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+     totalEmissiveRadiance+=luminous*diffuseColor.rgb*(1.-recess)*smoothstep(.51,.76,patina.r)*1.6;`)
+    return
+   }
+   Object.assign(sh.uniforms,{rockMap:{value:atlas},span:{value:pitch},vein:{value:C(w.strata?.tint||w.palette[3])},facies:{value:pick(9)},magma:{value:w.realm===15||w.realm===2&&w.district===2?1:0}})
+   sh.vertexShader='varying vec3 groundPos;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    groundPos=(modelMatrix*vec4(position,1.)).xyz;`)
+   sh.fragmentShader='varying vec3 groundPos;uniform sampler2D rockMap;uniform vec3 vein;uniform float span,facies,magma;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec3 P=groundPos;
+    vec2 uvRock=(P.xz+P.y*vec2(.38,.66))/span;
+    vec4 bed=texture2D(rockMap,uvRock),grit=texture2D(rockMap,uvRock*5.73+bed.ba*.046);
+    float strata=sin(P.y*(3.+facies*9.)+bed.r*8.+grit.r*2.);
+    float seam=1.-smoothstep(.0,.062,abs(bed.r+.12*grit.g-.54));
+    float wet=1.-smoothstep(.02,.48,P.y+.12*(grit.r-.5));
+    float chips=grit.g-.5;
+    float relief=bed.r*.042+grit.r*.012+chips*.003-.004*seam;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vein,.045*seam+.044*(1.+strata)*facies);
+    diffuseColor.rgb*=clamp(.97+.67*(bed.r-.53)+.43*(grit.r-.5)+chips*.38+.049*strata-.21*wet,.48,1.42);
+   `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    roughnessFactor=clamp(roughnessFactor-.33*wet+.16*chips,.18,1.);`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+    vec3 a=cross(dy,normal),b=cross(normal,dx);
+    float det=dot(dx,a);
+    vec3 grad=a*dFdx(relief)+b*dFdy(relief);
+    normal=normalize(normal-sign(det)*grad/max(abs(det),.000001));
+    totalEmissiveRadiance+=magma*vec3(2.1,.22,.025)*smoothstep(.42,.91,diffuseColor.r)*(1.-smoothstep(.12,.29,diffuseColor.g))*(.33+seam);
+   `)
+  }
+ }
+ // The alpha silhouette is also used by the directional shadow pass.
+ const spray=stationMap(256,256,(c,W,H)=>{
+  c.translate(128,251)
+  const palm=w.food==='spiral palms',fan=w.food==='fan trees'
+  const count=(fan?5:palm?17:10)+Math.floor(pick(7)*10),curl=pick(8)*.6-.3
+  c.lineCap='round';c.lineWidth=6;c.strokeStyle='#858277';c.beginPath();c.moveTo(0,0);c.lineTo(0,-222);c.stroke()
+  for(let i=0;i<count;i++)for(let s of [-1,1]){
+   const u=i/count,r=(.53+.47*pick(i+51))*116*pow(1-u,.47)
+   c.save();c.translate(0,-12-u*208);c.scale(s,1);c.rotate(-.08-u*.46+curl)
+   c.fillStyle=i%3?'#ffffff':'#cddec2';c.beginPath();c.moveTo(-2,3)
+   c.quadraticCurveTo(r*.4,fan?-54:palm?-12:-22,r,palm?8:fan?-48:-19);c.quadraticCurveTo(r*.54,fan?14:6,-2,3);c.fill();c.restore()
+  }
+ })
+ const twig=new T.PlaneGeometry(1,1),leaves=new T.MeshStandardMaterial({map:spray,alphaTest:.43,side:T.DoubleSide,roughness:.77})
+ // Ragged, overlapping whorls leave space between branches.
+ const crown=new T.CylinderGeometry(.018,1,1,18,2)
+ const rim=crown.attributes.position
+ for(let i=0;i<rim.count;i++){
+  const x=rim.getX(i),z=rim.getZ(i),y=rim.getY(i),a=Math.atan2(z,x)
+  const tooth=cos(9*a),s=(.89+.19*tooth+.12*sin(5*a+id))*(abs(y)<.1?1.31:1)
+  rim.setXYZ(i,x*s,y+(.5-y)*(.054*sin(3*a)-.072*tooth),z*s)
+ }
+ crown.computeVertexNormals()
+ const up=V(0,1,0)
+ function fork(add,trunk,x,y,z,h,pal){
+  const home=!!pal,start=hash2(x*123,z*123,id)*6.28,spread=.56+.57*pick(53)
+  const wood=home?'#564039':w.palette[2],green=pal||[w.palette[2],w.canopy||w.palette[1],w.palette[3]]
+  function branch(o,ang,L,depth,k){
+   const tilt=(home?.16:.26)+.24*sin(k+start)+depth*.12
+   const dir=V(cos(ang),tilt,sin(ang)).normalize(),end=o.clone().addScaledVector(dir,L)
+   const mid=o.clone().lerp(end,.5),q=new T.Quaternion().setFromUnitVectors(up,dir)
+   add(trunk,wood,mid.x,mid.y,mid.z,L*.084,L*1.04,L*.084,q)
+   if(depth){
+    for(let s of [-1,1])branch(end,ang+s*spread,.61*L,0,k+s)
+   }else{
+    for(let j=0;j<2;j++){
+     const a=ang+j*1.32,rot=new T.Quaternion().setFromEuler(new T.Euler(1.02+.32*sin(k),a,0,'YXZ'))
+     const center=end.clone().addScaledVector(up.clone().applyQuaternion(rot),L*.38)
+     add(twig,green[(k+j)%3],center.x,center.y,center.z,L*1.52,L*1.84,1,rot)
+    }
+   }
+  }
+  for(let i=0;i<4;i++)branch(V(x,y+h*(.32+i*.095),z),start+i*2.4,h*(.169-.016*i),1,i+4)
+ }
+ return {atlas,shade,relief,twig,crown,leaves,fork,dispose(){for(const item of [spray,atlas,twig,crown,leaves])item.dispose()}}
+}
+function oceanSurface(w,atlas){
+ const geo=new T.PlaneGeometry(2,2,128,128),p=geo.attributes.position
  for(let i=0;i<p.count;i++){
-  const spread=a=>a*(115+880*a*a)
+  // The inner lattice stays on whole world metres as the streaming origin shifts.
+  const spread=a=>a*64+Math.sign(a)*940*pow(max(0,(abs(a)*64-48)/16),3)
   p.setXYZ(i,spread(p.getX(i)),0,-spread(p.getY(i)))
  }
- const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,uniforms:{time:{value:0},tint:{value:C(w.palette[0])},horizon:{value:scene.fog.color}},
- vertexShader:`uniform float time;varying vec3 pos;
+ const ocean=w.realm===3,seed=hash2(w.id,17,841)
+ const viscous=w.realm===15||w.realm===2&&w.district===2
+ const still=w.thermal< -15||viscous
+ const waveHeight=(ocean?.82+seed*.4:still?.008:.025+.045*seed)/Math.sqrt(max(.35,w.g))
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,uniforms:{
+  time:{value:0},tint:{value:C(w.id===origin?'#269aab':w.palette[0])},horizon:{value:scene.fog.color},
+  swell:{value:waveHeight},pace:{value:still?.19:.68+.7*seed},hot:{value:viscous?1:0},current:{value:atlas},mirror:{value:null},
+  reflected:{value:new T.Matrix4()},sunward:{value:V()},shine:{value:0},flow:{value:new T.Vector2(sin(seed*6.28),cos(seed*6.28))}},
+ vertexShader:`uniform float time,swell;varying vec3 pos;
  void main(){
- pos=(modelMatrix*vec4(position,1.)).xyz;
- pos.y=.36*sin(pos.x*.22+pos.z*.15+time*1.25)+.19*sin(pos.z*.44-pos.x*.18-time*1.7);
- gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
- fragmentShader:`uniform vec3 tint,horizon;uniform float time;varying vec3 pos;
+  pos=(modelMatrix*vec4(position,1.)).xyz;
+  pos.y=(1.-smoothstep(36.,46.,distance(cameraPosition.xz,pos.xz)))*swell*(.36*sin(pos.x*.22+pos.z*.15+time*1.25)+.19*sin(pos.z*.44-pos.x*.18-time*1.7));
+  gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
+ fragmentShader:`uniform vec3 tint,horizon,sunward;uniform float time,swell,shine,pace,hot;varying vec3 pos;
+ uniform sampler2D current,mirror;uniform mat4 reflected;uniform vec2 flow;
  void main(){
- vec3 n=normalize(cross(dFdx(pos),dFdy(pos))),v=normalize(cameraPosition-pos);
- float fres=pow(1.-abs(dot(v,n)),3.),spark=pow(max(0.,dot(reflect(-v,n),normalize(vec3(-.6,.68,-.5)))),72.);
- float ripple=sin(pos.x*3.+sin(pos.z*2.+time)+time)*sin(pos.z*5.-time);
- vec3 c=mix(tint*(.67+pos.y*.5+.09*ripple),vec3(.39,.84,.99),fres);
- c+=vec3(.92,1.,1.)*(spark+smoothstep(.42,.64,pos.y+.095*ripple)*.42);
- float mist=smoothstep(60.,395.,distance(cameraPosition,pos));
- gl_FragColor=vec4(mix(c,horizon,mist),min(1.,.58+fres*.5+mist+spark));
- #include <colorspace_fragment>
+  vec2 uv=pos.xz*.079;
+  vec2 dir=texture2D(current,uv*.23).ba-.5+flow*.47;
+  float t=fract(time*pace*.127),t2=fract(t+.5);
+  vec2 wave=mix(texture2D(current,uv-dir*t*.23).ba,texture2D(current,uv-dir*t2*.23).ba,smoothstep(0.,1.,abs(2.*t-1.)))-.5;
+  wave+=.39*(texture2D(current,uv*2.7+time*pace*.018*flow).ba-.5);
+  // Analytic slope keeps the ripple strength independent of pixel footprint.
+  float rangeXZ=distance(cameraPosition.xz,pos.xz);
+  float a=.36*cos(pos.x*.22+pos.z*.15+time*1.25);
+  float b=.19*cos(pos.z*.44-pos.x*.18-time*1.7);
+  vec2 slope=swell*(a*vec2(.22,.15)+b*vec2(-.18,.44))*(1.-smoothstep(36.,46.,rangeXZ));
+  float detail=1.-smoothstep(9.,68.,rangeXZ);
+  vec2 normalXZ=wave*.23*detail-slope;
+  vec3 n=normalize(vec3(normalXZ.x,1.,normalXZ.y)),v=normalize(cameraPosition-pos);
+  float fres=pow(1.-clamp(abs(dot(v,n)),0.,1.),3.);
+  float spark=pow(max(0.,dot(reflect(-v,n),sunward)),143.);
+  vec4 q=reflected*vec4(pos.x,0.,pos.z,1.);
+  vec2 st=.5+.5*q.xy/max(.01,q.w)+n.xz*.076;
+  float edge=smoothstep(.0,.08,min(min(st.x,st.y),min(1.-st.x,1.-st.y)));
+  vec3 env=mix(horizon,texture2D(mirror,clamp(st,.002,.998)).rgb,edge*shine*(1.-smoothstep(36.,56.,rangeXZ)));
+  float glint=smoothstep(.31,.44,wave.x+.27*wave.y)*smoothstep(.0,.35,dir.y+.3);
+  vec3 c=mix(tint*(.8+pos.y*.43+.23*wave.x),env,clamp(.24+.73*fres,.0,.96));
+  c+=mix(horizon,vec3(1.),.66)*glint*.48*detail;
+  c+=vec3(1.,.93,.79)*(spark*1.9+smoothstep(.41,.6,pos.y+.21*wave.y)*.55);
+  if(hot>.5)c=mix(c,vec3(2.6,.24,.015)*(.3+smoothstep(-.05,.17,wave.y)),.82);
+  float mist=smoothstep(45.,340.,distance(cameraPosition,pos));
+  gl_FragColor=vec4(mix(c,horizon,mist),min(1.,.69+fres*.5+mist+spark));
+  #include <colorspace_fragment>
  }`})
  return mesh(land,geo,mat,0,0,0)
 }
 
+// Reflect the actual shore, omitting hidden terrain and the first-person rig.
+function tidalMirror(){
+ const camera=cam.clone(),target=new T.WebGLRenderTarget(480,270,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const plane=new T.Plane(V(0,1,0),.035),clip=new T.Vector4(),q=new T.Vector4()
+ let next=0,previous=null
+ const lastEye=V(),lastLook=new T.Quaternion()
+ return function(sea,visible){
+  const u=sea.material.uniforms
+  u.time.value=clock;u.sunward.value.subVectors(sun.position,sun.target.position).normalize()
+  u.mirror.value=target.texture
+  u.shine.value=visible?1-S(24,56,cam.position.y):0
+  if(!u.shine.value)return
+  const resting=lastEye.distanceToSquared(cam.position)<.000001&&abs(lastLook.dot(cam.quaternion))>.99999999
+  if(resting&&previous===sea&&clock<next&&clock>next-.1)return
+  lastEye.copy(cam.position);lastLook.copy(cam.quaternion)
+  next=clock+.056;previous=sea
+  camera.copy(cam,false);camera.position.y*=-1
+  const forward=cam.getWorldDirection(V());forward.y*=-1
+  camera.up.set(0,1,0).applyQuaternion(cam.quaternion);camera.up.y*=-1
+  camera.lookAt(forward.add(camera.position));camera.updateMatrixWorld()
+  u.reflected.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  // Oblique near plane at the waterline.
+  const pl=plane.clone().applyMatrix4(camera.matrixWorldInverse)
+  clip.set(...pl.normal.toArray(),pl.constant)
+  const m=camera.projectionMatrix.elements
+  q.set(Math.sign(clip.x)/m[0],Math.sign(clip.y)/m[5],-1,(1+m[10])/m[14])
+  clip.multiplyScalar(2/clip.dot(q))
+  m[2]=clip.x;m[6]=clip.y;m[10]=clip.z+1;m[14]=clip.w
+  const skip=[sea,cab,grip],old=skip.map(o=>o.visible),rt=ren.getRenderTarget()
+  skip.forEach(o=>o.visible=false)
+  ren.setRenderTarget(target);ren.render(scene,camera);ren.setRenderTarget(rt)
+  skip.forEach((o,i)=>o.visible=old[i])
+ }
+}
+
+function airDrift(w){
+ const id=w.id,g=new T.BufferGeometry(),pts=[],glow=[5,7,10,15,16].includes(w.realm)
+ const rain=w.climate==='Rain',snow=w.climate==='Snow',ash=w.climate==='Ash',dust=w.climate==='Dust'
+ const lift=rain?-5.6:snow?-.71:ash?.65:glow?.42:dust?.018:.08
+ const speed=(dust?3.7:rain?1.8:1)*(.64+hash2(id,307))
+ const density=(rain?1050:snow||dust?810:w.climate==='Clear'?130:490)*(.7+.6*hash2(id,304))
+ for(let i=0;i<density;i++)pts.push(hash2(i,1,id),hash2(i,2,id),hash2(i,3,id))
+ g.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:glow?T.AdditiveBlending:T.NormalBlending,
+  uniforms:{tick:{value:0},streak:{value:rain?1:0},wind:{value:V((hash2(id,3)-.5)*speed,lift,(hash2(id,4)-.5)*speed)},tint:{value:C(w.palette[glow?3:dust?1:4]).lerp(C(0xfff9df),glow?.2:.63).multiplyScalar(glow?2.4:1)}},
+  vertexShader:`uniform float tick,streak;uniform vec3 wind;varying float fade;
+  void main(){
+   vec3 drift=position*vec3(39.,16.,39.)+wind*tick;
+   drift.x+=sin(tick*.65+position.z*57.)*.83;drift.y+=sin(position.x*73.+tick*.7);
+   vec3 p=mod(drift-cameraPosition+vec3(19.5,8.,19.5),vec3(39.,16.,39.))-vec3(19.5,8.,19.5);
+   gl_Position=projectionMatrix*viewMatrix*vec4(p+cameraPosition,1.);
+   gl_PointSize=clamp((24.+streak*52.)/max(.1,gl_Position.w),1.,7.+streak*11.);
+   fade=(1.-smoothstep(8.,19.,length(p)))*(1.-smoothstep(5.,8.,abs(p.y)))*smoothstep(.5,2.,length(p))*(.36+.19*sin(position.y*73.+tick));
+  }`,fragmentShader:`varying float fade;uniform vec3 tint;uniform float streak;
+  void main(){vec2 p=gl_PointCoord-.5;p.x*=1.+5.*streak;
+   gl_FragColor=vec4(tint,fade*(1.-smoothstep(.06,.5,length(p))));
+  #include <colorspace_fragment>
+  }`})
+ const cloud=new T.Points(g,m);cloud.frustumCulled=false;land.add(cloud)
+ return {cloud,dispose(){land.remove(cloud);g.dispose();m.dispose()}}
+}
+
 function planet(seedValue){
+const detail=lithography(world),drift=airDrift(world)
+const patchSpan=14+hash2(seedValue,122)*48,coverType=Math.floor(hash2(seedValue,108)*4)
+const broadleaf=['fan trees','sail fronds','spiral palms','sail grass','sun cups'].includes(world.food)
+const fruiting=['moon bells','balloon moss','cup fungi'].includes(world.food)
+const hardpan=world.realm===13||world.realm===15||world.form===7
+const patch=(x,z)=>field(x,z,patchSpan,seedValue^71381)
 // Keep cuts separate from the seeded generator so rebuilding a tile never shifts its props.
 const damage=planetEdits.get(seedValue)||{cuts:new Map(),gone:new Set()}
 planetEdits.set(seedValue,damage)
@@ -3715,7 +3988,8 @@ function height(x,z){
    return mix(foundation,rawHeight(x,z),S(5,19,d))
   }
  }
- return rawHeight(x,z)
+ const raw=rawHeight(x,z)
+ return raw+detail.relief(x,z)*S(.06,.68,abs(raw))
 }
 function rawHeight(x,z){
 if(world.realm){
@@ -3796,7 +4070,16 @@ let far=3+noise(x,z,38)*9+116*S(.38,.93,ridge)*(.62+.52*noise(x,z,51))+2*noise(x
 return -.38+S(-1,2,b)*(.98+roll*S(5,11,hypot(x-5,z)))+mix(near,far,wild)*S(0,2+wild*min(96,far*1.55),b)}
 const tiles=new Map(),surface=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),plants=new T.MeshStandardMaterial({flatShading:true}),cone=new T.CylinderGeometry(0,1,1,7),trunk=new T.CylinderGeometry(.6,1,1,6)
 if(world.realm===5)reactivePlants(plants)
-const sea=world.realm===3?oceanSurface(world):box(land,seedValue===origin?'#36c7c7':world.palette[0],0,-.1,0,1800,.2,1800)
+detail.shade(surface,true);detail.shade(plants)
+const sea=oceanSurface(world,detail.atlas)
+function nearWater(x,z){
+ const a=Math.floor(x/64),b=Math.floor(z/64)
+ for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
+  const t=tiles.get(i+','+j)
+  if(t?.wet&&hypot(max(0,abs(i*64+32-x)-32),max(0,abs(j*64+32-z)-32))<58)return true
+ }
+ return false
+}
 function groundPigment(x,z,y){
 let tint=y<.29?'#c5ad79':y>92?'#e7f2ff':y>62?'#737f88':y>7?'#427863':sin(x*.44)+cos(z*.52)>.7?'#9ebd54':'#79a94e'
 if(seedValue!==origin){let p=world.palette,belt=verdure(x,z);tint=y<.31?p[3]:y>66?p[4]:belt<.23?p[3]:noise(x,z,39)+belt*.52>.79?p[2]:p[1]}
@@ -3815,6 +4098,7 @@ if(world.biome&&y>0)tint=terrainPigment(world,x,z,y,verdure(x,z))
 if(upgraded&&world.realm===15&&tint==='#ff5520')tint='#512439'
 return tint}
 function build(i,j,lod){
+let wet=false
 let features=[]
 let x0=i*64,z0=j*64,g=group(land,x0,0,z0),step=[1,2,4,8][lod],points=[],colors=[],trees=[],sets=new Map(),rng=hash2(i,j,seedValue)*4294967296
 function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
@@ -3833,6 +4117,7 @@ for(let a=0;a<=64;a+=step){
 let next=[]
 for(let b=0;b<=64;b+=step){
 let x=x0+a,z=z0+b,y=height(x,z),pt=[a,y+cutAt(x,z),b],k=b/step
+if(pt[1]<.04)wet=true
 next.push(pt)
 if(!a||!b)continue
 let tint=groundPigment(x,z,y)
@@ -3916,9 +4201,10 @@ if(world.realm&&lod<3){
   const a=hash2(i,j,seedValue+172*n+300),f=hash2(j,i,seedValue+711*n+179)
   const x=x0+a*64,z=z0+f*64,y=height(x,z),h=1+hash2(i-n,j+n,seedValue+11)*9
   if(hypot(x-5,z)<12||dist(town,x,z)<25)continue
-  if(b===1&&y>0){
+  if(b===1&&y>0&&kind>=2){
    treeRoot=propKey(x,z)
    const top=y+13+h*1.75
+   if(!lod)detail.fork(add,trunk,x,y,z,top-y,null)
    add(trunk,hi,x,(y+top)*.5,z,.71,top-y,.71)
    for(let q=0;q<4;q++){
     const dx=cos(q*2.4),dz=sin(q*2.4)
@@ -3934,7 +4220,7 @@ if(world.realm&&lod<3){
     add(cube,lo,u,height(u,z)+H*.92,z,2.6,.55,2.5)
     add(stone,lo,u,y,z+2,1.9,1,1.5)
    }
-  }else if(b===3&&y<-1){
+  }else if(b===3&&y<-1&&kind>=2){
    add(stone,hi,x,y,z,h*.42,h*.58,h*.36)
    treeRoot=propKey(x+.2,z)
    for(let q=0;q<4;q++)add(cone,q%2?accent:'#91ffdd',x+.6*cos(q*2),y+h*.35,z+.6*sin(q*2),.34,h*(.58+.1*q),.34)
@@ -4008,7 +4294,11 @@ if(world.realm===4)fertile=zone===bed||rich>.82
 h*=.5+rich
 if(kind>=2&&fertile){
 treeRoot=propKey(x,z);trees.push([x,z,.35])
-growPlant(world,add,cone,trunk,x,y,z,h,world.partner&&(upgraded?hash2(x,z,seedValue)<.22:rich>.57)&&zone!==bed)
+h*=.76+.46*patch(x,z)
+const partner=world.partner&&(upgraded?hash2(x,z,seedValue)<.22:rich>.57)&&zone!==bed
+growPlant(world,add,cone,trunk,x,y,z,h,partner,null,!lod)
+if(!lod&&!partner&&h>2.4&&['fan trees','sail fronds','spiral palms'].includes(world.food))
+ detail.fork(add,trunk,x,y,z,h*(world.bridge?.kind===3?.57:1),null)
 treeRoot=null
 }else if(n%(upgraded?6:3)===0){
 let w=rand()*2+.32
@@ -4019,20 +4309,49 @@ let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),w=.06+rand()*.28
 if(upgraded&&(inPlaza(x,z,6)||world.realm===13&&abs(x%24)<4))continue
 if(world.realm===3&&y<0||world.realm===6&&abs(terminator(x,z))>1)continue
 if(y<0&&kind===1&&world.maturity>.12&&dist(bed,x,z)<32)add(leaf,world.cellTint||accent,x,.06,z,.38,.12,.43)
-else if(y<0)add(cube,world.palette[4],x,.02,z,w,.012,.05)
+else if(y<0)continue
 else if(world.life===1&&water(x,z)<3&&dist(bed,x,z)<32)add(stone,accent,x,y,z,.05+world.maturity,.04+.18*world.maturity,.05+world.maturity)
-else if(verdure(x,z)>.38||k%8===0)add(kind>1?cone:leaf,k%5?hi:accent,x,y,z,w*.55,w*(kind>1?2.4:.6),w*.55)}
+else if(verdure(x,z)>.38||k%8===0){
+ const cover=patch(x,z),color=k%5?hi:accent
+ if(kind<2){
+  // Pebble scree and mineral clusters, independent of the sparse microbial sites.
+  const spur=hardpan||world.thermal<0
+  add(spur?cone:stone,k%8?hi:lo,x,y+w*.13,z,w*(.43+cover),w*(spur?1.75:.57),w*.63)
+ }else if(cover>.29||k%5===0){
+  const size=w*(.58+cover*1.65),angle=hash2(k,i^j,seedValue)*pi
+  if(broadleaf){
+   for(let q=0;q<2;q++)add(detail.twig,color,x,y+size*.7,z,size*(.96+.17*coverType),size*1.66,1,new T.Quaternion().setFromEuler(new T.Euler(.24,angle+q*pi*.5,.13,'YXZ')))
+  }else if(fruiting){
+   add(trunk,lo,x,y+size*.33,z,.046,size*.73,.046)
+   add(leaf,color,x,y+size*.73,z,size*.62,size*(.22+.12*coverType),size*.62)
+  }else{
+   const r=size*(.18+.08*coverType)
+   add(world.food==='circuit reeds'?cube:cone,color,x,y+size*.62,z,r,size*1.61,r)
+   if(cover>.61)add(leaf,accent,x,y+size*1.42,z,r*.52,r,r*.52)
+  }
+ }
+}}
 }
 else{
 if(lod<3)for(let t=0;t<(lod==2?72:154);t++){
 let x=x0+rand()*64,z=z0+rand()*64,h=4+rand()*10,y=height(x,z)-.23,pal=rand()<.5?['#15534e','#1c7060','#369161']:['#133e43','#205952','#287960']
 if(y>65||dist(nearest(x,z),x,z)<12||water(x,z)<1.6||hypot(x-2,z-3)<13||hypot(x-14,z+32)<12||hypot(x+20,z+16)<8||noise(x,z,56)<.24)continue
 treeRoot=propKey(x,z);trees.push([x,z,h*.045])
-growPlant(world,add,cone,trunk,x,y,z,h,false,pal);treeRoot=null}
+if(lod)growPlant(world,add,cone,trunk,x,y,z,h,false,pal)
+else{
+ add(trunk,'#584134',x,y+h*.34,z,h*.046,h*.71,h*.046)
+ const spin=hash2(x*19,z*17,seedValue)*6.28
+ for(let tier=0;tier<5;tier++){
+  const radius=h*(.207-.026*tier)*(1+.12*sin(spin+tier*4))
+  add(detail.crown,pal[Math.floor(tier*.55)],x,y+h*(.456+tier*.11),z,radius,h*.305,radius,new T.Quaternion().setFromAxisAngle(V(0,1,0),spin+tier*2.39))
+ }
+}
+if(!lod)detail.fork(add,trunk,x,y,z,h,pal)
+treeRoot=null}
 if(lod==0)for(let t=0;t<2900;t++){
 let x=x0+rand()*64,z=z0+rand()*64,y=height(x,z),w=.1+rand()*.32
 if(abs(x)<26&&z>-34&&z<19)continue
-if(y<0){if(t%3==0)add(cube,'#caffff',x,.025,z,w,.012,.05);continue}
+if(y<0)continue
 kindTag='rock';if(y>61||t%47==0){if(t%5==0||y<61)add(stone,'#697779',x,y,z,w*3,w*2,w*3);continue}
 kindTag='plant';add(cone,'#9cc251',x,y+w*.42,z,.078,w*1.6,.078)
 if(t%7==0)add(leaf,t%2?'#ffbf45':'#fff6de',x,y+w,z,.11,.095,.1)}
@@ -4105,10 +4424,27 @@ add(f%2?trunk:cone,k%4?lo:hi,x,y+v*.39,z,2.4,v*1.4,2.4)
 if(f%2)add(stone,accent,x,y+v*1.08,z,1.7,.67,1.7)}
 }else if(idx===1){
 kindTag=kind>=2?'plant':kind===1?'':'rock'
+// Keep the site's original RNG footprint so adjacent landmarks do not move.
+const clusters=2+Math.floor(hash2(seedValue,64)*5),phase=hash2(seedValue,65)*2*pi
+const habit=hash2(seedValue,66),spread=3+habit*4
 for(let k=0;k<37;k++){
-let x=cx+rand()*12-6,z=cz+rand()*12-6,b=max(0,height(x,z)),v=.4+rand()*2.2
-let size=kind===1?.06+world.maturity*1.35:.85
-add(kind===0?cone:stone,k%3?accent:lo,x,b+.04,z,size,kind===1?size*.27:v,size)}
+ const u=rand(),v=rand(),q=rand(),a=phase+(k%clusters)*2*pi/clusters
+ const r=spread*(.77+.34*sin(3*a)),x=cx+cos(a)*r+(u-.5)*5,z=cz+sin(a)*r+(v-.5)*5
+ const b=max(0,height(x,z)),size=.26+.68*q
+ if(kind>=2){
+  if(k>14+14*habit||b===0&&world.realm===3)continue
+  treeRoot=propKey(x,z)
+  growPlant(world,add,cone,trunk,x,b-.035,z,(.74+1.94*q)*world.size,!!world.partner&&k%5===1,null,!lod)
+  treeRoot=null
+ }else if(kind===1){
+  const mat=(.12+world.maturity*1.35)*size
+  add(stone,k%3?world.cellTint||accent:lo,x,b+.024,z,mat,mat*(.09+.19*habit),mat*(.74+.5*v))
+  if(!lod&&q>.54)add(leaf,accent,x,b+mat*.14,z,.27*mat,.18*mat,.27*mat)
+ }else{
+  const axis=V(.65*cos(a),1,.65*sin(a)).normalize()
+  add(world.thermal<0||habit>.46?cone:stone,[lo,hi,accent][k%3],x,b+size*.39,z,size*.64,size*(1+habit*2),size*.58,new T.Quaternion().setFromUnitVectors(V(0,1,0),axis))
+ }
+}
 kindTag='rock'
 }else if(idx===2){
 for(let k=0;k<7;k++)add(stone,hi,cx+k*1.7-5,y,cz+4,2,2+rand()*5,2)
@@ -4138,7 +4474,7 @@ if(level===3)for(let k=0;k<40;k++){
 let a=k*pi/20;add(stone,k%4?hi:accent,cx+cos(a)*37,y+83+sin(a)*10,cz+sin(a)*37,4.7,1.3,4.7)}
 }}}
 for(let [geometry,arr] of sets){
-let m=new T.InstancedMesh(geometry,geometry===beaconFacet||geometry===beaconBar?litField:plants,arr.length),mat=new T.Matrix4()
+let m=new T.InstancedMesh(geometry,geometry===detail.twig?detail.leaves:geometry===beaconFacet||geometry===beaconBar?litField:plants,arr.length),mat=new T.Matrix4()
 m.userData.parts=arr.map(a=>[a[7],a[8],a[9],a[11]])
 arr.forEach(([c,x,y,z,w,h,d,,,,rotation],n)=>{
  if(rotation)mat.makeRotationFromQuaternion(rotation).scale(V(w,h,d))
@@ -4146,7 +4482,7 @@ arr.forEach(([c,x,y,z,w,h,d,,,,rotation],n)=>{
  m.setMatrixAt(n,mat.setPosition(x,y,z));m.setColorAt(n,C(c))
 })
 m.castShadow=m.receiveShadow=lod==0;g.add(m)}
-return {g,geo,trees,lod,features}}
+return {g,geo,trees,lod,features,wet}}
 function discard(t){land.remove(t.g);t.geo.dispose();for(let m of t.g.children)if(m.isInstancedMesh)m.dispose()}
 let prev='',queue=[],sx=Infinity,sz=Infinity
 let clearing=null
@@ -4161,12 +4497,12 @@ clearing={x,z,hidden:[]}
 for(let t of tiles.values()){
 if(t.lod||abs(t.g.position.x+32-x)>43||abs(t.g.position.z+32-z)>43)continue
 for(let m of t.g.children){
-if(!upgraded&&m.geometry!==trunk&&m.geometry!==cone&&m.geometry!==stone)continue
+if(!upgraded&&m.geometry!==detail.twig&&m.geometry!==detail.crown&&m.geometry!==trunk&&m.geometry!==cone&&m.geometry!==stone)continue
 if(upgraded&&!m.isInstancedMesh)continue
 let mat=new T.Matrix4()
 for(let n=0;n<m.count;n++){
 m.getMatrixAt(n,mat)
-if(upgraded){
+if(upgraded||m.geometry===detail.twig||m.geometry===detail.crown||m.geometry===trunk&&m.userData.parts[n][1]){
  const [id,tree]=m.userData.parts[n]
  const item=t.features.find(p=>p.id===id)
  if(item){if(hypot(item.x-x,item.z-z)>10)continue}
@@ -4177,6 +4513,8 @@ if(upgraded){
 }else if(mat.elements[5]<.7||hypot(mat.elements[12]+t.g.position.x-x,mat.elements[14]+t.g.position.z-z)>9)continue
 clearing.hidden.push([m,n,mat.clone()]);m.setMatrixAt(n,mat.makeScale(0,0,0));m.instanceMatrix.needsUpdate=true}}}}
 function stream(x,z,high){
+sea.position.set(Math.round(x/4)*4,0,Math.round(z/4)*4)
+sea.material.uniforms.time.value=clock
 let a=Math.floor((x+4)/64),b=Math.floor((z+4)/64),id=[a,b,high].join()
 if(prev!=id){
 if(clearing)clearLanding(0,0,false)
@@ -4187,7 +4525,6 @@ let k=i+','+j,d=max(abs(a-i),abs(b-j)),lod=d<=1?0:d<=2?1:d<=4?2:3
 wanted.add(k);if(tiles.get(k)?.lod!==lod)queue.push({i,j,d,lod,k})}
 for(let [k,t] of tiles)if(!wanted.has(k)){discard(t);tiles.delete(k)}
 queue.sort((u,v)=>u.d-v.d)
-sea.position.set(x,-.1,z)
 if(first)while(queue.length&&queue[0].d<=4)load()}
 function load(){let {i,j,k,lod}=queue.shift();if(tiles.has(k))discard(tiles.get(k));tiles.set(k,build(i,j,lod))}
 for(let n=0;queue.length&&(n<3||queue[0].d<=1);n++)load()
@@ -4200,15 +4537,14 @@ let a=Math.floor(x/64),b=Math.floor(z/64)
 for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
 let t=tiles.get(i+','+j);if(t&&t.trees.some(([u,v,w])=>hypot(u-x,v-z)<w+.19&&!damage.gone.has(propKey(u,v))&&(!clearing||hypot(u-clearing.x,v-clearing.z)>9)))return false}
 return seedValue!==origin||!(z<-26&&z>-44&&abs(x-14)<6.4&&(abs(x-14)>1.56||z<-39)&&!damage.gone.has('cave'+(z<-39?'end':Math.sign(x-14)+','+Math.round((-28-z)/1.6))))}
-function dispose(){monument?.dispose();for(let t of tiles.values())discard(t);tiles.clear();land.remove(sea);if(sea.material.isShaderMaterial){sea.geometry.dispose();sea.material.dispose()}surface.dispose();plants.dispose();cone.dispose();trunk.dispose()}
-return {monument,height:surfaceHeight,water,stream,clear,clearLanding,dispose,tiles,damage,carve,trunk,cone,sea,plants,surface}}
+function dispose(){drift.dispose();detail.dispose();monument?.dispose();for(let t of tiles.values())discard(t);tiles.clear();land.remove(sea);if(sea.material.isShaderMaterial){sea.geometry.dispose();sea.material.dispose()}surface.dispose();plants.dispose();cone.dispose();trunk.dispose()}
+return {drift,nearWater,monument,height:surfaceHeight,water,stream,clear,clearLanding,dispose,tiles,damage,carve,trunk,cone,sea,plants,surface}}
 let nacre=planet(475),ground=nacre.height,bank=nacre.water
-let ripples=group(land)
 const batch=group(land)
 for(let i=0;i<1200;i++){
 let z=r()*120-60,x=river(z)+(r()-.5)*5
 if(i<260){x=-6-r()*48;z=creek(x)+r()*2-1}
-if(bank(x,z)<-.7)box(ripples,r()<.4?'!#d1fff3':'!#77e4df',x,.023,z,.1+r()*.52,.012,.02+r()*.05)
+if(bank(x,z)<-.7){r();r();r()} // Preserve the established grove seed sequence.
 else {let w=.06+r()**3*.62;rock(batch,r()<.55?'#647373':'#89908a',x,ground(x,z),z,w,w*.64,w*.86)}}
 for(let i=0;i<6600;i++){
 let x=r()*54-27,z=r()*55-35,y=ground(x,z)
@@ -4241,7 +4577,7 @@ for(let arr of list.values()){if(arr.length<3)continue
 let m=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length)
 if(root===batch)m.userData.parts=arr.map(a=>a.userData.part)
 arr.forEach((a,i)=>{a.updateMatrix();m.setMatrixAt(i,a.matrix);root.remove(a)});root.add(m)}}
-combine(batch);combine(ripples)
+combine(batch)
 const white='#e8ece8',dark='#233545',black='#102334',orange='#ff5825',light='!#a9ffff',glass='#103653'
 let ship=group(land,5,.62,0);ship.rotation.y=-.44
 
@@ -4483,9 +4819,9 @@ for(let i=0;i<4;i++){
 }
 box(aftMarkers,carbon,0,0,.14,5.24,1.8,.34)
 box(aftMarkers,aftLens,0,0,.32,4.34,1.32,.04)
-// Easter egg: a small aft plate with a generated agency mark and the GON-Z name, drawn in black.
-const gonzPlate=stationMap(512,190,(g,w,h)=>{
- g.fillStyle='#f4f5f0';g.fillRect(0,0,w,h)
+// Easter egg: a large agency mark and the GON-Z name, drawn in black as printed ink with no backing panel. It sits on both flanks of the main habitat cylinder (radius 12, z -16..16) near the aft end, so it reads from either side.
+const gonzPlate=stationMap(1024,330,(g,w,h)=>{
+ const s=h/190;g.setTransform(s,0,0,s,(w-512*s)/2,0)
  g.fillStyle='#000';g.strokeStyle='#000';g.lineWidth=7
  let seed=77
  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -4498,10 +4834,17 @@ const gonzPlate=stationMap(512,190,(g,w,h)=>{
  g.beginPath();g.arc(px,py,8,0,Math.PI*2);g.fill()
  for(let i=0;i<3;i++){const sa=rnd()*Math.PI*2,sd=30+rnd()*32;g.beginPath();g.arc(cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,3.5,0,Math.PI*2);g.fill()}
  g.textBaseline='middle';g.font='bold 96px Arial';g.fillText('GON-Z',210,80)
+ g.setTransform(1,0,0,1,0,0)
 })
-const gonzMark=new T.Mesh(new T.PlaneGeometry(1.9,.7),new T.MeshBasicMaterial({map:gonzPlate}))
-gonzMark.position.set(0,-1.35,.33)
-aftMarkers.add(gonzMark)
+// Transparent canvas: only the ink is drawn, so the lettering sits on the hull with no panel behind it.
+const gonzMat=new T.MeshBasicMaterial({map:gonzPlate,transparent:true,depthWrite:false})
+for(const side of[-1,1]){
+ // Sits 0.22 outside the hull so the panel clears the faceted surface; its normal points out of the flank.
+ const gonz=new T.Mesh(new T.PlaneGeometry(13,4.2),gonzMat)
+ gonz.position.set(side*12.22,0,-8.5)
+ gonz.rotation.y=side*pi/2
+ space.add(gonz)
+}
 space.remove(wheel);stationInstances(space);space.add(wheel)
 // The orbital pass shares depth with the cockpit, but has its own lights and shadow maps.
 const orbitScene=new T.Scene(),bounce=new T.HemisphereLight(0xffffff,0x151b26,1)
@@ -5056,7 +5399,9 @@ function mirrorUpdate(){
  if(state!=='room')return
  const n=mirrorNormal,view=mirrorPos.clone().sub(cam.position)
  const fwd=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion)
- if(view.dot(n)>0||view.length()>8||view.clone().normalize().dot(fwd)<-.05)return
+ const dist=view.length()
+ // Skip only when the whole glass is behind the camera: the mirror's angular radius shrinks with distance, so far away this is a tight cone and close up it never cuts out.
+ if(view.dot(n)>0||view.clone().normalize().dot(fwd)<-1.2/Math.hypot(dist,1.2))return
  const look=cam.position.clone().add(fwd)
  mirrorCam.position.copy(view.clone().reflect(n).negate().add(mirrorPos))
  mirrorCam.up.copy(new T.Vector3(0,1,0).applyQuaternion(cam.quaternion).reflect(n))
@@ -5128,6 +5473,99 @@ const tripU={tex:{value:null},amount:{value:0},time:{value:0},res:{value:new T.V
 const tripScene=new T.Scene(),tripCam=new T.OrthographicCamera(-1,1,1,-1,0,1),tripQuad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:tripU,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FRAG}))
 tripQuad.frustumCulled=false;tripScene.add(tripQuad)
 let tripTex=null
+// Horizon integration, aerial scattering and bloom share a half-resolution pass.
+function landscapePipeline(){
+ const reflect=tidalMirror(),gl2=ren.capabilities.isWebGL2
+ const hdr=gl2&&ren.extensions.has('EXT_color_buffer_float')
+ const rt=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
+ const light=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
+ const plane=new T.PlaneGeometry(2,2),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
+ const U={image:{value:rt.texture},depthMap:{value:rt.depthTexture},effects:{value:light.texture},
+  invProj:{value:cam.projectionMatrixInverse},size:{value:new T.Vector2()},shadowView:{value:new T.Matrix4()},occluders:{value:null},
+  scatter:{value:V()},starDir:{value:V()},weight:{value:1}}
+ const screen=new T.Scene()
+ const shader=code=>new T.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:`varying vec2 v;
+ void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`varying vec2 v;
+ uniform sampler2D image,depthMap,effects,occluders;uniform mat4 invProj,shadowView;
+ uniform vec2 size;uniform vec3 scatter,starDir;uniform float weight;
+ `+code})
+ const gather=shader(`
+ #include <packing>
+ vec3 eyePoint(vec2 uv){
+  vec4 p=invProj*vec4(uv*2.-1.,texture2D(depthMap,uv).r*2.-1.,1.);
+  return p.xyz/p.w;
+ }
+ float arc(float h,float n,float c){return .25*(c+2.*h*sin(n)-cos(2.*h-n));}
+ float horizon(vec3 p,vec3 N,vec3 V,vec2 axis,float radius){
+  vec3 T=normalize(vec3(axis,0.)-V*dot(vec3(axis,0.),V));
+  float n=atan(dot(N,T),max(.001,dot(N,V)));
+  vec2 peaks=vec2(-1.);
+  for(int i=1;i<=4;i++){
+   vec2 stepUV=axis*(1.8+radius*float(i*i)/16.)/size;
+   vec3 a=eyePoint(v+stepUV)-p,b=eyePoint(v-stepUV)-p;
+   vec2 r=vec2(length(a),length(b));
+   vec2 cs=vec2(dot(a,V),dot(b,V))/max(r,vec2(.0001));
+   peaks=max(peaks,mix(cs,vec2(-1.),smoothstep(.26,2.1,r)));
+  }
+  vec2 h=acos(clamp(peaks,-1.,1.));
+  return arc(min(h.x,n+1.5708),n,cos(n))+arc(max(-h.y,n-1.5708),n,cos(n));
+ }
+ vec3 bright(vec2 uv,float lod){
+  vec3 b=textureLod(image,uv,lod).rgb;
+  return b*smoothstep(.64,1.27,max(b.r,max(b.g,b.b)));
+ }
+ void main(){
+  vec3 p=eyePoint(v),V=normalize(-p),N=normalize(cross(dFdx(p),dFdy(p)));
+  float rnd=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+  float ao=1.;
+  if(-p.z<55.&&-p.z>.36){
+   vec2 d=vec2(cos(rnd*1.571),sin(rnd*1.571));
+   float r=clamp(size.y*.49/-p.z,3.,48.);
+   ao=clamp(.5*(horizon(p,N,V,d,r)+horizon(p,N,V,vec2(-d.y,d.x),r)),.31,1.);
+   ao=mix(ao,1.,smoothstep(20.,55.,-p.z));
+  }
+  float dist=min(length(p),32.),lit=0.;
+  for(int j=0;j<9;j++){
+   vec3 s=(shadowView*vec4(-V*dist*((float(j)+rnd)/9.),1.)).xyz;
+   float z=unpackRGBAToDepth(texture2D(occluders,s.xy));
+   lit+=step(s.z-.0004,z);
+  }
+  float sun=pow(max(0.,dot(-V,starDir)),6.);
+  vec3 air=scatter*(.18+sun*1.84)*dist*(lit/9.);
+  vec3 glow=.49*bright(v,2.)+.33*bright(v,3.8)+.18*bright(v,5.4);
+  gl_FragColor=vec4(air+glow*.24,ao);
+ }`)
+ const finish=shader(`void main(){
+  vec3 base=texture2D(image,v).rgb;
+  vec4 f=texture2D(effects,v)*.36;
+  vec2 s=1.6/size;
+  f+=.16*(texture2D(effects,v+s)+texture2D(effects,v-s)+texture2D(effects,v+vec2(s.x,-s.y))+texture2D(effects,v+vec2(-s.x,s.y)));
+  vec3 c=base*mix(1.,f.a,.74*weight)+f.rgb*weight;
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+ }`)
+ const quad=mesh(screen,plane,gather,0,0,0)
+ return function(alt){
+  const sea=nacre.sea,eye=cam.position
+  const wet=world.realm===3||nacre.nearWater(eye.x,eye.z)
+  reflect(sea,gl2&&wet&&eye.y>.12&&eye.y<56)
+  nacre.drift.cloud.visible=alt<94;nacre.drift.cloud.material.uniforms.tick.value=clock
+  if(!gl2||alt>185||!sun.castShadow){ren.render(scene,cam);return}
+  const dim=ren.getDrawingBufferSize(U.size.value)
+  rt.setSize(dim.x,dim.y);light.setSize(Math.ceil(dim.x/2),Math.ceil(dim.y/2))
+  ren.setRenderTarget(rt);ren.render(scene,cam)
+  U.occluders.value=sun.shadow.map?.texture||null
+  U.weight.value=1-S(80,185,alt)
+  U.shadowView.value.multiplyMatrices(sun.shadow.matrix,cam.matrixWorld)
+  U.starDir.value.subVectors(sun.position,sun.target.position).transformDirection(cam.matrixWorldInverse)
+  U.scatter.value.copy(sun.color).multiplyScalar(min(.014,scene.fog.density)*sun.intensity*.29)
+  quad.material=gather;ren.setRenderTarget(light);ren.render(screen,camera)
+  quad.material=finish;ren.setRenderTarget(null);ren.render(screen,camera)
+ }
+}
+const renderLandscape=landscapePipeline()
+
 function tripPass(){
 let size=ren.getDrawingBufferSize(new T.Vector2())
 if(!tripTex||tripTex.image.width!==size.x||tripTex.image.height!==size.y){tripTex?.dispose();tripTex=new T.FramebufferTexture(size.x,size.y)}
@@ -6371,7 +6809,6 @@ function surfaceView(dt,walking,inside,alt,env){
   if(b===7){nacre.surface.roughness=.21;nacre.surface.metalness=.22}
  }
  clouds.visible=b===1||b===3||b===8||b===12
- if(b===3){nacre.sea.material.uniforms.time.value=clock;nacre.sea.position.set(Math.round(x/4)*4,0,Math.round(z/4)*4)}
  if(b===5){
   resonance=max(0,resonance-dt*.42)
   nacre.plants.userData.pulse.value=clock
@@ -6448,7 +6885,106 @@ let a=ship.rotation.y+.32+n*2.4,d=6.4+n*.25
 px=sx+sin(a)*d;pz=sz+cos(a)*d;yaw=a+2.35
 if(nacre.clear(px,pz))break}}}
 // The field and Planetdex use the same procedural plant geometry.
-function growPlant(world,add,cone,trunk,x,y,z,h,partner,pal){
+// Species traits are fixed for the planet. Only phyllotaxis and local vigor vary per specimen.
+function specimenPlant(root){
+ return (geo,color,x,y,z,w,h,d,q)=>{
+  const part=mesh(root,geo,color,x,y,z,w,h,d)
+  if(q)part.quaternion.copy(q)
+ }
+}
+function endemicPlant(w,add,cone,trunk,x,y,z,h,near){
+ const [,lo,hi,accent,sky]=w.palette,food=w.food,seed=w.id
+ const trait=k=>hash2(seed,k,48271),n=hash2(x*131,z*131,seed)
+ const a0=(trait(1)+n)*2*pi,whorl=trait(2),radius=.73+.64*trait(3)
+ const vigor=(.87+.28*trait(11))*(.91+.18*n)
+ const H=h*(w.realm===10?1.54:w.realm===12?1.35:1)*vigor
+ const count=4+Math.floor(5*whorl),stem=.021+.032*trait(5),up=V(0,1,0)
+ const canopy=w.canopy||lo
+ const origin=V(x,y,z),point=(a,r,t)=>V(x+H*r*cos(a),y+H*t,z+H*r*sin(a))
+ function node(geo,c,p,r,l,b=r,q){add(geo,c,p.x,p.y,p.z,r*H,l*H,b*H,q)}
+ function limb(geo,c,p,end,r,b=r){
+  const axis=end.clone().sub(p),length=axis.length()
+  node(geo,c,p.clone().lerp(end,.5),r,length/H,b,new T.Quaternion().setFromUnitVectors(up,axis.normalize()))
+ }
+ const stalk=(t=.81)=>limb(trunk,hi,origin,point(0,0,t),stem)
+ const local=C(canopy).lerp(C(lo),.45*field(x,z,24,seed^837)).multiplyScalar(.78+.46*n)
+ const tone=j=>j%3===0?accent:j%2?lo:local
+ const spread=(j,N=count)=>a0+2*pi*j/N
+ if(food==='glass reeds'||food==='steam flutes'||food==='circuit reeds'||food==='cinder towers'){
+  const pipe=food==='steam flutes',circuit=food==='circuit reeds',cinder=food==='cinder towers'
+  for(let j=0;j<count;j++){
+   const a=spread(j),r=j?.12*radius:0,t=.68+.41*sin(2.4*j+a0)**2
+   const base=point(a,r*.51,-.03),top=point(a,circuit?r*.51:r,t)
+   limb(circuit?cube:trunk,j%2?hi:lo,base,top,cinder?.066:pipe?.044:.022)
+   if(pipe){
+    node(trunk,accent,top,.06,.044)
+    node(leaf,hi,top.clone().addScaledVector(up,H*.024),.036,.009)
+   }else if(circuit){
+    node(cube,accent,top,.065,.016,.063)
+    if(near)node(cube,sky,top.clone().addScaledVector(up,-H*.08),.032,.023,.032)
+   }else limb(cone,j%2?accent:sky,top,point(a,r*1.19,t+(cinder?.08:.19)),cinder?.057:.028)
+  }
+  return
+ }
+ if(food==='storm forks'||food==='ivory thorns'){
+  const storm=food==='storm forks'
+  stalk(storm?.57:.92)
+  for(let j=0;j<count;j++){
+   const a=spread(j),t=storm?.51:.21+j*.6/count,elbow=point(a,radius*.14,t+.12)
+   limb(storm?trunk:cone,storm?lo:accent,point(0,0,t),elbow,storm?.025:.051)
+   if(storm){
+    const tip=point(a,.18*radius,.83+.27*(j%3)/2)
+    limb(trunk,hi,elbow,tip,.017);node(leaf,accent,tip,.029,.083)
+    if(near)limb(cone,accent,elbow,point(a+.51,.29*radius,.77),.018)
+   }
+  }
+  return
+ }
+ if(food==='balloon moss'){
+  stalk(.59)
+  node(stone,canopy,point(0,0,.79),.22*radius,.36)
+  for(let j=0;j<count;j++){
+   const a=spread(j),p=point(a,.19*radius,.69+.13*sin(a*3.))
+   node(leaf,tone(j),p,.084,.124)
+   if(near)limb(cone,lo,p,point(a,.16*radius,.22+.18*sin(a)),.013)
+  }
+  return
+ }
+ if(food==='cup fungi'||food==='sun cups'||food==='moon bells'||food==='halo trees'){
+  const bell=food==='moon bells',halo=food==='halo trees',fungus=food==='cup fungi'
+  stalk(.84)
+  const N=count+3,opening=trait(17),tilt=trait(18)*.14
+  for(let j=0;j<N;j++){
+   const a=spread(j,N),r=radius*(bell?.245:.29),c=tone(j)
+   const tip=point(a,r,.84+.04*sin(a*3))
+   if(bell){
+    limb(trunk,hi,point(0,0,.8),tip,.014)
+    const drop=.74+.04*sin(a*3),pod=point(a,r,drop)
+    node(cone,c,pod,.068,.21);node(leaf,accent,point(a,r,drop-.107),.031,.049)
+   }else if(halo){
+    const t=.77+.13*cos(a)
+    limb(leaf,c,point(a,r,t),point(spread(j+1,N),r,.77+.13*cos(spread(j+1,N))),.047)
+    if(j%2===0)node(stone,accent,point(a,r*.56,.57+.1*sin(a)),.047,.027)
+   }else{
+    const end=point(a,r*(.77+.65*opening),fungus?.92:1.13-.31*opening+tilt*sin(a*3))
+    limb(leaf,c,point(a,.004,.8),end,.107,fungus?.078:.056)
+    if(near&&fungus)limb(trunk,sky,point(0,0,.73),point(a,r*.84,.84),.014)
+   }
+  }
+  node(stone,accent,point(0,0,.84),.093,.085)
+  return
+ }
+ const fan=food==='fan trees'||food==='frost fans',grass=food==='sail grass',palm=food==='spiral palms'
+ stalk(grass?.22:fan?.55:.88)
+ for(let j=0;j<count+2;j++){
+  const u=j/(count+1),a=fan?a0+(u<.5?pi:0):palm?a0+j*2.4:spread(j,count+2)
+  const base=point(0,0,fan?.48:grass?.04:palm?.41+.41*u:.27+.53*u)
+  const tip=point(a,radius*(fan?.38*abs(2*u-1):grass?.21:.35),fan?1.12-.37*(2*u-1)**2:grass?.53+.5*sin(a)**2:palm?.64+.32*u:.57+.45*u)
+  limb(food==='frost fans'?cone:leaf,tone(j),base,tip,grass?.038:.076,palm?.056:.034)
+  if(near&&!grass)limb(trunk,hi,base,tip,.012)
+ }
+}
+function growPlant(world,add,cone,trunk,x,y,z,h,partner,pal,near=true){
 if(world.bridge?.kind===3)h*=.57
 const [,lo,hi,accent]=world.palette
 if(pal){
@@ -6456,30 +6992,11 @@ add(trunk,'#584134',x,y+h*.29,z,h*.047,h*.58,h*.047)
 for(let k=0;k<3;k++)add(cone,pal[k],x,y+h*(.47+k*.165),z,h*(.245-k*.043),h*.45,h*(.245-k*.043))
 return
 }
-if(world.biome&&!partner){
- const b=world.realm
- const H=h*(b===10?1.54:b===12?1.35:1)
- add(trunk,hi,x,y+H*.41,z,.23,H*.9,.23)
- const petals=[7,5,4,8,2,9,4,6,5,12][b-7]
- for(let j=0;j<petals;j++){
-  const a=j*2*pi/petals,s=sin(a),c=cos(a),r=H*(b===11?.06:.16)
-  if([8,11,13,15].includes(b)){
-   add(trunk,j%2?lo:hi,x+c*r*.45,y+H*.73,z+s*r*.45,.18,H*(.4+j*.065),.18)
-   add(leaf,accent,x+c*r*.45,y+H*(.93+j*.0325),z+s*r*.45,.22,.33,.22)
-  }else if(b===7||b===9||b===14){
-   add(cone,j%2?accent:lo,x+c*r*.48,y+H*.71,z+s*r*.48,r*.36,H*(.65+.27*s),r*.36)
-  }else{
-   add(leaf,j%2?lo:accent,x+c*r,y+H*.88,z+s*r,r*.62,r*(b===10?1.12:.25),r*.62)
-   if(b===16)add(stone,accent,x+c*r*1.6,y+H*.54,z+s*r*1.6,r*.47,.11,r*.47)
-  }
- }
- add(stone,accent,x,y+H*.88,z,.29,.43,.29)
- return
-}
-if(world.under!==1||!partner)add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
+if(!partner)return endemicPlant(world,add,cone,trunk,x,y,z,h,near)
+if(world.under!==1)add(trunk,hi,x,y+h*.4,z,.37,h*.89,.37)
 if(world.g>1.3)add(cone,hi,x,y+h*.14,z,.76,h*.48,.76)
 if(world.thermal<0)add(cone,world.palette[4],x,y+h*.38,z,h*.26,h*.55,h*.26)
-if(partner){
+
 let t=world.under,c=world.petals
 if(!t){
 add(stone,world.canopy,x,y+h*.91,z,h*.48,h*.09,h*.48)
@@ -6491,19 +7008,6 @@ if(t===2){add(trunk,hi,u,y+h*.38,v,.16,h*(.6+.11*j),.16);add(leaf,c,u,y+h*(.68+.
 if(t===3){add(leaf,lo,u,y+h*.9,v,h*.24,h*.135,h*.23);add(stone,c,u,y+h*.67,v,h*.062,h*.2,h*.062)}
 if(t===4)add(cone,j%2?c:lo,u,y+h*.68,v,h*.166,h*(.64+.1*j),h*.166)
 if(t===5)add(leaf,j%2?c:lo,x+(j%2?1:-1)*h*.16,y+h*(.3+j*.16),z,h*.23,h*.06,h*.13)}
-}else if(world.food==='spiral palms'){
-for(let a=0;a<7;a++)add(leaf,a%3?world.canopy:accent,x+cos(a*2.4)*h*.18,y+h*(.48+a*.08),z+sin(a*2.4)*h*.18,h*.16,h*.11,h*.16)}
-else if(world.food==='glass reeds'){
-for(let a=0;a<4;a++)add(cone,a%2?world.canopy:accent,x+cos(a*1.6)*.52,y+h*.34,z+sin(a*1.6)*.52,.23,h*(1.1+a*.23),.23)}
-else if(world.food==='balloon moss'){
-add(stone,world.canopy,x,y+h*.79,z,h*.23,h*.4,h*.23)
-add(leaf,accent,x,y+h*1.13,z,h*.14,h*.12,h*.14)}
-else if(world.food==='cup fungi'){
-add(stone,accent,x,y+h*.83,z,h*.32,h*.135,h*.32)
-add(leaf,lo,x,y+h*.95,z,h*.23,h*.095,h*.23)}
-else if(world.food==='fan trees'){
-for(let a=-1;a<=1;a++)add(leaf,a?hi:accent,x+a*h*.14,y+h*.83,z,h*.135,h*(a?.22:.37),h*.09)}
-else for(let a=0;a<3;a++)add(leaf,a===2?accent:lo,x,y+h*(.6+a*.18),z,h*(.35-a*.065),h*.12,h*.2)
 }
 const plateCone=new T.CylinderGeometry(0,1,1,7),plateTrunk=new T.CylinderGeometry(.6,1,1,6)
 function illustrate(w){
@@ -6514,7 +7018,7 @@ if(plantGrid){
   const root=new T.Group(),card=document.createElement('div')
   card.innerHTML='<canvas width="460" height="304"></canvas><b>'+dexCase(name)+'</b>'
   plantGrid.appendChild(card)
-  growPlant(w,(...args)=>mesh(root,...args),plateCone,plateTrunk,0,0,0,7,i===1,w.id===origin?['#15534e','#1c7060','#369161']:null)
+  growPlant(w,specimenPlant(root),plateCone,plateTrunk,0,0,0,7,i===1,w.id===origin?['#15534e','#1c7060','#369161']:null)
   root.rotation.set(.24,.57,0,'YXZ')
   specimenPlate(card.firstChild,root,dexCase(name),w.name+' · Plant life')
  })
@@ -6730,9 +7234,10 @@ if(fa.float)add('veil',0,0,fa.float.name+' drift','Look up above the clearing.',
 for(let s of w.endemic||[])if(fa[s.type])add(s.type,0,0,s.name+' range',s.habit+' · '+s.goal,s.behavior+' '+s.goal,16)
 if(w.realm===3){
  const reef=list.find(s=>s.id==='pool'),shelf=list.find(s=>s.id==='ridge')
- reef.title='Lantern reef';reef.clue='Dive below the ripples and follow the moving lights.'
- reef.note='Small schools feed near the surface. Larger groups gather near the Blue chimney.'
- shelf.title='Outer shelf';shelf.clue='Follow the current around the edge of the island.'
+ // Not every planet has a pool or ridge site, so each rename only applies when that site exists.
+ if(reef){reef.title='Lantern reef';reef.clue='Dive below the ripples and follow the moving lights.'
+ reef.note='Small schools feed near the surface. Larger groups gather near the Blue chimney.'}
+ if(shelf){shelf.title='Outer shelf';shelf.clue='Follow the current around the edge of the island.'}
 }
 if(w.realm===3)add('abyss',0,0,'Blue chimney','Hold C to dive here.','Dense schools gather around the deep chimney.',15)
 if(w.realm===2)add('ruin',0,0,'Silent relay','Seek shelter in the broken relay station.','Its western wall is almost worn through.',16)
@@ -8358,6 +8863,8 @@ function rewardLine(q){
 function radioKey(code){
  const q=requests[world.id]
  if(!q||rendezvous?.leave!=null||!['KeyY','KeyK'].includes(code))return false
+ // K declines a hail or distress call straight away, without waiting for the ship to call or the airlock to align.
+ if(code==='KeyK'&&inOrbit()&&(q.stage==='hail'||q.stage==='mayday')){finishRequest();if(rendezvous)rendezvous.leave=clock;saveRequests();return true}
  if(q.stage==='mayday'||q.stage==='raid'){
   if(!inOrbit()||!rendezvous?.ready)return false
   if(code==='KeyY')boardArk(q)
@@ -8407,9 +8914,9 @@ function updateRadio(){
  if(!q||state==='warp'||state==='room'||state==='dock')return
  if(q.stage==='mayday'||q.stage==='raid'){
   radioPane.hidden=false
-  const msg=!orbit?'Return to space to rendezvous.':!rendezvous.called?'Heavy freighter approaching…':
+  const msg=!orbit?'Return to space to rendezvous.':!rendezvous.called?'Heavy freighter approaching…'+(q.stage==='mayday'?'<div><kbd>K</kbd> Decline</div>':''):
    '<strong>“Mayday, mayday, help!”</strong>Hostiles aboard. Clear the decks and check the safe room.'+
-   (rendezvous.ready?'<div><kbd>Y</kbd> '+(q.stage==='mayday'?'Board　 <kbd>K</kbd> Decline':'Resume boarding')+'</div>':'<div>Aligning airlock…</div>')
+   (rendezvous.ready?'<div><kbd>Y</kbd> '+(q.stage==='mayday'?'Board　 <kbd>K</kbd> Decline':'Resume boarding')+'</div>':'<div>Aligning airlock…'+(q.stage==='mayday'?'　 <kbd>K</kbd> Decline':'')+'</div>')
   if(radioPane._html!==msg){radioPane._html=msg;radioPane.innerHTML='<small style="color:#ffae82">⚠　VIGIL　 /　DISTRESS</small>'+msg}
   return
  }
@@ -8417,7 +8924,7 @@ function updateRadio(){
  let label='',body='',action=''
  if(q.stage==='hail'){
   if(!rendezvous?.called){
-   if(orbit){label='Incoming signal';body='Matching velocity…'}
+   if(orbit){label='Incoming signal';body='Matching velocity…';action='<kbd>K</kbd> Decline'}
    else{label='Missed transmission';body='Return to space to answer.'}
   }else{
    label='Incoming transmission';body=call+'<br><b>'+rewardLine(q)+'</b>'
@@ -8494,7 +9001,7 @@ transitVelocity.setScalar(0);orbitalVelocity.setScalar(0)
 inbound=false
 nacre.dispose();guide=null;arrived='';world=w;logWorld(false);populate(w);nacre=planet(w.id);ground=nacre.height;bank=nacre.water
 let home=w.id===origin
-batch.visible=ripples.visible=glow.visible=home
+batch.visible=glow.visible=home
 dust.forEach(a=>a.visible=home)
 let u=sky.uniforms
 skySetup(w,u)
@@ -10745,7 +11252,6 @@ hemi.intensity=inside?.73:1.62-.98*(1-air)
 scene.fog.density=alt>=780?0:(world.id===origin?.0062:world.climate==="Mist"?.012:world.climate==="Clear"?.0047:.0068)/(1+alt*.0026)
 surfaceView(dt,walking,inside,alt,env)
 wildlife(env);predators(dt,walking);updateRadio()
-ripples.position.z=.19*sin(clock*1.6)
 if(walking&&world.id===origin)dust.forEach((m,i)=>m.position.y+=dt*.19*sin(clock+i))
 ambientTrack(walking,inside,alt,env)
 if(audio&&!muted){
@@ -10850,6 +11356,6 @@ $('#hud').style.opacity=rift?1-S(34.85,35.65,jump):1
 $('#hud').style.display=doorTrip?'none':rift?(jump<35.65?'':'none'):help?'':'none';$('footer').style.display=hideRow?'none':''
 $('footer').classList.toggle('onFoot',walking)
 if(clock>=nextSave||state!==lastMode)savePosition()
-watchWildlife(walking);updateGun(dt,walking);vapeUpdate(dt);if(inside)polishDeck();mirrorUpdate();if(tidalPass&&walking)drawTide(dt);else if(space.visible)renderOrbit();else ren.render(scene,cam);if(trip>.002)tripPass();if(warp&&!rift)lensCharm(warp)}
+watchWildlife(walking);updateGun(dt,walking);vapeUpdate(dt);if(inside)polishDeck();mirrorUpdate();if(tidalPass&&walking)drawTide(dt);else if(space.visible)renderOrbit();else if(land.visible&&!inside)renderLandscape(alt);else ren.render(scene,cam);if(trip>.002)tripPass();if(warp&&!rift)lensCharm(warp)}
 requestAnimationFrame(frame)
 </script></html>
